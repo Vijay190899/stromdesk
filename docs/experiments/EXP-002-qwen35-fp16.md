@@ -44,7 +44,7 @@ Result file: [`docs/results/stage0/exp-002-qwen35.json`](../results/stage0/exp-0
 | Load | load time | 503 s (includes the first download) |
 | Generation | tool call, German | `verify_identity(customer_id="K-1234567", birth_date="1988-05-03")`, correct |
 | Generation | tool call, English | same call, correct |
-| Generation | speed, German / English | 9.3 / 18.4 tokens/s (60 new tokens each) |
+| Generation | speed, German / English | 9.3 / 18.4 tokens/s (60 new tokens each; German includes warm-up, see Analysis) |
 | Generation | peak memory | 3.60 GiB |
 | Numerics | fp16 logits finite | yes |
 | Numerics | top-1 agreement, fp16 vs fp32 | 99.81 % (1 of 518 tokens differs) |
@@ -64,7 +64,7 @@ Result file: [`docs/results/stage0/exp-002-qwen35.json`](../results/stage0/exp-0
 - **fp16 LoRA training is stable.** There were no NaN or inf losses. The two skipped steps were the loss scaler calibrating its scale, which is normal behaviour.
 - **This run shows stability, not learning.** The base model already produced the target call, so the loss started at about 0.001 and fell to 0.0 within four steps. The run proves that fp16 training does not break; it says nothing about whether the setup learns a task the model cannot already do. That is tested on real environment data in stage 2.
 - **Memory:** 5.34 GiB at 560 tokens and batch size 1 leaves about 1.7 GiB of the 7 GiB budget. GRPO needs several sampled answers per prompt and longer multi-turn sequences, so 2B GRPO on this card will be tight. Whether it fits is measured in issue #5. The plan (ADR-0010) already runs reported GRPO on rented GPUs.
-- **Speed:** generation is slow for a 2B model, because the linear-attention layers use the PyTorch fallback (R01: slow, not failing). The German request ran first, so its lower speed probably includes first-call warm-up. This was not separated in this run. Faster rollouts depend on vLLM (issue #4) or on installing the Triton kernels, which is untested on sm_75.
+- **Speed:** generation is slow for a 2B model, because the linear-attention layers use the PyTorch fallback (R01: slow, not failing). The German request ran first, so its lower speed included first-call warm-up. An ad-hoc follow-up measurement on the same day confirmed this: after two warm-up generations, 60 tokens ran at 17.5 tokens/s in German and 19.3 in English. In that measurement, reading the 514-token prompt (prefill) took 0.16 s, about 3,200 tokens/s. The time goes into generating new tokens one at a time, not into reading the prompt. The script now runs one warm-up generation before timing, so later runs measure warm speed; the result file above predates that change. Faster rollouts depend on vLLM (issue #4) or on installing the Triton kernels, which is untested on sm_75.
 
 ## Decision
 

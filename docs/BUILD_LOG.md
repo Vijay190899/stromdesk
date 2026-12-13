@@ -8,7 +8,7 @@ Dated, newest first. Decisions link to their ADRs; experiments to their records.
 - fp16 inference matches the fp32 reference: top-1 agreement 99.8 %, mean KL 2 × 10⁻⁶.
 - 200 steps of fp16 LoRA training: no NaN or inf losses, 5.34 GiB peak memory, 1.25 s per step.
 - The toy task was already solved by the base model, so the run shows numerical stability, not learning.
-- The linear-attention layers run on the PyTorch fallback, so generation is slow (9–18 tokens/s). See [EXP-002](experiments/EXP-002-qwen35-fp16.md).
+- The linear-attention layers run on the PyTorch fallback, so generation is slow (17–19 tokens/s once warm). See [EXP-002](experiments/EXP-002-qwen35-fp16.md).
 - [ADR-0008](adr/0008-base-model-family.md) stays Proposed until the GRPO memory check (issue #5).
 
 Next: issue #4, vLLM on sm_75.

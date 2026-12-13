@@ -101,6 +101,8 @@ def chat(tok, lang: str, prompt: str, answer: dict | None = None) -> str:
 
 def part_generation(torch, tok, model) -> dict:
     results = {}
+    warm = tok(chat(tok, "en", PROMPTS["en"]), return_tensors="pt").to("cuda")
+    model.generate(**warm, max_new_tokens=8, do_sample=False)  # keep first-call setup out of timing
     for lang, prompt in PROMPTS.items():
         text = chat(tok, lang, prompt)
         ids = tok(text, return_tensors="pt").to("cuda")
