@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use stromdesk, please cite it as below."
+title: "stromdesk: an RL environment and benchmark for bilingual text and voice customer-service agents of a German electricity supplier"
+type: software
+authors:
+  - alias: "Vijay190899"
+    given-names: "vijay"
+repository-code: "https://github.com/Vijay190899/stromdesk"
+license: Apache-2.0
+version: 0.0.1
+date-released: "2026-12-13"
+keywords:
+  - reinforcement learning
+  - LLM agents
+  - tool calling
+  - benchmark
+  - GRPO
+  - German
+  - voice agents

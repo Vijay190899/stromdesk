@@ -1,0 +1,41 @@
+name: Task or policy error
+description: A task whose gold outcome is wrong, a policy clause that is ambiguous, or a loophole in the scoring.
+labels: ["type: benchmark-error"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Benchmark version
+      placeholder: "v0.1"
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: Task ID or seed
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of error
+      options:
+        - Gold outcome is wrong
+        - Policy clause is ambiguous or contradictory
+        - Scoring can be gamed (reward hack)
+        - Customer message is unclear or unnatural
+        - Legal basis misstated
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: ["German", "English", "Both"]
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What is wrong and what the correct outcome or wording should be. Cite the clause number (P1–P10).
+    validations:
+      required: true

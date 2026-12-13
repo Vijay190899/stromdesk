@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
+  <title id="title">stromdesk</title>
+  <desc id="desc">An open environment and benchmark for training small language-model agents with reinforcement learning to serve the customers of a fictional German energy supplier, in German and English, by text and by voice.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1a2b"/>
+      <stop offset="1" stop-color="#173a5c"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6c344"/>
+      <stop offset="1" stop-color="#f08a34"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="400" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-opacity="0.045">
+    <path d="M0 80H1280M0 160H1280M0 240H1280M0 320H1280"/>
+    <path d="M160 0V400M320 0V400M480 0V400M640 0V400M800 0V400M960 0V400M1120 0V400"/>
+  </g>
+  <!-- bolt mark -->
+  <path d="M96 70 L70 128 H92 L80 176 L124 108 H100 L114 70 Z" fill="url(#accent)"/>
+  <text x="140" y="150" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">stromdesk</text>
+  <rect x="144" y="172" width="128" height="6" rx="3" fill="url(#accent)"/>
+  <text x="80" y="232" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" fill="#c9d7ea">Training small LLM agents with reinforcement learning</text>
+  <text x="80" y="268" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" fill="#c9d7ea">to serve the customers of a German energy supplier</text>
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600">
+    <rect x="80" y="306" rx="17" width="110" height="34" fill="#ffffff" fill-opacity="0.07" stroke="#f6c344" stroke-opacity="0.55"/>
+    <text x="135" y="329" text-anchor="middle" fill="#f6c344">DE · EN</text>
+    <rect x="204" y="306" rx="17" width="140" height="34" fill="#ffffff" fill-opacity="0.07" stroke="#f6c344" stroke-opacity="0.55"/>
+    <text x="274" y="329" text-anchor="middle" fill="#f6c344">text · voice</text>
+    <rect x="358" y="306" rx="17" width="150" height="34" fill="#ffffff" fill-opacity="0.07" stroke="#f6c344" stroke-opacity="0.55"/>
+    <text x="433" y="329" text-anchor="middle" fill="#f6c344">SFT → GRPO</text>
+    <rect x="522" y="306" rx="17" width="200" height="34" fill="#ffffff" fill-opacity="0.07" stroke="#f6c344" stroke-opacity="0.55"/>
+    <text x="622" y="329" text-anchor="middle" fill="#f6c344">rewards by code</text>
+  </g>
+  <g transform="translate(840 64)" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19">
+    <rect x="0" y="0" width="320" height="62" rx="18" fill="#ffffff" fill-opacity="0.10"/>
+    <text x="22" y="38" fill="#e7eff9">„Ich ziehe am 1. März um …“</text>
+    <rect x="60" y="78" width="340" height="62" rx="18" fill="url(#accent)"/>
+    <text x="82" y="116" fill="#0d1a2b">verify_identity(…)  ✓  register_move(…)</text>
+    <rect x="0" y="156" width="320" height="62" rx="18" fill="#ffffff" fill-opacity="0.10"/>
+    <text x="22" y="194" fill="#e7eff9">"Can I cancel my contract?"</text>
+    <g transform="translate(20 246)" stroke="#f6c344" stroke-width="5" stroke-linecap="round" stroke-opacity="0.9">
+      <path d="M0 22V22M22 12V32M44 2V42M66 10V34M88 18V26M110 0V44M132 12V32M154 20V24M176 6V38M198 14V30M220 20V24M242 8V36M264 16V28M286 22V22"/>
+    </g>
+  </g>
+</svg>
