@@ -1,0 +1,24 @@
+# Architecture decision records
+
+Format: [MADR](https://adr.github.io/madr/), shortened. One decision per file, numbered in order. A decision is never edited away: it is superseded by a later ADR that links back.
+
+Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Superseded by ADR-NNNN** · **Rejected**.
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted | 2026-12-13 |
+| [0002](0002-domain-energy-supplier.md) | Domain: customer service of a fictional German electricity supplier | Accepted | 2026-12-13 |
+| [0003](0003-languages-de-en.md) | Languages: German and English | Accepted | 2026-12-13 |
+| [0004](0004-modalities-text-voice.md) | Modalities: text and voice; images out of scope | Accepted | 2026-12-13 |
+| [0005](0005-voice-cascade.md) | Voice as an ASR → text agent → TTS cascade | Accepted | 2026-12-13 |
+| [0006](0006-rewards-by-code.md) | Rewards computed by code as gates; no LLM judge | Accepted | 2026-12-13 |
+| [0007](0007-tools-do-not-enforce-policy.md) | Tools log policy breaches instead of blocking them | Accepted | 2026-12-13 |
+| [0008](0008-base-model-family.md) | Base model family: Qwen3.5, fallback Qwen3 | Proposed | 2026-12-13 |
+| [0009](0009-training-stack.md) | Training stack: TRL + Unsloth, fp16, `environment_factory` | Proposed | 2026-12-13 |
+| [0010](0010-compute-split.md) | Compute split between workstation and rented GPUs; €100 cap | Accepted | 2026-12-13 |
+| [0011](0011-tool-schema-language.md) | Tool names and schemas in English; descriptions bilingual | Accepted | 2026-12-13 |
+| [0012](0012-licensing-and-data.md) | Licensing and data: Apache-2.0 code, CC-BY-4.0 data, synthetic only | Accepted | 2026-12-13 |
+| [0013](0013-private-test-split.md) | Versioned benchmark with a private test split | Accepted | 2026-12-13 |
+| [0014](0014-development-environment.md) | Development environment: WSL2, uv, pinned lockfile | Accepted | 2026-12-13 |
+
+New ADR: copy [0000-template.md](0000-template.md).

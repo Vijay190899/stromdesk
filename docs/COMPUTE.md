@@ -1,0 +1,30 @@
+# Compute
+
+Status: **v0.1, 2026-12-13.** Decision: [ADR-0010](adr/0010-compute-split.md).
+
+## Where each job runs
+
+| Machine | Hardware | Used for |
+|---|---|---|
+| Development workstation | NVIDIA RTX 2070 8 GB (Turing, sm_75; fp16 only, no FlashAttention-2), 32 GB RAM, WSL2 Ubuntu | Environment code and tests, reward debugging, smoke runs, SFT and GRPO at ≤ 2B parameters for debugging, ASR, evaluation of small models |
+| Kaggle (free tier) | 2 × T4 16 GB | Overflow for 2B runs; sessions are capped, so jobs checkpoint and resume |
+| Rented GPU | RTX 4090 24 GB / L40S 48 GB (Ada) | Every reported GRPO run, every 4B run, Qwen3-TTS data generation, the speech-native comparison |
+
+## Rules
+
+- A run whose numbers are reported uses one machine class and one frozen config for every arm of its comparison.
+- Debugging happens on the workstation; rented time is for runs that have already passed a smoke test.
+- fp16 is set explicitly everywhere (`fp16=True`, `dtype=torch.float16`, `compute_type="int8_float16"`); library defaults are never trusted on precision.
+- Dependencies are pinned in `uv.lock`; the rented machines use the same lockfile.
+- Rented runs checkpoint at least every 30 minutes and push LoRA adapters to a private Hugging Face repository.
+- Instances are stopped by a script at the end of each job; no instance runs unattended without an automatic shutdown.
+
+## Budget
+
+Cap: **€100** for rented GPUs and API calls. Spending stops at the cap until the plan is revised in an ADR.
+
+## Cost log
+
+| Date | Experiment | Machine | Hours | Cost (€) | Running total (€) |
+|---|---|---|---|---|---|
+| — | — | — | — | — | 0.00 |

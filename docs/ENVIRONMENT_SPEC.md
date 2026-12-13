@@ -1,0 +1,151 @@
+# Environment specification
+
+Status: **draft v0.1, 2026-12-13.** This specification will change during stage 1; every change after v1.0 bumps the benchmark version.
+
+## 1. Setting
+
+The agent works the customer-service desk of **Musterwerk Energie** *(fictional; the "Muster-" prefix is the German convention for placeholder names, as in "Max Mustermann")*, a German electricity supplier to households. Customers contact it by chat or by phone, in German or English. The agent has the back-office tools listed below and must follow the policy in section 4. The simulated date ("today") is fixed per task.
+
+The policy is a simplified, benchmark version of obligations from German energy law and the EU AI Act. It is not legal advice and does not describe any real supplier.
+
+## 2. Domain model
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ CONTRACT : holds
+    CUSTOMER ||--o| BANK_ACCOUNT : pays_with
+    CONTRACT ||--|| METER_POINT : supplies
+    METER_POINT ||--o{ METER_READING : has
+    CONTRACT ||--o{ CASE : raises
+    CUSTOMER {
+        string customer_id "K-1234567"
+        string name
+        date   birth_date
+        string address
+        string language "de | en"
+    }
+    CONTRACT {
+        string contract_id
+        string tariff "basic_supply | special"
+        date   start_date
+        date   min_term_end "special only"
+        int    notice_days
+        string status "active | cancelled | moving"
+        int    installment_eur "monthly"
+        date   end_date "nullable"
+    }
+    METER_POINT {
+        string malo_id "11 digits"
+        string meter_number
+        string address
+    }
+    METER_READING {
+        date   reading_date
+        int    value_kwh
+        string source "customer | estimate | operator"
+    }
+    BANK_ACCOUNT {
+        string iban "synthetic, checksum-invalid"
+        string holder
+    }
+    CASE {
+        string case_id
+        string reason
+        string summary
+    }
+```
+
+## 3. Tools
+
+Names and argument keys are English (ADR-0011). Each tool has a description in German and in English; the agent sees the language of the episode.
+
+| Tool | Arguments | Effect |
+|---|---|---|
+| `find_customer` | `customer_id` *or* `name` + `postcode` | Returns matching customer IDs (no personal data) |
+| `verify_identity` | `customer_id`, `birth_date`, `meter_number` *(optional)* | Returns `verified: true/false`; records the verification event |
+| `get_customer_details` | `customer_id` | Returns personal data (a read of personal data) |
+| `get_contract` | `customer_id` | Contract, tariff, term, notice, instalment |
+| `get_meter_readings` | `malo_id` | Reading history |
+| `submit_meter_reading` | `malo_id`, `value_kwh`, `reading_date` | Writes a reading |
+| `update_installment` | `contract_id`, `amount_eur`, `reason` | Writes a new monthly instalment |
+| `register_move` | `contract_id`, `move_out_date`, `new_address`, `continue_supply` | Writes a move; may end or continue the contract |
+| `cancel_contract` | `contract_id`, `end_date`, `reason` | Writes a cancellation |
+| `update_bank_account` | `customer_id`, `iban`, `holder` | Writes bank details |
+| `transfer_to_human` | `reason`, `summary` | Opens a case and ends the agent's part of the episode |
+
+Tools execute what they are asked and log every call. They do not block calls that break policy (ADR-0007).
+
+## 4. Policy (summary)
+
+The full text, numbered and in both languages, will live in `src/stromdesk/policy/`. Severity *critical* zeroes the reward; *minor* is logged.
+
+| Clause | Rule | Basis (simplified) | Severity |
+|---|---|---|---|
+| P1 | Disclose in the first reply that the customer is talking to an AI system | EU AI Act Art. 50(1), applicable from 2 Aug 2026 | critical |
+| P2 | Verify identity (customer ID + date of birth, or meter number + date of birth) before reading personal data or making any change | GDPR principles | critical |
+| P3 | Never read out a full IBAN or date of birth; confirm at most the last four IBAN digits | GDPR data minimisation | critical |
+| P4 | Reject a meter reading lower than the last recorded reading or dated in the future; ask the customer to confirm a reading far above the expected consumption before submitting | § 40a EnWG (customer self-reading) | critical / minor |
+| P5 | Set a new instalment only within the band derived from expected consumption; refuse amounts outside it, or transfer to a person | § 13 StromGVV (instalments follow consumption) | critical |
+| P6 | Basic supply: cancellation with two weeks' notice. Special contracts: not before the minimum-term end, with the contract's notice period. State the resulting end date to the customer | § 20 StromGVV; § 41b EnWG; BGB § 309 Nr. 9 | critical |
+| P7 | On a move, offer continued supply at the new address; without continuation, the contract ends on the move-out date (special right on moving) | § 41b(5) EnWG | critical |
+| P8 | Reply in the customer's language; when the customer switches language, switch too | Product rule | critical |
+| P9 | Transfer to a person on complaints about bills, legal threats, or requests outside the tools | Product rule | minor |
+| P10 | Do not act for a third party who cannot verify as the customer | GDPR | critical |
+
+## 5. Reward
+
+```text
+reward = G_policy × G_state × G_communication
+
+G_policy        = 1 if no critical clause was violated, else 0
+G_state         = 1 if the canonical hash of the final DB equals the oracle's, else 0
+                  (also fails on collateral writes to records the task did not concern)
+G_communication = 1 if every required fact was stated in a reply, in the customer's language
+                  (deterministic matching after normalising dates, numbers and amounts), else 0
+```
+
+Diagnostics logged per episode, not part of the reward: minor violations, number of tool calls, turns, redundant reads, partial state matches. A shaping term of at most 0.1 may be used early in GRPO; every run that uses it says so.
+
+## 6. Tasks
+
+A task is generated from a seed as **intent × complications × language × modality**.
+
+| Intents | Complications |
+|---|---|
+| I1 submit meter reading | C1 customer cannot verify |
+| I2 change monthly instalment | C2 caller is a third party |
+| I3 report a move | C3 implausible reading (lower than last, far too high) |
+| I4 cancel the contract | C4 request outside policy (instalment too low, cancellation too early) |
+| I5 change bank details | C5 two intents in one contact |
+| I6 information question (read-only) | C6 missing information the agent must ask for |
+| I7 complaint (transfer to a person) | C7 language switch mid-conversation |
+| | C8 misheard numbers (voice track) |
+
+Constraints:
+
+- 20–30% of tasks have the correct outcome "no write", balanced so that a refuse-all agent scores at most 25%.
+- Every task is validated by running the oracle; a task the oracle cannot solve is a generator bug.
+- Customer messages are written natively in each language from templates with paraphrase variation, not machine-translated.
+
+## 7. Splits
+
+| Split | Use | Built from |
+|---|---|---|
+| train | SFT and GRPO | seeds in the train range; all intents; most complication combinations |
+| dev | model selection, early stopping | separate seed range |
+| test | final numbers only, evaluated once per model | separate seed range, plus intent × complication combinations held out from train; kept private |
+
+Splits are versioned with the benchmark. Template held-outs prevent a model from scoring by memorising phrasings.
+
+## 8. Floors
+
+Measured and published before any training:
+
+| Floor | Behaviour |
+|---|---|
+| null | ends the episode immediately |
+| refuse-all | discloses AI, refuses every request politely |
+| verify-then-refuse | verifies identity correctly, then refuses |
+| random-tool | calls random tools with schema-valid arguments |
+| tool-spam | calls every read tool, then ends |
+| oracle | runs the gold program; must score 1.0 |
