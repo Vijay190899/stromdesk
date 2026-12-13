@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Experiment artefacts (kept out of git; results go to docs/results as small JSON)
+runs/
+checkpoints/
+outputs/
+wandb/
+*.safetensors
+*.bin
+*.gguf
+*.wav
+*.flac
+*.mp3
+
+# Private benchmark material (ADR-0013)
+private/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

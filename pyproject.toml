@@ -1,0 +1,56 @@
+[project]
+name = "stromdesk"
+version = "0.0.1"
+description = "RL environment and benchmark for bilingual (DE/EN) text and voice customer-service agents of a fictional German electricity supplier."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "vijay" }]
+keywords = [
+    "reinforcement-learning",
+    "llm-agents",
+    "tool-calling",
+    "benchmark",
+    "grpo",
+    "german",
+    "voice-agents",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Natural Language :: German",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Vijay190899/stromdesk"
+Documentation = "https://github.com/Vijay190899/stromdesk/tree/main/docs"
+Changelog = "https://github.com/Vijay190899/stromdesk/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stromdesk"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
