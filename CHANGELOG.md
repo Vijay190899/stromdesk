@@ -11,5 +11,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Package skeleton, tests, CI, issue and pull-request templates.
 - Optional `train` extra (PyTorch, transformers, PEFT, TRL, bitsandbytes, Unsloth) and the stage 0 GPU check script.
 - EXP-001: GPU environment check on the development workstation.
+- Stage 0 Qwen3.5-2B check script and EXP-002: fp16 generation, numerics and LoRA training on Turing.
 
 [Unreleased]: https://github.com/Vijay190899/stromdesk/commits/main

@@ -30,3 +30,13 @@ Qwen3.5: 0.8B for pipeline debugging only, **2B as the main development model**,
 ## Confirmation
 
 Stage 0 checks (see [PLAN](../PLAN.md#stage-0-hardware-checks)): Qwen3.5-2B generates correctly in fp16 on sm_75, a 200-step LoRA run shows no NaN, and peak memory leaves room for GRPO. Pass → Accepted. Fail → fallback.
+
+### Evidence so far
+
+| Criterion | Status | Source |
+|---|---|---|
+| Generates correctly in fp16 on sm_75 | met: correct tool calls in German and English; fp16 vs fp32 top-1 agreement 99.8 % | [EXP-002](../experiments/EXP-002-qwen35-fp16.md) |
+| 200-step LoRA run without NaN | met: 0 NaN or inf losses, 2 of 200 steps skipped by the loss scaler | [EXP-002](../experiments/EXP-002-qwen35-fp16.md) |
+| Peak memory leaves room for GRPO | open: 5.34 GiB of 7 GiB for SFT at 560 tokens; GRPO not yet measured | issue #5 |
+
+The linear-attention layers run on the PyTorch fallback on this GPU, so generation is slow. This does not fail any criterion, but it makes rollout speed (issue #4) part of the decision.

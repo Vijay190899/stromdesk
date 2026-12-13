@@ -9,3 +9,4 @@ File name: `EXP-NNN-short-slug.md`, numbered in order of creation. Template: [TE
 | ID | Title | Stage | Status | Result |
 |---|---|---|---|---|
 | [EXP-001](EXP-001-gpu-environment.md) | GPU training environment on the development workstation | 0 | done | fp16 22.0 TFLOP/s vs fp32 6.7; bf16 not native; 7 GiB usable |
+| [EXP-002](EXP-002-qwen35-fp16.md) | Qwen3.5-2B in fp16 on a Turing GPU | 0 | done | Correct DE/EN tool calls; fp16 vs fp32 top-1 agreement 99.8 %; 200 LoRA steps, no NaN, 5.34 GiB peak; slow linear-attention path |
