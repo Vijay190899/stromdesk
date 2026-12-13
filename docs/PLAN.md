@@ -74,7 +74,7 @@ gantt
     6 Release               :s6, after s5, 10d
 ```
 
-Target completion: mid-March 2027.
+Target completion: early March 2027; the holiday weeks may move this to mid-March. Stage due dates are tracked as GitHub milestones.
 
 ## Cut lines
 
