@@ -123,6 +123,16 @@ uv run pytest           # tests
 
 Python 3.12. The project is developed on Linux (WSL2); GPU work uses PyTorch in fp16. See [COMPUTE](docs/COMPUTE.md).
 
+GPU work needs the `train` extra and, when the repository sits on a mounted Windows drive, environment variables that keep heavy files on the Linux filesystem:
+
+```bash
+export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/stromdesk   # virtual environment
+export HF_HOME=$HOME/.cache/huggingface                 # model weights
+export UNSLOTH_COMPILE_LOCATION=$HOME/.cache/unsloth_compiled
+uv sync --extra train
+uv run --extra train python scripts/stage0/check_gpu.py
+```
+
 ## Data and legal
 
 All customers, contracts, meters and bank details are synthetic; IBANs are generated to be invalid. The supplier is fictional. Policy clauses are simplified from German energy law (StromGVV, EnWG) and the EU AI Act for benchmarking purposes and are **not legal advice**. See [ADR-0012](docs/adr/0012-licensing-and-data.md).

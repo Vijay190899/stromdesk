@@ -9,5 +9,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Project plan, architecture, environment specification, voice pipeline, evaluation protocol, compute policy, risk register, glossary and prior-art review.
 - ADR-0001 to ADR-0014.
 - Package skeleton, tests, CI, issue and pull-request templates.
+- Optional `train` extra (PyTorch, transformers, PEFT, TRL, bitsandbytes, Unsloth) and the stage 0 GPU check script.
+- EXP-001: GPU environment check on the development workstation.
 
 [Unreleased]: https://github.com/Vijay190899/stromdesk/commits/main

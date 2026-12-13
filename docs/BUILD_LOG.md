@@ -2,6 +2,14 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · GPU environment ready (stage 0, issue #1)
+
+- Training stack installed in WSL2 as the `train` extra: torch 2.14.1 (CUDA 13.0), transformers 5.18, PEFT 0.22, TRL 1.19, bitsandbytes 0.51, Unsloth 2026.12.8.
+- Measured on the RTX 2070: compute capability 7.5, bf16 not native, fp16 matmul 22.0 TFLOP/s vs fp32 6.7, 7 GiB usable memory. See [EXP-001](experiments/EXP-001-gpu-environment.md).
+- Unsloth writes compiled code into the working directory by default; `UNSLOTH_COMPILE_LOCATION` is now documented and the folder is ignored.
+
+Next: issue #2, Qwen3.5-2B in fp16 on Turing.
+
 ## 2026-12-13 · Project start
 
 - Defined the project: an RL environment, a benchmark and a post-trained small model for customer service of a fictional German electricity supplier. See [PLAN](PLAN.md).

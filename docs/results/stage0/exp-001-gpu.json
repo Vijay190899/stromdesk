@@ -1,0 +1,29 @@
+{
+  "check": "gpu",
+  "date": "2026-12-14",
+  "python": "3.12.3",
+  "torch": "2.14.1+cu130",
+  "torch_cuda": "13.0",
+  "cuda_available": true,
+  "device": "NVIDIA GeForce RTX 2070",
+  "compute_capability": "7.5",
+  "memory_total_gib": 8.0,
+  "memory_free_gib": 6.98,
+  "multiprocessors": 36,
+  "bf16_native": false,
+  "fp16_matmul_tflops": 22.03,
+  "fp32_matmul_tflops": 6.65,
+  "sdpa_backends": {
+    "flash": true,
+    "mem_efficient": true,
+    "math": true
+  },
+  "libraries": {
+    "transformers": "5.18.0",
+    "peft": "0.22.0",
+    "trl": "1.19.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "unsloth": "2026.12.8"
+  }
+}

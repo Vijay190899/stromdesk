@@ -31,6 +31,17 @@ Repository = "https://github.com/Vijay190899/stromdesk"
 Documentation = "https://github.com/Vijay190899/stromdesk/tree/main/docs"
 Changelog = "https://github.com/Vijay190899/stromdesk/blob/main/CHANGELOG.md"
 
+[project.optional-dependencies]
+train = [
+    "accelerate>=1.16.0",
+    "bitsandbytes>=0.51.0",
+    "peft>=0.22.0",
+    "torch>=2.14.1",
+    "transformers>=5.18.0",
+    "trl>=1.19.0",
+    "unsloth>=2026.12.8",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8",
@@ -47,6 +58,7 @@ packages = ["src/stromdesk"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["unsloth_compiled_cache"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
