@@ -55,9 +55,9 @@ sequenceDiagram
     participant T as Tools + DB
     participant P as Policy engine
     participant S as Scorer
-    H->>T: reset(task.seed) — fresh DB copy, fixed "today"
+    H->>T: reset(task.seed), fresh DB copy, fixed date
     H->>C: task goal + hidden facts
-    C->>A: first message (DE or EN; text or ASR transcript)
+    C->>A: first message (DE or EN, text or ASR transcript)
     loop until the agent ends the episode or the turn cap
         A->>T: tool call (JSON)
         T->>P: event (call, arguments, state change)
