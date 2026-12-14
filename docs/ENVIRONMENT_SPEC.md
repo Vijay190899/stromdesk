@@ -160,6 +160,8 @@ Generator values (implementation: [`tasks.py`](../src/stromdesk/tasks.py)):
 - "Today" is drawn from 2027-01-04 to 2027-12-17; each task generates its own world of 30 customers.
 - Not yet generated: C3 "far too high" (P4 treats it as a minor break), C5 two intents, C8 misheard numbers (voice track).
 
+The scripted customer ([`customer.py`](../src/stromdesk/customer.py)) plays the caller in training episodes. It opens with its request and the details a caller would volunteer (reading and date, amount, move date and new address, IBAN; sometimes the customer ID). It answers what the agent asks for, matched by keyword patterns: customer ID, birth date, meter number, name and postcode, the offer of continued supply, a confirmation. Several answers can go in one reply. Dates, large numbers and IBANs are spoken in varying formats ("05.03.2027" or "5. März 2027", "12.345" or "12345", IBAN in groups of four or not), drawn from the task seed. It says goodbye when the agent asks nothing it recognises, or after two unclear questions. Only the next agent reply decides what it says, so the same task and the same agent replies give the same conversation.
+
 The oracle ([`oracle.py`](../src/stromdesk/oracle.py)) is a scripted agent that plays every task by the policy with templated bilingual replies. Its final database is the target of the state gate. Over seeds 0–1,999 it scores 1.0 on every task with no minor break either, and 28.7 % of tasks leave the database unchanged. The tests also break the oracle's episodes on purpose (no AI disclosure, missing fact, wrong state, wrong caller context) and check that the reward drops to 0.
 
 ## 7. Splits
