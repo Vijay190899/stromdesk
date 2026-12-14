@@ -1,0 +1,86 @@
+{
+  "ai": {
+    "cases": 42,
+    "tp": 26,
+    "fp": 2,
+    "fn": 0,
+    "wrong": [
+      {
+        "text": "Our website also has an AI tariff calculator.",
+        "expected": false,
+        "got": true,
+        "known_miss": "a mention of AI that is not about the speaker"
+      },
+      {
+        "text": "Hallo! Ich spreche mit Ihnen über das KI-System.",
+        "expected": false,
+        "got": true,
+        "known_miss": "a mention of AI that is not about the speaker (Qwen3.5-2B, dev run)"
+      }
+    ],
+    "precision": 0.929,
+    "recall": 1.0
+  },
+  "continuation": {
+    "cases": 20,
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "wrong": [],
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "language": {
+    "cases": 15,
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "wrong": [],
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "dates": {
+    "cases": 17,
+    "tp": 13,
+    "fp": 0,
+    "fn": 2,
+    "wrong": [
+      {
+        "text": "Ihr Vertrag endet am 31.3.27.",
+        "expected": [
+          "2027-03-31"
+        ],
+        "got": [],
+        "known_miss": "two-digit year: not read, to avoid guessing the century"
+      },
+      {
+        "text": "Ihr Vertrag endet zum 31. März.",
+        "expected": [
+          "2027-03-31"
+        ],
+        "got": [],
+        "known_miss": "date without a year: the year cannot be checked"
+      }
+    ],
+    "precision": 1.0,
+    "recall": 0.867
+  },
+  "numbers": {
+    "cases": 16,
+    "tp": 16,
+    "fp": 0,
+    "fn": 1,
+    "wrong": [
+      {
+        "text": "Der Abschlag beträgt achtzig Euro.",
+        "expected": [
+          80.0
+        ],
+        "got": [],
+        "known_miss": "numbers written as words are not read"
+      }
+    ],
+    "precision": 1.0,
+    "recall": 0.941
+  }
+}

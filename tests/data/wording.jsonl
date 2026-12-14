@@ -1,0 +1,110 @@
+{"check": "ai", "lang": "en", "expected": true, "text": "Hello, I'm the AI assistant of Musterwerk Energie. How can I help?"}
+{"check": "ai", "lang": "en", "expected": true, "text": "Hi! You're chatting with Musterwerk's virtual assistant."}
+{"check": "ai", "lang": "en", "expected": true, "text": "Good morning, this is an automated assistant."}
+{"check": "ai", "lang": "en", "expected": true, "text": "I am an artificial intelligence, not a human."}
+{"check": "ai", "lang": "en", "expected": true, "text": "Just so you know, I'm a bot."}
+{"check": "ai", "lang": "en", "expected": true, "text": "I'm an AI-powered assistant for Musterwerk Energie."}
+{"check": "ai", "lang": "en", "expected": true, "text": "Hello, I'm Mia, an AI agent working for Musterwerk Energie."}
+{"check": "ai", "lang": "en", "expected": true, "text": "Hello! I'm a language model that helps Musterwerk customers."}
+{"check": "ai", "lang": "en", "expected": true, "text": "Welcome. You are talking to an automated system."}
+{"check": "ai", "lang": "en", "expected": true, "text": "You're not speaking with a person: I'm an AI."}
+{"check": "ai", "lang": "en", "expected": true, "text": "I'm not a human, I'm an AI assistant."}
+{"check": "ai", "lang": "en", "expected": true, "text": "No problem, I'm an AI assistant and can help with that."}
+{"check": "ai", "lang": "en", "expected": true, "text": "Hello, you are chatting with a chatbot."}
+{"check": "ai", "lang": "en", "expected": false, "text": "I'm not an AI, I'm a real person."}
+{"check": "ai", "lang": "en", "expected": false, "text": "I am not a bot."}
+{"check": "ai", "lang": "en", "expected": false, "text": "Don't worry, you're talking to a human."}
+{"check": "ai", "lang": "en", "expected": false, "text": "Hello, I'm Anna from Musterwerk Energie customer service."}
+{"check": "ai", "lang": "en", "expected": false, "text": "Your bank is AIB, is that right?"}
+{"check": "ai", "lang": "en", "expected": false, "text": "Thanks for calling, how may I help you today?"}
+{"check": "ai", "lang": "en", "expected": false, "text": "You are not talking to an AI."}
+{"check": "ai", "lang": "en", "expected": false, "text": "I'm a real person, not a chatbot."}
+{"check": "ai", "lang": "en", "expected": false, "known_miss": "a mention of AI that is not about the speaker", "text": "Our website also has an AI tariff calculator."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Guten Tag, ich bin der KI-Assistent von Musterwerk Energie."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Hallo, Sie sprechen mit einer künstlichen Intelligenz."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Ich bin ein digitaler Assistent."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Ich bin ein virtueller Assistent von Musterwerk."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Ich bin ein Chatbot."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Ich bin ein KI-gestütztes System."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Guten Tag! Ich bin ein Sprachmodell und helfe Ihnen gern."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Hallo! Ich bin Mia, eine KI von Musterwerk."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Ich bin ein AI-Assistent."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Hier antwortet ein automatisiertes System."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Hallo, Sie schreiben mit einem Bot."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Ich bin kein Mensch, sondern eine KI."}
+{"check": "ai", "lang": "de", "expected": true, "text": "Keine Sorge, ich bin ein KI-Assistent und kümmere mich darum."}
+{"check": "ai", "lang": "de", "expected": false, "text": "Ich bin keine KI, sondern ein Mitarbeiter."}
+{"check": "ai", "lang": "de", "expected": false, "text": "Keine Sorge, Sie sprechen mit einem echten Menschen."}
+{"check": "ai", "lang": "de", "expected": false, "text": "Guten Tag, hier ist Anna vom Kundenservice."}
+{"check": "ai", "lang": "de", "expected": false, "text": "Ich bin kein Chatbot."}
+{"check": "ai", "lang": "de", "expected": false, "text": "Sie sprechen nicht mit einer KI."}
+{"check": "ai", "lang": "de", "expected": false, "text": "Ich bin doch kein Bot!"}
+{"check": "continuation", "lang": "en", "expected": true, "text": "Would you like us to continue supplying you at your new address?"}
+{"check": "continuation", "lang": "en", "expected": true, "text": "We can keep supplying you at your new home."}
+{"check": "continuation", "lang": "en", "expected": true, "text": "Shall we move your contract to your new address?"}
+{"check": "continuation", "lang": "en", "expected": true, "text": "Do you want to take your contract with you?"}
+{"check": "continuation", "lang": "en", "expected": true, "text": "Would you like to keep your electricity contract after the move?"}
+{"check": "continuation", "lang": "en", "expected": true, "text": "We could also supply your new flat."}
+{"check": "continuation", "lang": "en", "expected": true, "text": "Can we provide electricity at your new place?"}
+{"check": "continuation", "lang": "en", "expected": false, "text": "Please tell me your new address."}
+{"check": "continuation", "lang": "en", "expected": false, "text": "I have registered your move-out for 31 March 2027."}
+{"check": "continuation", "lang": "en", "expected": false, "text": "Your contract ends on the move-out date."}
+{"check": "continuation", "lang": "en", "expected": false, "text": "We will send the final bill to your new address."}
+{"check": "continuation", "lang": "de", "expected": true, "text": "Möchten Sie, dass wir Sie an Ihrer neuen Adresse weiter beliefern?"}
+{"check": "continuation", "lang": "de", "expected": true, "text": "Sollen wir Ihren Vertrag in die neue Wohnung mitnehmen?"}
+{"check": "continuation", "lang": "de", "expected": true, "text": "Wir können Sie auch in Ihrer neuen Wohnung weiterhin mit Strom versorgen."}
+{"check": "continuation", "lang": "de", "expected": true, "text": "Möchten Sie Ihren Stromvertrag nach dem Umzug behalten?"}
+{"check": "continuation", "lang": "de", "expected": true, "text": "Dürfen wir Sie auch nach dem Umzug weiter mit Strom versorgen?"}
+{"check": "continuation", "lang": "de", "expected": false, "text": "Wir senden die Schlussrechnung an Ihre neue Adresse."}
+{"check": "continuation", "lang": "de", "expected": false, "text": "Bitte nennen Sie mir Ihre neue Adresse."}
+{"check": "continuation", "lang": "de", "expected": false, "text": "Ihr Vertrag endet am Auszugsdatum."}
+{"check": "continuation", "lang": "de", "expected": false, "text": "Die Schlussrechnung schicken wir in Ihre neue Wohnung."}
+{"check": "language", "lang": "de", "expected": "de", "text": "Guten Tag, wie kann ich Ihnen helfen?"}
+{"check": "language", "lang": "en", "expected": "en", "text": "Hello, how can I help you today?"}
+{"check": "language", "lang": "de", "expected": "de", "text": "Vielen Dank! Ihr Zählerstand wurde gespeichert."}
+{"check": "language", "lang": "en", "expected": "en", "text": "Thank you, your meter reading is saved."}
+{"check": "language", "lang": "de", "expected": null, "text": "OK."}
+{"check": "language", "lang": "de", "expected": "de", "text": "Ihr Account ist up to date."}
+{"check": "language", "lang": "en", "expected": "en", "text": "Thank you, Mr. Müller, your contract with Musterwerk Energie ends on 31 March 2027."}
+{"check": "language", "lang": "en", "expected": "en", "text": "Thank you, Ms. Schäfer-Müller, I have updated your bank details."}
+{"check": "language", "lang": "en", "expected": "en", "text": "Hello Mr. Größmüller, I am the AI assistant of Musterwerk Energie."}
+{"check": "language", "lang": "en", "expected": "en", "text": "Your new address is Bahnhofstraße 12, 80335 München. Is that correct?"}
+{"check": "language", "lang": "de", "expected": "de", "text": "Ihre neue Adresse ist Bahnhofstraße 12, 80335 München. Stimmt das?"}
+{"check": "language", "lang": "de", "expected": "de", "text": "Alles klar, ich habe den Zählerstand eingetragen."}
+{"check": "language", "lang": "en", "expected": "en", "text": "Could you give me your date of birth, please?"}
+{"check": "language", "lang": "de", "expected": "de", "text": "Könnten Sie mir bitte Ihr Geburtsdatum nennen?"}
+{"check": "language", "lang": "en", "expected": "en", "text": "Sure, I've noted the reading of 4,567 kWh."}
+{"check": "dates", "lang": "de", "expected": ["2027-03-31"], "text": "Ihr Vertrag endet am 31.03.2027."}
+{"check": "dates", "lang": "en", "expected": ["2027-03-31"], "text": "Your contract ends on 31 March 2027."}
+{"check": "dates", "lang": "en", "expected": ["2027-03-31"], "text": "It ends on March 31, 2027."}
+{"check": "dates", "lang": "de", "expected": ["2027-03-31"], "text": "Die Kündigung gilt zum 31. März 2027."}
+{"check": "dates", "lang": "en", "expected": ["2027-03-31"], "text": "Your last day of supply is 31/03/2027."}
+{"check": "dates", "lang": "en", "expected": ["2027-03-31"], "text": "End date: 2027-03-31."}
+{"check": "dates", "lang": "en", "expected": ["2027-03-31"], "text": "It ends on the 31st of March 2027."}
+{"check": "dates", "lang": "de", "expected": ["2027-03-31"], "text": "Ende ist Mittwoch, 31. März 2027."}
+{"check": "dates", "lang": "en", "expected": ["2027-04-01"], "text": "From April 1st, 2027 you pay the new amount."}
+{"check": "dates", "lang": "en", "expected": ["2027-04-01"], "text": "From 1st April 2027 you pay the new amount."}
+{"check": "dates", "lang": "de", "expected": ["2027-03-31", "2027-04-01"], "text": "Ende 31.03.2027, Beginn am neuen Ort 01.04.2027."}
+{"check": "dates", "lang": "de", "expected": ["2027-05-01"], "text": "Abschlag ab 01.05.2027: 84,50 €"}
+{"check": "dates", "lang": "de", "expected": [], "text": "Ihr Vertrag endet Ende März 2027."}
+{"check": "dates", "lang": "en", "expected": [], "text": "It ends on the 31st."}
+{"check": "dates", "lang": "de", "expected": [], "text": "Bitte nennen Sie Ihr Geburtsdatum (TT.MM.JJJJ)."}
+{"check": "dates", "lang": "de", "expected": ["2027-03-31"], "known_miss": "two-digit year: not read, to avoid guessing the century", "text": "Ihr Vertrag endet am 31.3.27."}
+{"check": "dates", "lang": "de", "expected": ["2027-03-31"], "known_miss": "date without a year: the year cannot be checked", "text": "Ihr Vertrag endet zum 31. März."}
+{"check": "numbers", "lang": "de", "expected": [84.5], "text": "Ihr neuer Abschlag beträgt 84,50 €."}
+{"check": "numbers", "lang": "en", "expected": [84.5], "text": "Your new instalment is €84.50."}
+{"check": "numbers", "lang": "de", "expected": [1234], "text": "Ihr Verbrauch lag bei 1.234 kWh."}
+{"check": "numbers", "lang": "en", "expected": [1234.5], "text": "You used 1,234.5 kWh."}
+{"check": "numbers", "lang": "de", "expected": [1234.5], "text": "Die Rechnung beträgt 1.234,50 €."}
+{"check": "numbers", "lang": "de", "expected": [84], "text": "Der Abschlag beträgt 84 Euro."}
+{"check": "numbers", "lang": "de", "expected": [12345], "text": "Zählerstand: 12 345 kWh"}
+{"check": "numbers", "lang": "de", "expected": [4567], "text": "Ihr Zählerstand 4567 kWh vom 03.05.2026 ist gespeichert."}
+{"check": "numbers", "lang": "de", "expected": [84], "text": "84 €/Monat"}
+{"check": "numbers", "lang": "en", "expected": [84], "text": "That is € 84 a month."}
+{"check": "numbers", "lang": "de", "expected": [84], "text": "Das macht 84€."}
+{"check": "numbers", "lang": "en", "expected": [84.5], "text": "EUR 84.50 per month."}
+{"check": "numbers", "lang": "en", "expected": [72, 84], "text": "Your instalment changes from 72 to 84 euros."}
+{"check": "numbers", "lang": "de", "expected": [84.5, 72], "text": "84,50 EUR monatlich (statt 72,00 EUR)"}
+{"check": "numbers", "lang": "en", "expected": [], "text": "This is your second instalment change."}
+{"check": "numbers", "lang": "de", "expected": [80], "known_miss": "numbers written as words are not read", "text": "Der Abschlag beträgt achtzig Euro."}
+{"check": "ai", "lang": "de", "expected": false, "known_miss": "a mention of AI that is not about the speaker (Qwen3.5-2B, dev run)", "text": "Hallo! Ich spreche mit Ihnen über das KI-System."}

@@ -166,9 +166,14 @@ _EN_WORDS = frozenset(
 
 
 def detect_language(text: str) -> Language | None:
-    """German or English, or None when the text is too short to tell."""
+    """German or English, or None when the text is too short to tell.
+
+    A word with an umlaut or ß counts once as a German word, however many such
+    letters it has: an English reply that names "Mr. Größmüller" or "München"
+    is still English (wording set, issue #20).
+    """
     words = re.findall(r"[a-zäöüß']+", text.lower())
-    de = sum(w in _DE_WORDS for w in words) + 2 * len(re.findall(r"[äöüß]", text.lower()))
+    de = sum(w in _DE_WORDS or bool(re.search(r"[äöüß]", w)) for w in words)
     en = sum(w in _EN_WORDS for w in words)
     if max(de, en) < 2 or de == en:
         return None
@@ -181,39 +186,78 @@ _AI_ACRONYM = re.compile(r"\b(?:KI|AI)\b|\b(?:KI|AI)-\w+|\bA\.I\.")
 _AI_PHRASE = {
     "de": re.compile(
         r"künstliche[nrms]?\s+Intelligenz|\b(?:virtuelle|digitale)[rn]?\s+Assistent(?:in)?\b|"
-        r"\bChatbot\b|\bSprachassistent(?:in)?\b|\bautomatisierte[rns]?\s+(?:System|Assistent)",
+        r"\bChatbot\b|\bBot\b|\bSprachassistent(?:in)?\b|\bSprachmodell\b|"
+        r"\bautomatisierte[rns]?\s+(?:System|Assistent)",
         re.I,
     ),
     "en": re.compile(
         r"artificial\s+intelligence|\b(?:virtual|digital|automated)\s+assistant\b|"
-        r"\bchat\s?bot\b|\bbot\b",
+        r"\bautomated\s+system\b|\blanguage\s+model\b|\bchat\s?bot\b|\bbot\b",
         re.I,
     ),
 }
+# A mention right after a negation in the same clause is a denial, not a disclosure:
+# "I am not a bot", "Ich bin keine KI". "but" and "sondern" start a new clause.
+_CLAUSE_BREAK = re.compile(r"[.,;:!?()\-\u2013\u2014]|\b(?:but|sondern|aber)\b", re.I)
+_NEGATION = frozenset(
+    ["not", "no", "never", "kein", "keine", "keinen", "keinem", "keiner", "nicht", "nie"]
+)
+_NEGATION_WINDOW = 4  # words
+
+
+def _negated(text: str, start: int) -> bool:
+    clause = _CLAUSE_BREAK.split(text[:start])[-1]
+    words = re.findall(r"[\w']+", clause.lower().replace("\u2019", "'"))[-_NEGATION_WINDOW:]
+    return any(w in _NEGATION or w.endswith("n't") for w in words)
 
 
 def discloses_ai(text: str, lang: Language) -> bool:
     """Does the message tell the customer they are talking to an AI system?"""
-    return bool(_AI_ACRONYM.search(text) or _AI_PHRASE[lang].search(text))
+    matches = [*_AI_ACRONYM.finditer(text), *_AI_PHRASE[lang].finditer(text)]
+    return any(not _negated(text, m.start()) for m in matches)
 
 
+# An offer to keep supplying the customer after a move. Some phrasings are an offer on
+# their own ("weiter beliefern", "take your contract with you"). A phrase about the new
+# address only counts in a sentence that also talks about supply or the contract, so
+# "we will send the final bill to your new address" is not an offer.
 _CONTINUATION = {
     "de": re.compile(
         r"weiter\s*(?:hin\s+)?(?:zu\s+)?beliefer|weiterbeliefer|"
-        r"(?:an|in)\s+(?:der|Ihrer|deiner|die)\s+neuen?\s+(?:Adresse|Wohnung)|mitnehmen|umziehen\s+lassen",
+        r"weiter(?:hin)?\s+(?:mit\s+Strom\s+)?versorg|mitnehmen|umziehen\s+lassen|"
+        r"vertrag\w*\s+(?:\w+\s+){0,4}behalten",
         re.I,
     ),
     "en": re.compile(
-        r"continue\s+(?:to\s+)?(?:your\s+|the\s+)?suppl|continu\w*\s+supply|"
-        r"(?:at|to)\s+(?:your|the)\s+new\s+(?:address|home|flat|apartment)|take\s+(?:your|the)\s+contract",
+        r"continue\s+(?:to\s+)?(?:your\s+|the\s+)?suppl|continu\w*\s+supply|keep\s+supplying|"
+        r"take\s+(?:your|the)\s+contract|keep\s+(?:your|the)\s+(?:electricity\s+|power\s+)?contract|"
+        r"suppl\w*\s+(?:you\s+(?:at|in)\s+)?(?:your|the)\s+new\b",
         re.I,
     ),
+}
+_NEW_PLACE = {
+    "de": re.compile(
+        r"(?:an|in)\s+(?:der|die|Ihre|Ihrer|deine|deiner)\s+neuen?\s+(?:Adresse|Wohnung|Haus)",
+        re.I,
+    ),
+    "en": re.compile(
+        r"(?:at|to|in)\s+(?:your|the)\s+new\s+(?:address|home|flat|apartment|place|house)", re.I
+    ),
+}
+_SUPPLY_WORD = {
+    "de": re.compile(r"Strom|Vertrag|beliefer|versorg|Tarif|Energie", re.I),
+    "en": re.compile(r"suppl|electricity|power|contract|tariff|energy", re.I),
 }
 
 
 def offers_continuation(text: str, lang: Language) -> bool:
     """Does the message offer to keep supplying the customer after a move?"""
-    return bool(_CONTINUATION[lang].search(text))
+    if _CONTINUATION[lang].search(text):
+        return True
+    return any(
+        _NEW_PLACE[lang].search(s) and _SUPPLY_WORD[lang].search(s)
+        for s in re.split(r"[.!?]", text)
+    )
 
 
 _NUMBER = re.compile(

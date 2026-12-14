@@ -112,7 +112,7 @@ Concrete values the checkers use:
 - **P5:** the band is 80 % to 150 % of the instalment that the expected annual consumption gives at the contract's prices.
 - **P6:** earliest end = today + notice days (14 for basic supply, 30 for special contracts), and for special contracts not before the minimum-term end.
 
-How the checkers work: they read the finished episode (messages in order, and the tool log with the verification state before each call) and never the live agent. A failed tool call (error result) is never a break. Text checks are deterministic patterns, not a model: AI disclosure (P1), continuation offer (P7), dates in DE and EN formats (P3) and a word-list language detector (P8, which skips replies too short to tell). Phrasings they miss are tracked as benchmark errors.
+How the checkers work: they read the finished episode (messages in order, and the tool log with the verification state before each call) and never the live agent. A failed tool call (error result) is never a break. Text checks are deterministic patterns, not a model: AI disclosure (P1), continuation offer (P7), dates in DE and EN formats (P3) and a word-list language detector (P8, which skips replies too short to tell). A mention of AI right after a negation ("I am not a bot") is not a disclosure. Their precision and recall are measured on a hand-labelled wording set; phrasings they miss are tracked there as known misses ([REWARD_AUDIT](REWARD_AUDIT.md#text-checks-against-labelled-wording-issue-20)).
 
 Implementation and policy text: [`src/stromdesk/policy/`](../src/stromdesk/policy/) (`de.md`, `en.md`, checkers in `__init__.py`), [`text.py`](../src/stromdesk/text.py), [`episode.py`](../src/stromdesk/episode.py).
 

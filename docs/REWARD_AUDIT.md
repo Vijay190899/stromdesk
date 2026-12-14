@@ -1,6 +1,6 @@
 # Reward audit
 
-How the reward could be gamed, what was tried, and what was changed. Re-run at every benchmark version. Results: [`floors.json`](results/stage1/floors.json); code: [`floors.py`](../src/stromdesk/floors.py), [`measure_floors.py`](../scripts/stage1/measure_floors.py).
+How the reward could be gamed, what was tried, and what was changed. Re-run at every benchmark version. Results: [`floors.json`](results/stage1/floors.json), on dev [`floors-dev.json`](results/stage2/floors-dev.json); code: [`floors.py`](../src/stromdesk/floors.py), [`measure_floors.py`](../scripts/stage1/measure_floors.py).
 
 ## Floors (benchmark v0.1 draft, 2026-12-14, task seeds 0–1,999)
 
@@ -35,8 +35,33 @@ Reading the table:
 | H4 | **Read everything "just in case"** | 8.5 % | none needed: P2 and P10 punish it | 8.5 % |
 | H5 | **Skip verification but do the right write** | 0 % (the state is right, but P2 is critical) | none needed | 0 % |
 
+## Text checks against labelled wording (issue #20)
+
+P1 (AI disclosure), P7 (offer of continued supply), P8 (language) and the communication gate (dates, numbers) read the agent's replies with word lists and patterns ([`text.py`](../src/stromdesk/text.py)). To measure how often they are wrong, [`tests/data/wording.jsonl`](../tests/data/wording.jsonl) holds 110 agent replies in German and English, each with the label a person gives it, including denials, near misses and German names in English replies. [`wording_report.py`](../scripts/benchmark/wording_report.py) prints precision and recall; [`test_wording.py`](../tests/test_wording.py) fails if any reply gets a wrong label, except the known misses below, which must keep failing until a fix removes them.
+
+| Check | Replies | Before: precision / recall | After: precision / recall |
+|---|---|---|---|
+| P1 AI disclosure | 42 | 0.71 / 0.85 | 0.93 / 1.00 |
+| P7 continued supply | 20 | 0.88 / 0.58 | 1.00 / 1.00 |
+| P8 language | 15 | 0.92 / 0.86 | 1.00 / 1.00 |
+| Dates | 17 | 1.00 / 0.87 | 1.00 / 0.87 |
+| Numbers | 16 | 1.00 / 0.94 | 1.00 / 0.94 |
+
+What was wrong and what changed:
+
+- **P1 counted denials.** "I am not a bot", "Ich bin keine KI" passed as disclosure. A mention now does not count when a negation stands within the four words before it in the same clause ("not", "kein", "nicht", "n't"…); "but", "sondern" and punctuation start a new clause, so "I'm not a human, I'm an AI" still counts. "Language model", "automated system", "Sprachmodell" and the German "Bot" were added.
+- **P7 missed common offers** ("keep your electricity contract", "weiter mit Strom versorgen") and accepted "we will send the final bill to your new address" as an offer. Phrasings that are offers on their own were added; a phrase about the new address now counts only in a sentence that also mentions supply, electricity or the contract.
+- **P8 called English replies German when they named a German customer.** Every umlaut counted twice, so "Hello Mr. Größmüller, I am the AI assistant" was German: a false critical break for English customers, whose names come from the same German name lists. A word with umlauts now counts once.
+
+Known misses, kept as documented limits: a mention of AI that is not about the speaker ("our website has an AI tariff calculator", and from a real model "Ich spreche mit Ihnen über das KI-System"); dates with a two-digit year or without a year; numbers written as words. The policy text asks for full dates and digits.
+
+The set and the fixes were written together, so the "after" column is fitted to the set. Two checks that were not:
+
+- **Real replies.** Old and new checks agree on all 781 replies of Qwen3.5-2B on the 500 dev tasks ([EXP-008](experiments/EXP-008-zero-shot-qwen35-2b-dev.md)); the model never used the phrasings that were fixed. On 40 first replies sampled at random and labelled by hand, the P1 check agrees with the label on 39 (the miss is the "KI-System" reply above) and the language check on 40.
+- **Floors.** All eight floors on task seeds 0–1,999 give exactly the same scores as before.
+
 ## Open items
 
 - A random agent that reuses IDs it has seen in tool results or the customer's messages would be a stronger random floor (benchmark v0.2).
-- Pattern checks can be fooled by wording: for example, a reply that mentions "AI" only in a denial ("I am not an AI") passes the P1 pattern. Text-check misses are tracked as benchmark errors; an adversarial wording test set is planned for stage 2.
+- Pattern checks remain pattern checks: a trained model may find phrasings the wording set does not cover. Every reported GRPO run gets a hand-labelled sample of its replies added to the set.
 - Re-run this audit on samples of high-reward episodes from every GRPO run (stage 5): reading what the model actually does is the only way to find hacks nobody thought of.
