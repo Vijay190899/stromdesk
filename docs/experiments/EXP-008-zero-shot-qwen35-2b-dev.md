@@ -31,7 +31,9 @@ The harness steps all 500 episodes in lockstep: each turn is one batched `genera
 
 ## Result
 
-Result files: [`dev-qwen3.5-2b.json`](../results/stage2/dev-qwen3.5-2b.json) (metrics, per-episode scores and every transcript), [`floors-dev.json`](../results/stage2/floors-dev.json).
+Result files: [`dev-qwen3.5-2b.json`](../results/stage2/dev-qwen3.5-2b.json) (metrics, per-episode scores and every transcript), [`floors-dev-quick500.json`](../results/stage2/floors-dev-quick500.json).
+
+Dev had 500 tasks when this ran. EXP-011 extended it to 1,000; these 500 are now quick dev, and every number here is on them.
 
 | | pass@1 on dev (95 % CI) |
 |---|---|

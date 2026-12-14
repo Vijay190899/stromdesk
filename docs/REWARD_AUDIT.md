@@ -1,6 +1,6 @@
 # Reward audit
 
-How the reward could be gamed, what was tried, and what was changed. Re-run at every benchmark version. Results: [`floors.json`](results/stage1/floors.json), on dev [`floors-dev.json`](results/stage2/floors-dev.json); code: [`floors.py`](../src/stromdesk/floors.py), [`measure_floors.py`](../scripts/stage1/measure_floors.py).
+How the reward could be gamed, what was tried, and what was changed. Re-run at every benchmark version. Results: [`floors.json`](results/stage1/floors.json), on dev [`floors-dev.json`](results/stage2/floors-dev.json) (1,000 tasks) and quick dev [`floors-dev-quick500.json`](results/stage2/floors-dev-quick500.json); code: [`floors.py`](../src/stromdesk/floors.py), [`measure_floors.py`](../scripts/stage1/measure_floors.py).
 
 ## Floors (benchmark v0.1 draft, 2026-12-14, task seeds 0–1,999)
 

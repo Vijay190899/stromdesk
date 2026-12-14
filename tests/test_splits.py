@@ -52,3 +52,11 @@ def test_fingerprint_is_stable_and_sensitive():
     assert splits.fingerprint(a) == splits.fingerprint(generate_task(5))
     assert splits.fingerprint(a) != splits.fingerprint(b)
     assert splits.split_hash([5, 6]) != splits.split_hash([6, 5])
+
+
+def test_quick_dev_is_the_start_of_dev():
+    assert splits.DEV_QUICK < splits.DEV_SIZE
+    assert (
+        splits.dev_seeds(splits.DEV_QUICK)
+        == splits.dev_seeds(splits.DEV_QUICK + 10)[: splits.DEV_QUICK]
+    )

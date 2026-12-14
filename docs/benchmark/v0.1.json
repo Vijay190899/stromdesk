@@ -40,32 +40,32 @@
     "sha256": "ca34b906ae2a68fa81ffc32facfbe7c1346b2c55d7f3c735d2698f0d3013c5ba"
   },
   "dev": {
-    "seeds": "10000000..10000534, skipping held-out combinations",
-    "n_tasks": 500,
+    "seeds": "10000000..10001057, skipping held-out combinations",
+    "n_tasks": 1000,
     "by_intent": {
-      "I1": 104,
-      "I2": 97,
-      "I3": 63,
-      "I4": 69,
-      "I5": 69,
-      "I6": 52,
-      "I7": 46
+      "I1": 203,
+      "I2": 184,
+      "I3": 108,
+      "I4": 148,
+      "I5": 145,
+      "I6": 107,
+      "I7": 105
     },
     "by_complication": {
-      "C1": 34,
-      "C2": 34,
-      "C3": 24,
-      "C4": 42,
-      "C6": 132,
-      "C7": 40
+      "C1": 65,
+      "C2": 60,
+      "C3": 54,
+      "C4": 82,
+      "C6": 262,
+      "C7": 86
     },
     "by_language": {
-      "de": 357,
-      "en": 143
+      "de": 708,
+      "en": 292
     },
-    "no_write_share": 0.316,
+    "no_write_share": 0.314,
     "held_out_tasks": 0,
-    "sha256": "ff79b6c5886c86639e88f7b1aa9c31891d293699a0edce751080e760faf73387"
+    "sha256": "e0bda3e5013aead855e22432907b660d0e8276a2d3eb0367bf66a10f002eaec5"
   },
   "test": {
     "seeds": "private (derived from a secret)",

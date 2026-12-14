@@ -33,7 +33,7 @@ The runs went one after another, each after a 30-task pilot.
 
 ## Result
 
-Result files: [`dev-qwen3.5-0.8b.json`](../results/stage2/dev-qwen3.5-0.8b.json), [`dev-qwen3-1.7b.json`](../results/stage2/dev-qwen3-1.7b.json), [`dev-qwen3-0.6b.json`](../results/stage2/dev-qwen3-0.6b.json); EXP-008's [`dev-qwen3.5-2b.json`](../results/stage2/dev-qwen3.5-2b.json) and [`floors-dev.json`](../results/stage2/floors-dev.json) for comparison.
+Result files: [`dev-qwen3.5-0.8b.json`](../results/stage2/dev-qwen3.5-0.8b.json), [`dev-qwen3-1.7b.json`](../results/stage2/dev-qwen3-1.7b.json), [`dev-qwen3-0.6b.json`](../results/stage2/dev-qwen3-0.6b.json); EXP-008's [`dev-qwen3.5-2b.json`](../results/stage2/dev-qwen3.5-2b.json) and [`floors-dev-quick500.json`](../results/stage2/floors-dev-quick500.json) for comparison. All runs are on the first 500 dev tasks, now quick dev (EXP-011).
 
 | | pass@1 on dev (95 % CI) | minus doing nothing, paired (95 % CI) | German | English |
 |---|---|---|---|---|

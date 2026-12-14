@@ -14,6 +14,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Stage 0 Qwen3.5-2B check script and EXP-002: fp16 generation, numerics and LoRA training on Turing.
 - Stage 0 GRPO toy check and EXP-004: multi-turn GRPO through TRL `environment_factory`, plain TRL and Unsloth.
 - Evaluation harness (`evaluate.py`, `scripts/eval/run_eval.py`) and EXP-008: zero-shot Qwen3.5-2B on dev; floors on dev (`measure_floors.py --split dev`).
+- EXP-011: run-to-run variance on dev; dev extended to 1,000 tasks with the first 500 as quick dev (`DEV_QUICK`, `run_eval.py --quick`); sampling options for variance runs (`--temperature`, `--top-p`, `--sample-seed`).
 - EXP-009: zero-shot baselines on dev (Qwen3.5-0.8B, Qwen3-1.7B, Qwen3-0.6B) and the first leaderboard table in `docs/results/README.md`.
 - LLM-simulated customer (`llm_customer.py`, ADR-0017) with a validation script (`check_llm_customer.py`) and EXP-010: Qwen3.5-2B rejected as the customer model; acceptance thresholds for the next candidate.
 - Labelled wording set for the text checks (`tests/data/wording.jsonl`, `wording_report.py`).

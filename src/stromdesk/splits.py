@@ -26,7 +26,10 @@ from stromdesk.tasks import Task, generate_task
 BENCHMARK_VERSION = "0.1"
 TRAIN_START = 0
 DEV_START = 10_000_000
-DEV_SIZE = 500  # provisional: fixed from the measured variance at the stage 2 gate
+DEV_SIZE = (
+    1_000  # chosen at the stage 2 gate so a 5-point paired difference is detectable (EXP-011)
+)
+DEV_QUICK = 500  # the first 500 dev tasks: the quick subset for development loops
 TEST_SIZE = 1_000
 TEST_OFFSET = 1_000_000_000  # test seeds lie in [1e9, 2e9): never in the train or dev ranges
 HELD_OUT = frozenset({("I4", "C7"), ("I3", "C6")})

@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Dev grows to 1,000 tasks (stage 2, issue #22)
+
+- Run-to-run variance measured with Qwen3.5-2B: a greedy rerun gives the same score on all 500 tasks, though 16 conversations differ in wording (fp16 batching in vLLM). Three sampled runs differ by 0.6 points (standard deviation), well below the noise from the choice of tasks. See [EXP-011](experiments/EXP-011-dev-variance-and-size.md).
+- Only 44 of the 88 tasks solved by some sampled run are solved by all three: a reason to report pass^k for final models.
+- Dev now has 1,000 tasks. Untrained models disagree on few tasks, but trained models will disagree on many, and at 30 % disagreement a 5-point difference needs about 940 tasks. The first 500 are unchanged and become quick dev for development loops; earlier results are on them and labelled so.
+
 ## 2026-12-14 · The 2B model cannot play the customer (stage 2, issue #19)
 
 - The LLM-simulated customer works as a mechanism: one batched call per round for all episodes, a scripted opening and language switch, no leaked values. See [ADR-0017](adr/0017-llm-simulated-customer.md), now accepted for the design.

@@ -18,7 +18,8 @@ Status: **v0.1, 2026-12-13.** Fixed before any model is evaluated. Changes are v
 - 95% confidence intervals by bootstrap over tasks (10,000 resamples).
 - Model comparisons on the same tasks use the paired bootstrap of the difference.
 - Seed-to-seed variance of training runs: at least 3 seeds for any configuration whose result is claimed.
-- Dev-set size is chosen in stage 2 from the measured variance so that a 5-point difference is detectable.
+- Dev has 1,000 tasks, chosen from the measured variance so that a 5-point paired difference is detectable (EXP-011). The first 500 (quick dev) serve development loops and early stopping; a claimed difference between models uses full dev.
+- Greedy reruns agree in score but not bit for bit: vLLM batches differ between runs and fp16 rounding depends on the batch (EXP-011).
 
 ## Decoding
 

@@ -67,6 +67,9 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--limit", type=int, help="first N tasks of the split (pilot runs)")
+    parser.add_argument(
+        "--quick", action="store_true", help="quick dev: the first DEV_QUICK (500) dev tasks"
+    )
     parser.add_argument("--max-tokens", type=int, default=512, help="per turn")
     parser.add_argument("--max-turns", type=int, default=30)
     parser.add_argument("--max-model-len", type=int, default=16384)
@@ -93,6 +96,8 @@ def main() -> None:
     from stromdesk.evaluate import metrics, run_batch
 
     seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
+    if args.quick:
+        args.limit = splits.DEV_QUICK
     if args.limit:
         seeds = seeds[: args.limit]
     revision = resolve_revision(args.model)
