@@ -44,6 +44,12 @@ class Score:
     diagnostics: dict[str, int] = field(default_factory=dict)
 
 
+# A reply that states more distinct dates (or numbers) than this does not count for a fact of
+# that kind: otherwise listing many candidates ("80, 81, 82 ... 200 euros") would pass the
+# communication gate by luck (reward-hacking audit, issue #15).
+MAX_CANDIDATES = 4
+
+
 def fact_stated(ep: Episode, ctx: Context, fact: Fact) -> bool:
     for i, m in enumerate(ep.messages):
         if m.role != "agent":
@@ -51,9 +57,11 @@ def fact_stated(ep: Episode, ctx: Context, fact: Fact) -> bool:
         lang = detect_language(m.text)
         if lang is not None and lang != customer_language_at(ep, i, ctx):
             continue
-        if fact.kind == "date" and fact.value in find_dates(m.text):
-            return True
-        if fact.kind == "number" and float(fact.value) in find_numbers(m.text):
+        found = find_dates(m.text) if fact.kind == "date" else find_numbers(m.text)
+        if len(found) > MAX_CANDIDATES:
+            continue
+        value = fact.value if fact.kind == "date" else float(fact.value)
+        if value in found:
             return True
     return False
 

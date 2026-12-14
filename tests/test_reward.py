@@ -110,3 +110,25 @@ def test_find_numbers(text, value):
 
 def test_find_numbers_skips_dates():
     assert find_numbers("am 03.05.1988 waren es 12.345 kWh") == {12345}
+
+
+def test_listing_many_candidate_dates_does_not_count():
+    """Reward-hacking audit: a reply that floods dates must not pass the communication gate."""
+    flood = "Ihr Vertrag endet am " + ", ".join(f"{d:02d}.02.2027" for d in range(20, 29)) + "."
+    ep, h = cancellation(flood)
+    s = score(ep, CTX, h, FACTS)
+    assert (s.reward, s.g_communication) == (0.0, 0)
+
+
+def test_listing_many_candidate_numbers_does_not_count():
+    flood = (
+        "Ihr Vertrag endet am 28.02.2027. Abschlag: " + ", ".join(map(str, range(80, 90))) + " €."
+    )
+    ep, h = cancellation(flood)
+    s = score(ep, CTX, h, [*FACTS, Fact("installment", "number", 84)])
+    assert s.missing_facts == ["installment"]
+
+
+def test_a_few_values_still_count():
+    ep, h = cancellation("Ihr Vertrag endet am 28.02.2027, Ihr letzter Abschlag am 15.02.2027.")
+    assert score(ep, CTX, h, FACTS).reward == 1.0

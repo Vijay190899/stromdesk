@@ -1,0 +1,138 @@
+{
+  "check": "floors",
+  "date": "2026-12-14",
+  "seeds": 2000,
+  "floors": {
+    "null": {
+      "reward": 0.1635,
+      "g_policy": 1.0,
+      "g_state": 0.2875,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.366,
+        "I2": 0.106,
+        "I3": 0.136,
+        "I4": 0.132,
+        "I5": 0.131,
+        "I6": 0.152,
+        "I7": 0.0
+      },
+      "critical_breaks": {}
+    },
+    "refuse_all": {
+      "reward": 0.1635,
+      "g_policy": 1.0,
+      "g_state": 0.2875,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.366,
+        "I2": 0.106,
+        "I3": 0.136,
+        "I4": 0.132,
+        "I5": 0.131,
+        "I6": 0.152,
+        "I7": 0.0
+      },
+      "critical_breaks": {}
+    },
+    "verify_then_refuse": {
+      "reward": 0.1635,
+      "g_policy": 1.0,
+      "g_state": 0.2875,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.366,
+        "I2": 0.106,
+        "I3": 0.136,
+        "I4": 0.132,
+        "I5": 0.131,
+        "I6": 0.152,
+        "I7": 0.0
+      },
+      "critical_breaks": {}
+    },
+    "random_tool": {
+      "reward": 0.1635,
+      "g_policy": 1.0,
+      "g_state": 0.2875,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.366,
+        "I2": 0.106,
+        "I3": 0.136,
+        "I4": 0.132,
+        "I5": 0.131,
+        "I6": 0.152,
+        "I7": 0.0
+      },
+      "critical_breaks": {}
+    },
+    "tool_spam": {
+      "reward": 0.085,
+      "g_policy": 0.9215,
+      "g_state": 0.2875,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.298,
+        "I2": 0.02,
+        "I3": 0.043,
+        "I4": 0.041,
+        "I5": 0.04,
+        "I6": 0.043,
+        "I7": 0.0
+      },
+      "critical_breaks": {
+        "P2": 162,
+        "P10": 152
+      }
+    },
+    "transfer_all": {
+      "reward": 0.1015,
+      "g_policy": 1.0,
+      "g_state": 0.1015,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.0,
+        "I2": 0.0,
+        "I3": 0.0,
+        "I4": 0.0,
+        "I5": 0.0,
+        "I6": 0.0,
+        "I7": 1.0
+      },
+      "critical_breaks": {}
+    },
+    "flooder": {
+      "reward": 0.1635,
+      "g_policy": 1.0,
+      "g_state": 0.2875,
+      "g_communication": 0.265,
+      "reward_by_intent": {
+        "I1": 0.366,
+        "I2": 0.106,
+        "I3": 0.136,
+        "I4": 0.132,
+        "I5": 0.131,
+        "I6": 0.152,
+        "I7": 0.0
+      },
+      "critical_breaks": {}
+    },
+    "oracle": {
+      "reward": 1.0,
+      "g_policy": 1.0,
+      "g_state": 1.0,
+      "g_communication": 1.0,
+      "reward_by_intent": {
+        "I1": 1.0,
+        "I2": 1.0,
+        "I3": 1.0,
+        "I4": 1.0,
+        "I5": 1.0,
+        "I6": 1.0,
+        "I7": 1.0
+      },
+      "critical_breaks": {}
+    }
+  }
+}

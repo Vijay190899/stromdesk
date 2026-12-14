@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Floors measured, one reward hack closed (stage 1, issue #15)
+
+- Every "do nothing" floor scores 16.4 % on 2,000 tasks, under the 25 % limit: exactly the tasks where refusing is correct. Handing everything to a person scores 10.2 %, reading everything 8.5 %. The oracle scores 100 %.
+- Found and closed a hack: listing many numbers and dates in one reply raised a do-nothing agent to 24.2 %. A reply now counts for a fact only if it states at most 4 values of that kind; the flooder is back to 16.4 %. See [REWARD_AUDIT](REWARD_AUDIT.md).
+- Known weakness: the AI-disclosure pattern also matches a denial ("I am not an AI"). Tracked for an adversarial wording test set in stage 2.
+
 ## 2026-12-14 · The environment runs inside TRL (stage 1, issues #13 and #14)
 
 - A scripted customer answers the agent in German or English from the task's hidden facts and plays complications C1, C2, C6 and C7.
