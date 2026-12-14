@@ -20,11 +20,12 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Generator, Sequence
 from typing import Any
 
 from stromdesk.customer import ScriptedCustomer
 from stromdesk.episode import Episode
+from stromdesk.llm_customer import CustomerRequest
 from stromdesk.oracle import run_oracle
 from stromdesk.policy import policy_text
 from stromdesk.reward import Score, score
@@ -63,9 +64,13 @@ def dataset_rows(seeds: Sequence[int]) -> list[dict[str, Any]]:
 class StromdeskEnv:
     """One customer contact. TRL creates an instance per rollout and calls `reset(**row)`."""
 
+    # Who plays the caller: the scripted customer, unless `start()` is given another factory
+    # (for example an LLM customer for benchmark runs).
+    customer_factory: Callable[[Task], Any] = ScriptedCustomer
+
     def reset(self, **kwargs) -> str | None:
         self.task = generate_task(int(kwargs["task_seed"]))
-        self.customer = ScriptedCustomer(self.task)
+        self.customer = self.customer_factory(self.task)
         self.episode = Episode.start(self.task.world(), self.task.today)
         self.episode.say("customer", self.customer.opening(), self.task.language)
         self.target = run_oracle(self.task).db_after.state_hash()
@@ -101,12 +106,24 @@ class StromdeskEnv:
         Args:
             message: What you say to the customer, in the customer's language.
         """
+        return _drive(self._reply_steps(message), self._generate_one)
+
+    def _reply_steps(self, message: str) -> Generator[CustomerRequest, str, str]:
+        """The customer's answer. Yields a request when a model has to write it."""
         if self.closed or self.customer.done or self.episode.desk.transferred:
             return "(the customer has left the conversation)"
-        self.episode.say("agent", _THINK.sub("", message).strip())
-        answer = self.customer.reply(message)
+        self.episode.say("agent", _THINK.sub("", str(message)).strip())
+        answer = self.customer.request(str(message))
+        if isinstance(answer, CustomerRequest):
+            answer = self.customer.receive((yield answer))
         self.episode.say("customer", answer, self.customer.language)
         return answer
+
+    def _generate_one(self, request: CustomerRequest) -> str:
+        generate = getattr(self.customer, "generate", None)
+        if generate is None:
+            raise RuntimeError("this customer needs a generate function")
+        return generate([request])[0]
 
     # back-office tools (ENVIRONMENT_SPEC section 3) --------------------------------
 
@@ -232,11 +249,15 @@ Turn = dict[str, Any]  # {"tool_calls": [{"name": ..., "arguments": {...}}]} or 
 Policy = Callable[[list[dict[str, Any]], StromdeskEnv], Turn]
 
 
-def apply_turn(env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn) -> bool:
-    """Apply one agent turn to `env` and the chat history. Returns True when the episode ended.
+def turn_steps(
+    env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn
+) -> Generator[CustomerRequest, str, bool]:
+    """Apply one agent turn to `env` and the chat history; returns True when the episode ended.
 
     A turn with tool calls runs them and appends their results; a turn without tool calls
-    is the closing answer, which ends and scores the episode.
+    is the closing answer, which ends and scores the episode. When a customer model has to
+    write an answer, the request is yielded and the text is sent back in, so that a runner
+    can batch the requests of many episodes (`evaluate.run_batch`).
     """
     calls = turn.get("tool_calls") or []
     if not calls:
@@ -245,20 +266,45 @@ def apply_turn(env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn) ->
         return True
     messages.append({"role": "assistant", "content": turn.get("content", ""), "tool_calls": calls})
     for c in calls:
-        method = getattr(env, c["name"], None) if c["name"] in TOOL_NAMES else None
-        try:
-            out = method(**c.get("arguments", {})) if method else None
-        except TypeError as exc:  # wrong argument names: reported like a tool error
-            out = json.dumps({"error": f"bad arguments ({exc})"})
+        name, args = c["name"], c.get("arguments", {})
+        out = None
+        if name == "reply_to_customer":
+            if set(args) == {"message"}:
+                out = yield from env._reply_steps(args["message"])
+            else:
+                out = json.dumps({"error": f"bad arguments ({sorted(args)})"})
+        elif name in TOOL_NAMES:
+            try:
+                out = getattr(env, name)(**args)
+            except TypeError as exc:  # wrong argument names: reported like a tool error
+                out = json.dumps({"error": f"bad arguments ({exc})"})
         if out is None:
-            out = json.dumps({"error": f"unknown tool {c['name']!r}"})
-        messages.append({"role": "tool", "name": c["name"], "content": out})
+            out = json.dumps({"error": f"unknown tool {name!r}"})
+        messages.append({"role": "tool", "name": name, "content": out})
     return False
 
 
-def start(task_seed: int) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
+def apply_turn(env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn) -> bool:
+    """`turn_steps` run to the end; customer requests are answered one at a time."""
+    return _drive(turn_steps(env, messages, turn), env._generate_one)
+
+
+def _drive(steps: Generator[CustomerRequest, str, Any], resolve: Callable[[CustomerRequest], str]):
+    try:
+        request = next(steps)
+        while True:
+            request = steps.send(resolve(request))
+    except StopIteration as stop:
+        return stop.value
+
+
+def start(
+    task_seed: int, customer_factory: Callable[[Task], Any] | None = None
+) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """A reset environment and its opening chat (system prompt and the caller's first message)."""
     env = StromdeskEnv()
+    if customer_factory is not None:
+        env.customer_factory = customer_factory
     env.reset(task_seed=task_seed)
     return env, prompt(env.task)
 

@@ -16,7 +16,9 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from stromdesk.env import StromdeskEnv, Turn, apply_turn, start
+from stromdesk.env import StromdeskEnv, Turn, start, turn_steps
+from stromdesk.llm_customer import CustomerRequest
+from stromdesk.tasks import Task
 
 Generate = Callable[[list[list[dict[str, Any]]]], list[str]]
 
@@ -69,23 +71,48 @@ def parse_turn(text: str) -> Turn:
     return {"tool_calls": calls, "content": content} if calls else {"content": content}
 
 
-def run_batch(seeds: Sequence[int], generate: Generate, max_turns: int = 30) -> list[StromdeskEnv]:
-    """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode."""
-    episodes = [start(s) for s in seeds]
+def run_batch(
+    seeds: Sequence[int],
+    generate: Generate,
+    max_turns: int = 30,
+    customer_factory: Callable[[Task], Any] | None = None,
+    customer_generate: Callable[[Sequence[CustomerRequest]], list[str]] | None = None,
+) -> list[StromdeskEnv]:
+    """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode.
+
+    With an LLM customer, the customer answers of all episodes in a turn are generated
+    together too: one `customer_generate` call per round of answers.
+    """
+    episodes = [start(s, customer_factory) for s in seeds]
     active = list(range(len(episodes)))
     for _ in range(max_turns):
         if not active:
             break
         texts = generate([episodes[i][1] for i in active])
-        still = []
+        steps, pending, ended = {}, {}, {}
         for i, text in zip(active, texts, strict=True):
             env, messages = episodes[i]
-            if not apply_turn(env, messages, parse_turn(text)):
-                still.append(i)
-        active = still
+            steps[i] = turn_steps(env, messages, parse_turn(text))
+            _advance(steps[i], i, None, pending, ended)
+        while pending:
+            if customer_generate is None:
+                raise RuntimeError("the customer needs a model: pass customer_generate")
+            answers = customer_generate(list(pending.values()))
+            waiting, pending = list(pending), {}
+            for i, answer in zip(waiting, answers, strict=True):
+                _advance(steps[i], i, answer, pending, ended)
+        active = [i for i in active if not ended[i]]
     for i in active:  # out of turns: scored as they stand
         episodes[i][0]._finish(None)
     return [env for env, _ in episodes]
+
+
+def _advance(steps, i: int, answer: str | None, pending: dict, ended: dict) -> None:
+    """Run one episode's turn until it needs a customer answer or the turn is over."""
+    try:
+        pending[i] = next(steps) if answer is None else steps.send(answer)
+    except StopIteration as stop:
+        ended[i] = stop.value
 
 
 # statistics -------------------------------------------------------------------

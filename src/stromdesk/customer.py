@@ -297,6 +297,10 @@ class ScriptedCustomer:
             request = " " + request[1].upper() + request[2:]
         return text + request
 
+    def request(self, agent_text: str) -> str:
+        """Same protocol as LLMCustomer.request: the scripted answer needs no model."""
+        return self.reply(agent_text)
+
     def reply(self, agent_text: str) -> str:
         """The customer's answer to one agent reply. Sets `done` when the caller hangs up."""
         self._replies += 1
