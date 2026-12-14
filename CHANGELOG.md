@@ -13,6 +13,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - EXP-001: GPU environment check on the development workstation.
 - Stage 0 Qwen3.5-2B check script and EXP-002: fp16 generation, numerics and LoRA training on Turing.
 - Stage 0 GRPO toy check and EXP-004: multi-turn GRPO through TRL `environment_factory`, plain TRL and Unsloth.
+- Stage 1 (environment) complete; ENVIRONMENT_SPEC v0.1 implemented.
 - Floors measured on 2,000 tasks and reward audit (REWARD_AUDIT.md); the communication gate ignores replies that list more than 4 candidate values.
 - Scripted customer; TRL environment and episode runner (`StromdeskEnv`, `reply_to_customer`, ADR-0016); floor agents; GRPO smoke run on the real environment (EXP-007).
 - EXP-006 (GRPO memory at 2B); ADR-0008 and ADR-0009 accepted.

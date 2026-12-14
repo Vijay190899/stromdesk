@@ -2,6 +2,20 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Stage 1 gate closed (issue #16)
+
+Every condition of the stage 1 gate in the [PLAN](PLAN.md) is met:
+
+| Condition | Result |
+|---|---|
+| Oracle scores 1.0 on every generated task | 2,000 of 2,000 tasks directly; 300 of 300 through the scripted customer and the TRL environment |
+| Each floor measured | 8 floors on 2,000 tasks ([REWARD_AUDIT](REWARD_AUDIT.md)) |
+| Refuse-all ≤ 25 % | 16.4 % |
+| Reward-hacking audit recorded | [REWARD_AUDIT](REWARD_AUDIT.md): one hack found and closed (H1) |
+| ≥ 90 % line coverage on the scorer | `reward.py` 100 %, `policy` 99 %, package 99 % (enforced in CI) |
+
+Next: stage 2, benchmark v0.1 (splits, evaluation harness with vLLM, first baseline models). The SFT data for stage 4 must teach the `reply_to_customer` format (EXP-007).
+
 ## 2026-12-14 · Floors measured, one reward hack closed (stage 1, issue #15)
 
 - Every "do nothing" floor scores 16.4 % on 2,000 tasks, under the 25 % limit: exactly the tasks where refusing is correct. Handing everything to a person scores 10.2 %, reading everything 8.5 %. The oracle scores 100 %.

@@ -1,6 +1,6 @@
 # Environment specification
 
-Status: **draft v0.1, 2026-12-13.** This specification will change during stage 1; every change after v1.0 bumps the benchmark version.
+Status: **v0.1, implemented (stage 1 closed 2026-12-14).** It may still change during stage 2; every change after v1.0 bumps the benchmark version.
 
 ## 1. Setting
 
