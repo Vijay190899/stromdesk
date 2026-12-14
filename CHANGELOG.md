@@ -14,6 +14,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Stage 0 Qwen3.5-2B check script and EXP-002: fp16 generation, numerics and LoRA training on Turing.
 - Stage 0 GRPO toy check and EXP-004: multi-turn GRPO through TRL `environment_factory`, plain TRL and Unsloth.
 - Evaluation harness (`evaluate.py`, `scripts/eval/run_eval.py`) and EXP-008: zero-shot Qwen3.5-2B on dev; floors on dev (`measure_floors.py --split dev`).
+- Voice track (`stromdesk.voice`, `scripts/voice/worker.py`, `run_eval.py --voice`, ADR-0018): licensed voice pool, simulated phone line, spoken form, WER/CER and entity accuracy, batched and cached voice channel; `compare_voices.py` and EXP-012 (voice pipeline check).
 - EXP-011: run-to-run variance on dev; dev extended to 1,000 tasks with the first 500 as quick dev (`DEV_QUICK`, `run_eval.py --quick`); sampling options for variance runs (`--temperature`, `--top-p`, `--sample-seed`).
 - EXP-009: zero-shot baselines on dev (Qwen3.5-0.8B, Qwen3-1.7B, Qwen3-0.6B) and the first leaderboard table in `docs/results/README.md`.
 - LLM-simulated customer (`llm_customer.py`, ADR-0017) with a validation script (`check_llm_customer.py`) and EXP-010: Qwen3.5-2B rejected as the customer model; acceptance thresholds for the next candidate.
@@ -30,5 +31,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Fixed
 
 - P1 no longer counts a denial ("I am not an AI") as disclosure; P7 recognises more offers and no longer accepts a bill sent to the new address; P8 no longer reads an English reply as German because of a German name.
+- Voice metrics count digits written as words, "kilowatt hours" and "installment" as the same as the written form (EXP-012).
 
 [Unreleased]: https://github.com/Vijay190899/stromdesk/commits/main

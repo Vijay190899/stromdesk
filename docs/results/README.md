@@ -4,7 +4,7 @@ Machine-readable result files (`*.json`) written by the evaluation harness, and 
 
 ## Summary
 
-pass@1 on quick dev (the first 500 dev tasks, EXP-011), zero-shot, scripted customer. On full dev (1,000 tasks) doing nothing scores 17.9 % ([floors-dev.json](stage2/floors-dev.json)). Overall pass@1 with 95 % bootstrap intervals and the paired comparison with doing nothing are in [EXP-008](../experiments/EXP-008-zero-shot-qwen35-2b-dev.md) and [EXP-009](../experiments/EXP-009-zero-shot-baselines-dev.md). No voice results yet.
+pass@1 on quick dev (the first 500 dev tasks, EXP-011), zero-shot, scripted customer. On full dev (1,000 tasks) doing nothing scores 17.9 % ([floors-dev.json](stage2/floors-dev.json)). Overall pass@1 with 95 % bootstrap intervals and the paired comparison with doing nothing are in [EXP-008](../experiments/EXP-008-zero-shot-qwen35-2b-dev.md) and [EXP-009](../experiments/EXP-009-zero-shot-baselines-dev.md). No voice baselines yet; the voice pipeline check is in [stage3/](stage3/) ([EXP-012](../experiments/EXP-012-voice-pipeline-check.md)).
 
 | Model | Benchmark version | Split | Text all | Text DE | Text EN | Voice DE | Voice EN | Critical violations | File |
 |---|---|---|---|---|---|---|---|---|---|

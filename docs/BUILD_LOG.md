@@ -2,6 +2,14 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Voice track built and checked (stage 3, issues #23–#26)
+
+- The voice track runs online: every customer turn, the opening included, becomes a voice request; a worker process in its own environment speaks it with Piper, sends it through a simulated phone line (8 kHz, G.711 A-law, pink noise at 20 dB) and transcribes it with faster-whisper. Requests are batched per round like the LLM customer, and transcripts are cached by text, voice, noise seed and worker settings. See [ADR-0018](adr/0018-voice-channel.md) and [VOICE](VOICE.md).
+- Identifiers are spoken as a caller would say them, digit by digit (`voice.speech.speakable`). Without that, TTS read customer numbers as millions.
+- Every voice was measured clean and over the line. The line itself costs little; the voice costs a lot: German pool 7.5 % WER, English single-speaker voices 7.9 %, LibriTTS-R speakers 13.5 % (they lose most IBANs), MLS 31 %. MLS is excluded. See [EXP-012](experiments/EXP-012-voice-pipeline-check.md).
+- The check found a fault in the metric itself: Whisper writes spelled digits as words and "kWh" as "kilowatt hours", which WER counted as errors. Fixed before any baseline used it.
+- Whisper (about 1 GiB) shares the 8 GB GPU with vLLM at 0.7 after a warm-up. On the workstation, though, the full voice run needs more Windows commit memory than is free while other programs run: the first attempt was lost when Windows stopped WSL. A guard now stops a run before that happens. Pilot on 30 tasks: WER 8–9 %, 74 of 75 values heard right.
+
 ## 2026-12-14 · Dev grows to 1,000 tasks (stage 2, issue #22)
 
 - Run-to-run variance measured with Qwen3.5-2B: a greedy rerun gives the same score on all 500 tasks, though 16 conversations differ in wording (fp16 batching in vLLM). Three sampled runs differ by 0.6 points (standard deviation), well below the noise from the choice of tasks. See [EXP-011](experiments/EXP-011-dev-variance-and-size.md).

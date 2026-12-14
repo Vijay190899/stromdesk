@@ -81,9 +81,9 @@ Zero-shot open models on quick dev (the first 500 dev tasks), text track, script
 
 | System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
 |---|---|---|---|---|---|
-| Oracle (ceiling) | | | 100 % | | 0 % |
-| Do nothing (floor) | | | 18.4 % | | 0 % |
-| Qwen3.5-2B | 19.0 % | 7.7 % | 15.8 % [12.6, 19.0] | measuring | 26.6 % |
+| Oracle (ceiling) | 100 % | 100 % | 100 % | | 0 % |
+| Do nothing (floor) | 20.4 % | 13.3 % | 18.4 % | | 0 % |
+| Qwen3.5-2B | 19.1 % | 7.7 % | 15.8 % [12.6, 19.0] | measuring | 26.6 % |
 | Qwen3.5-0.8B | 16.8 % | 10.5 % | 15.0 % [12.0, 18.2] | measuring | 24.0 % |
 | Qwen3-0.6B | 1.4 % | 0.0 % | 1.0 % [0.2, 2.0] | measuring | 96.0 % |
 | Qwen3-1.7B | 0.6 % | 0.0 % | 0.4 % [0.0, 1.0] | | 93.8 % |

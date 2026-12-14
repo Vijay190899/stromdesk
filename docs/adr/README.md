@@ -23,5 +23,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0015](0015-tool-environments-and-gpl-boundary.md) | Separate tool environments for vLLM and voice; Piper only as a subprocess | Accepted | 2026-12-14 |
 | [0016](0016-customer-turns-as-a-tool.md) | Customer turns as a tool in the TRL environment | Accepted | 2026-12-14 |
 | [0017](0017-llm-simulated-customer.md) | The LLM-simulated customer | Accepted (design; customer model open) | 2026-12-14 |
+| [0018](0018-voice-channel.md) | The voice track runs online through a cached voice channel | Accepted | 2026-12-14 |
 
 New ADR: copy [0000-template.md](0000-template.md).

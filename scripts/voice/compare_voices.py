@@ -5,7 +5,8 @@ customer turns (identifiers in spoken form). The worker transcribes them once wi
 phone line and once with it. Reports WER, CER and entity accuracy per voice and condition.
 
 With `--written`, the pool voices speak the written text instead (phone line only), which
-measures what the spoken form is worth.
+measures what the spoken form is worth. With `--rescore REPORT`, no audio is made: the
+transcripts stored in an earlier report are scored again with the current metrics.
 
     LD_LIBRARY_PATH=... ~/.venvs/voice/bin/python scripts/voice/compare_voices.py \
         --out docs/results/stage3/voice-quality.json
@@ -108,6 +109,18 @@ def transcribe(items: list[dict], flags: list[str], voices_dir: str) -> tuple[li
     return out, settings
 
 
+def score(report: dict) -> None:
+    """Fill WER, CER and entity accuracy of every voice and condition from its transcripts."""
+    for row in report["voices"]:
+        for name, heard in row["heard"].items():
+            counts, hits = [], []
+            for (text, values), h in zip(TURNS[row["language"]], heard, strict=True):
+                counts.append(error_counts(text, h))
+                hits += [ok for _, ok in entity_hits(text, h, values)]
+            row[name] = {**rates(counts), "entity_accuracy": round(sum(hits) / len(hits), 4)}
+        print(row["model"], row["speaker"], *(row[n] for n in row["heard"]), flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--voices-dir", default=str(Path.home() / "voices"))
@@ -115,58 +128,62 @@ def main() -> None:
     parser.add_argument(
         "--written", action="store_true", help="speak the written text, not the spoken form"
     )
+    parser.add_argument("--rescore", type=Path, help="score the transcripts of this report")
     args = parser.parse_args()
 
+    if args.rescore:
+        report = json.loads(args.rescore.read_text(encoding="utf-8"))
+        report["scored"] = date.today().isoformat()
+    else:
+        report = make_report(args.written, args.voices_dir)
+    score(report)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def make_report(written: bool, voices_dir: str) -> dict:
+    """Synthesise and transcribe every voice's turns; the report holds the transcripts."""
     voices = [(v.model, v.language, v.speaker, sorted(v.splits), v.licence) for v in POOL]
-    if not args.written:
+    if not written:
         voices += [(m, lang, s, [], "CC BY 4.0 (rejected)") for m, lang, s in REJECTED]
-    items, index = [], []
-    for model, lang, speaker, _, _ in voices:
-        for text, _ in TURNS[lang]:
-            index.append((model, speaker))
-            items.append(
-                {
-                    "text": text if args.written else speakable(text, lang),
-                    "language": lang,
-                    "model": model,
-                    "speaker": speaker,
-                    "seed": 1,
-                }
-            )
+    items = [
+        {
+            "text": text if written else speakable(text, lang),
+            "language": lang,
+            "model": model,
+            "speaker": speaker,
+            "seed": 1,
+        }
+        for model, lang, speaker, _, _ in voices
+        for text, _ in TURNS[lang]
+    ]
     report = {
         "check": "voice-quality",
         "date": date.today().isoformat(),
-        "text": "written" if args.written else "spoken form",
+        "text": "written" if written else "spoken form",
         "voices": [],
     }
     conditions = {"clean": ["--codec", "none", "--snr-db", "-1"], "phone line": []}
-    if args.written:
+    if written:
         del conditions["clean"]
     heard = {}
     for name, flags in conditions.items():
-        heard[name], report[f"settings_{name}"] = transcribe(items, flags, args.voices_dir)
+        heard[name], report[f"settings_{name}"] = transcribe(items, flags, voices_dir)
     k = 0
     for model, lang, speaker, splits, licence in voices:
-        row = {
-            "model": model,
-            "speaker": speaker,
-            "language": lang,
-            "splits": splits,
-            "licence": licence,
-        }
-        for name in conditions:
-            counts, hits = [], []
-            for j, (text, values) in enumerate(TURNS[lang]):
-                h = heard[name][k + j]
-                counts.append(error_counts(text, h))
-                hits += [ok for _, ok in entity_hits(text, h, values)]
-            row[name] = {**rates(counts), "entity_accuracy": round(sum(hits) / len(hits), 4)}
-        row["heard"] = {name: heard[name][k : k + len(TURNS[lang])] for name in conditions}
-        report["voices"].append(row)
-        k += len(TURNS[lang])
-        print(model, speaker, *(row[name] for name in conditions), flush=True)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        n = len(TURNS[lang])
+        report["voices"].append(
+            {
+                "model": model,
+                "speaker": speaker,
+                "language": lang,
+                "splits": splits,
+                "licence": licence,
+                "heard": {name: heard[name][k : k + n] for name in conditions},
+            }
+        )
+        k += n
+    return report
 
 
 if __name__ == "__main__":
