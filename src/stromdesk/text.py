@@ -214,3 +214,33 @@ _CONTINUATION = {
 def offers_continuation(text: str, lang: Language) -> bool:
     """Does the message offer to keep supplying the customer after a move?"""
     return bool(_CONTINUATION[lang].search(text))
+
+
+_NUMBER = re.compile(
+    r"(?<![\w.,])\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d{1,2})?(?![\w])|(?<![\w.,])\d+(?:[.,]\d{1,2})?(?![\w])"
+)
+
+
+def find_numbers(text: str) -> set[float]:
+    """Every number written in `text`, read with German and English separators.
+
+    "12.345" and "12,345" both give 12345; "84,50" and "84.50" both give 84.5.
+    A string that could be read both ways yields both values, so the check is
+    lenient rather than wrong.
+    """
+    for pattern, _ in _DATE_PATTERNS:  # dates are not numbers: "03.05.1988" is not 3.05
+        text = pattern.sub(" ", text)
+    found: set[float] = set()
+    for match in _NUMBER.finditer(text):
+        token = match.group(0)
+        plain = re.sub(r"[.,\s]", "", token)
+        groups = re.split(r"[.,\s]", token)
+        if len(groups) == 1:
+            found.add(float(plain))
+            continue
+        if all(len(g) == 3 for g in groups[1:]):
+            found.add(float(plain))  # thousands separators
+        if len(groups[-1]) in (1, 2):
+            whole = re.sub(r"[.,\s]", "", "".join(groups[:-1]))
+            found.add(float(f"{whole}.{groups[-1]}"))  # decimal separator
+    return found

@@ -127,6 +127,8 @@ G_communication = 1 if every required fact was stated in a reply, in the custome
                   (deterministic matching after normalising dates, numbers and amounts), else 0
 ```
 
+A required fact is a date or a number (an end date, a new instalment, a recorded reading). It counts as stated when an agent reply in the customer's current language contains it in any common format: `28.02.2027`, `28. Februar 2027`, `28 February 2027`; `84 €`, `84,00 €`, `€84.00`; `12.345 kWh`, `12,345 kWh`. Implementation: [`reward.py`](../src/stromdesk/reward.py). CI fails if test coverage of the package drops below 90 %.
+
 Diagnostics logged per episode, not part of the reward: minor violations, number of tool calls, turns, redundant reads, partial state matches. A shaping term of at most 0.1 may be used early in GRPO; every run that uses it says so.
 
 ## 6. Tasks
