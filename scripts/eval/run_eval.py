@@ -1,0 +1,194 @@
+"""Evaluate a model on a benchmark split with vLLM (issue #18, EVAL_PROTOCOL).
+
+Runs in the vLLM tool environment (ADR-0015). The package is installed there once,
+editable and without dependencies, so vLLM keeps its own pinned versions:
+
+    uv pip install --python ~/.venvs/vllm/bin/python --no-deps -e .
+    VLLM_WSL2_ENABLE_PIN_MEMORY=1 ~/.venvs/vllm/bin/python scripts/eval/run_eval.py \
+        --model Qwen/Qwen3.5-2B --split dev --out docs/results/stage2/dev-qwen3.5-2b.json
+
+Decoding follows EVAL_PROTOCOL: greedy for pass^1, thinking off, a fixed token cap per
+turn and a turn cap per episode. The scripted customer plays the caller.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import subprocess
+import time
+from datetime import date
+from pathlib import Path
+
+REVISIONS = {
+    "Qwen/Qwen3.5-2B": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "Qwen/Qwen3-1.7B": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "Qwen/Qwen3-0.6B": "c1899de289a04d12100db370d81485cdf75e47ca",
+}
+MULTIMODAL_PREFIX = "Qwen/Qwen3.5-"  # vision-language checkpoints: load the language model only
+
+
+def to_openai(messages: list[dict]) -> list[dict]:
+    """The environment's chat in the OpenAI tool-call format that chat templates read."""
+    out = []
+    for m in messages:
+        if m["role"] == "assistant" and m.get("tool_calls"):
+            calls = [
+                {"type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}}
+                for c in m["tool_calls"]
+            ]
+            out.append({"role": "assistant", "content": m.get("content", ""), "tool_calls": calls})
+        elif m["role"] == "tool":
+            out.append({"role": "tool", "content": m["content"]})
+        else:
+            out.append({"role": m["role"], "content": m["content"]})
+    return out
+
+
+def resolve_revision(model: str) -> str:
+    if model in REVISIONS:
+        return REVISIONS[model]
+    from huggingface_hub import HfApi
+
+    return HfApi().model_info(model).sha
+
+
+def git_sha() -> str:
+    out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument("--limit", type=int, help="first N tasks of the split (pilot runs)")
+    parser.add_argument("--max-tokens", type=int, default=512, help="per turn")
+    parser.add_argument("--max-turns", type=int, default=30)
+    parser.add_argument("--max-model-len", type=int, default=16384)
+    parser.add_argument("--gpu-memory-utilization", type=float, default=0.8)
+    parser.add_argument(
+        "--max-num-seqs", type=int, default=32, help="EXP-003: the default 256 leaves no KV cache"
+    )
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+
+    import torch
+    import vllm
+    from transformers.utils import get_json_schema
+    from vllm import LLM, SamplingParams
+
+    import stromdesk
+    from stromdesk import splits
+    from stromdesk.env import TOOL_NAMES, StromdeskEnv
+    from stromdesk.evaluate import metrics, run_batch
+
+    seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
+    if args.limit:
+        seeds = seeds[: args.limit]
+    revision = resolve_revision(args.model)
+    extra = {"language_model_only": True} if args.model.startswith(MULTIMODAL_PREFIX) else {}
+    llm = LLM(
+        model=args.model,
+        revision=revision,
+        dtype="float16",
+        max_model_len=args.max_model_len,
+        gpu_memory_utilization=args.gpu_memory_utilization,
+        max_num_seqs=args.max_num_seqs,
+        seed=0,
+        **extra,
+    )
+    tools = [get_json_schema(getattr(StromdeskEnv, n)) for n in TOOL_NAMES]
+    greedy = SamplingParams(temperature=0.0, max_tokens=args.max_tokens)
+    template = {"enable_thinking": False}
+    tokenizer = llm.get_tokenizer()
+    budget = args.max_model_len - args.max_tokens
+    stats = {"generate_calls": 0, "too_long": 0}
+
+    def fits(chat) -> bool:
+        ids = tokenizer.apply_chat_template(
+            chat, tools=tools, add_generation_prompt=True, tokenize=True, **template
+        )
+        ids = ids["input_ids"] if hasattr(ids, "keys") else ids
+        return len(ids) <= budget
+
+    def generate(chats: list[list[dict]]) -> list[str]:
+        stats["generate_calls"] += 1
+        converted = [to_openai(c) for c in chats]
+        ok = [fits(c) for c in converted]
+        stats["too_long"] += ok.count(False)
+        todo = [c for c, f in zip(converted, ok, strict=True) if f]
+        outs = iter(
+            llm.chat(todo, greedy, tools=tools, chat_template_kwargs=template, use_tqdm=False)
+            if todo
+            else []
+        )
+        # A chat over the length budget gets an empty answer, which closes its episode.
+        return [next(outs).outputs[0].text if f else "" for f in ok]
+
+    start = time.perf_counter()
+    envs = run_batch(seeds, generate, max_turns=args.max_turns)
+    wall = time.perf_counter() - start
+
+    report = {
+        "git_sha": git_sha(),
+        "package_version": stromdesk.__version__,
+        "benchmark_version": splits.BENCHMARK_VERSION,
+        "model": args.model,
+        "model_revision": revision,
+        "adapter": None,
+        "decoding": {
+            "temperature": 0.0,
+            "max_tokens_per_turn": args.max_tokens,
+            "max_turns": args.max_turns,
+            "thinking": False,
+            "engine": f"vllm {vllm.__version__}",
+            "dtype": "float16",
+        },
+        "customer_simulator": "scripted",
+        "split": args.split,
+        "language": "all",
+        "modality": "text",
+        "n_tasks": len(seeds),
+        "seeds": f"first {len(seeds)} of the split" if args.limit else "all",
+        "hardware": f"{torch.cuda.get_device_name(0)}, {platform.system()}",
+        "date": date.today().isoformat(),
+        "cost_eur": 0,
+        "wall_seconds": round(wall, 1),
+        "generate_calls": stats["generate_calls"],
+        "episodes_over_length_budget": stats["too_long"],
+        "metrics": metrics(envs),
+        "episodes": [
+            {
+                "task": e.task.task_id if args.split == "dev" else None,  # test seeds stay private
+                "intent": e.task.intent,
+                "complications": list(e.task.complications),
+                "language": e.task.language,
+                "reward": e.result.reward,
+                "gates": [e.result.g_policy, e.result.g_state, e.result.g_communication],
+                "violations": [v.clause for v in e.result.violations],
+                "missing_facts": e.result.missing_facts,
+                **e.result.diagnostics,
+            }
+            for e in envs
+        ],
+    }
+    if args.split == "dev":  # full transcripts only for dev
+        report["transcripts"] = [
+            {
+                "task": e.task.task_id,
+                "messages": [[m.role, m.text] for m in e.episode.messages],
+                "calls": [[c.name, c.args, c.result] for c in e.episode.calls],
+            }
+            for e in envs
+        ]
+    text = json.dumps(report, indent=1, ensure_ascii=False, default=str)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(text + "\n", encoding="utf-8")
+    print(json.dumps({k: report[k] for k in ("model", "n_tasks", "wall_seconds")}, indent=1))
+    print(json.dumps(report["metrics"], indent=1))
+
+
+if __name__ == "__main__":
+    main()

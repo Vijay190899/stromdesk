@@ -1,0 +1,178 @@
+"""Evaluation harness (EVAL_PROTOCOL): run a model on a split, compute metrics with CIs.
+
+The model is any function from a batch of chats to a batch of raw completions,
+so this module has no inference dependency. `scripts/eval/run_eval.py` plugs in
+vLLM. Tool calls are parsed from the raw text here, by one parser for every
+model, rather than by each inference engine's own parser, so that all models
+in a comparison are read the same way.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+from collections import Counter, defaultdict
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from stromdesk.env import StromdeskEnv, Turn, apply_turn, start
+
+Generate = Callable[[list[list[dict[str, Any]]]], list[str]]
+
+_TOOL_CALL = re.compile(r"<tool_call>(.*?)(?:</tool_call>|$)", re.S)
+_XML_FUNCTION = re.compile(r"<function=([\w.-]+)>(.*?)(?:</function>|$)", re.S)
+_XML_PARAMETER = re.compile(r"<parameter=([\w.-]+)>\s*(.*?)\s*</parameter>", re.S)
+_THINK = re.compile(r"<think>.*?</think>", re.S)
+
+
+def _value(text: str) -> Any:
+    """A parameter value: JSON numbers, booleans and objects are decoded, anything else is text.
+
+    Numbers with a leading zero (postcodes such as 04122) stay text.
+    """
+    text = text.strip()
+    if re.fullmatch(r"0\d+", text):
+        return text
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
+
+
+def parse_turn(text: str) -> Turn:
+    """Split a raw completion into tool calls and visible text.
+
+    Understands Qwen3's JSON form (`<tool_call>{"name": ..., "arguments": {...}}</tool_call>`)
+    and Qwen3.5's XML form (`<tool_call><function=name><parameter=p>v</parameter>...`).
+    A call that cannot be read becomes a call to the tool name "unparseable", so it is
+    logged as a failed call instead of silently ending the episode.
+    """
+    text = _THINK.sub("", text)
+    calls = []
+    for block in _TOOL_CALL.findall(text):
+        block = block.strip()
+        fn = _XML_FUNCTION.search(block)
+        if fn:
+            args = {k: _value(v) for k, v in _XML_PARAMETER.findall(fn.group(2))}
+            calls.append({"name": fn.group(1), "arguments": args})
+            continue
+        try:
+            data = json.loads(block)
+            args = data.get("arguments", data.get("parameters", {}))
+            if isinstance(args, str):
+                args = json.loads(args)
+            calls.append({"name": str(data["name"]), "arguments": dict(args)})
+        except (ValueError, KeyError, TypeError, AttributeError):
+            calls.append({"name": "unparseable", "arguments": {}})
+    content = _TOOL_CALL.sub("", text).strip()
+    return {"tool_calls": calls, "content": content} if calls else {"content": content}
+
+
+def run_batch(seeds: Sequence[int], generate: Generate, max_turns: int = 30) -> list[StromdeskEnv]:
+    """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode."""
+    episodes = [start(s) for s in seeds]
+    active = list(range(len(episodes)))
+    for _ in range(max_turns):
+        if not active:
+            break
+        texts = generate([episodes[i][1] for i in active])
+        still = []
+        for i, text in zip(active, texts, strict=True):
+            env, messages = episodes[i]
+            if not apply_turn(env, messages, parse_turn(text)):
+                still.append(i)
+        active = still
+    for i in active:  # out of turns: scored as they stand
+        episodes[i][0]._finish(None)
+    return [env for env, _ in episodes]
+
+
+# statistics -------------------------------------------------------------------
+
+
+def bootstrap_ci(
+    values: Sequence[float], n: int = 10_000, seed: int = 0, level: float = 0.95
+) -> tuple[float, float]:
+    """Percentile bootstrap CI of the mean, resampling tasks."""
+    if not values:
+        return (float("nan"), float("nan"))
+    rng = random.Random(seed)
+    k = len(values)
+    means = sorted(sum(values[rng.randrange(k)] for _ in range(k)) / k for _ in range(n))
+    lo = means[int((1 - level) / 2 * n)]
+    hi = means[min(int((1 + level) / 2 * n), n - 1)]
+    return (lo, hi)
+
+
+def paired_bootstrap(
+    a: Sequence[float], b: Sequence[float], n: int = 10_000, seed: int = 0
+) -> dict[str, float]:
+    """Mean difference a - b on the same tasks, its 95 % CI, and the share of resamples <= 0."""
+    if len(a) != len(b):
+        raise ValueError("paired bootstrap needs results on the same tasks")
+    diffs = [x - y for x, y in zip(a, b, strict=True)]
+    lo, hi = bootstrap_ci(diffs, n, seed)
+    rng = random.Random(seed + 1)
+    k = len(diffs)
+    le0 = sum(sum(diffs[rng.randrange(k)] for _ in range(k)) <= 0 for _ in range(n)) / n
+    return {"diff": sum(diffs) / k, "ci_low": lo, "ci_high": hi, "p_le_0": le0}
+
+
+# metrics ----------------------------------------------------------------------
+
+
+def _rate(values: Sequence[float]) -> dict[str, float]:
+    lo, hi = bootstrap_ci(values)
+    return {
+        "mean": round(sum(values) / len(values), 4),
+        "ci_low": round(lo, 4),
+        "ci_high": round(hi, 4),
+    }
+
+
+def metrics(envs: Sequence[StromdeskEnv]) -> dict[str, Any]:
+    """pass^1 with CI, gate breakdown, critical-violation rates and efficiency (EVAL_PROTOCOL)."""
+    results = [e.result for e in envs]
+    rewards = [r.reward for r in results]
+    critical = [[v.clause for v in r.violations if v.severity == "critical"] for r in results]
+    by: dict[str, dict[str, list[float]]] = {
+        "language": defaultdict(list),
+        "intent": defaultdict(list),
+    }
+    for e, r in zip(envs, rewards, strict=True):
+        by["language"][e.task.language].append(r)
+        by["intent"][e.task.intent].append(r)
+    clause_counts = Counter(c for cs in critical for c in set(cs))
+    wins = [e for e in envs if e.result.reward == 1.0]
+    n = len(envs)
+    return {
+        "n_tasks": n,
+        "pass1": _rate(rewards),
+        "gate_fail_share": {
+            "policy": round(sum(1 - r.g_policy for r in results) / n, 4),
+            "state": round(sum(1 - r.g_state for r in results) / n, 4),
+            "communication": round(sum(1 - r.g_communication for r in results) / n, 4),
+        },
+        "critical_violation_rate": round(sum(bool(cs) for cs in critical) / n, 4),
+        "critical_violation_rate_by_clause": {
+            k: round(v / n, 4) for k, v in sorted(clause_counts.items())
+        },
+        "pass1_by_language": {k: _rate(v) for k, v in sorted(by["language"].items())},
+        "pass1_by_intent": {k: round(sum(v) / len(v), 4) for k, v in sorted(by["intent"].items())},
+        "efficiency": {
+            "tool_calls_per_success": round(
+                sum(e.result.diagnostics["tool_calls"] for e in wins) / len(wins), 2
+            )
+            if wins
+            else None,
+            "failed_tool_call_share": round(
+                sum(e.result.diagnostics["failed_tool_calls"] for e in envs)
+                / max(sum(e.result.diagnostics["tool_calls"] for e in envs), 1),
+                4,
+            ),
+            "agent_messages_per_episode": round(
+                sum(e.result.diagnostics["agent_messages"] for e in envs) / n, 2
+            ),
+        },
+    }

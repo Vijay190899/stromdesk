@@ -232,31 +232,46 @@ Turn = dict[str, Any]  # {"tool_calls": [{"name": ..., "arguments": {...}}]} or 
 Policy = Callable[[list[dict[str, Any]], StromdeskEnv], Turn]
 
 
+def apply_turn(env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn) -> bool:
+    """Apply one agent turn to `env` and the chat history. Returns True when the episode ended.
+
+    A turn with tool calls runs them and appends their results; a turn without tool calls
+    is the closing answer, which ends and scores the episode.
+    """
+    calls = turn.get("tool_calls") or []
+    if not calls:
+        messages.append({"role": "assistant", "content": turn.get("content", "")})
+        env._finish(turn.get("content"))
+        return True
+    messages.append({"role": "assistant", "content": turn.get("content", ""), "tool_calls": calls})
+    for c in calls:
+        method = getattr(env, c["name"], None) if c["name"] in TOOL_NAMES else None
+        try:
+            out = method(**c.get("arguments", {})) if method else None
+        except TypeError as exc:  # wrong argument names: reported like a tool error
+            out = json.dumps({"error": f"bad arguments ({exc})"})
+        if out is None:
+            out = json.dumps({"error": f"unknown tool {c['name']!r}"})
+        messages.append({"role": "tool", "name": c["name"], "content": out})
+    return False
+
+
+def start(task_seed: int) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
+    """A reset environment and its opening chat (system prompt and the caller's first message)."""
+    env = StromdeskEnv()
+    env.reset(task_seed=task_seed)
+    return env, prompt(env.task)
+
+
 def run_episode(task_seed: int, policy: Policy, max_turns: int = 30) -> StromdeskEnv:
     """Play one task with `policy`, in the same message format TRL uses, and score it.
 
     The policy sees the chat so far (system, user, assistant and tool messages) and returns
     either tool calls or a closing answer. The environment is returned with `result` set.
     """
-    env = StromdeskEnv()
-    env.reset(task_seed=task_seed)
-    messages: list[dict[str, Any]] = prompt(env.task)
+    env, messages = start(task_seed)
     for _ in range(max_turns):
-        turn = policy(messages, env)
-        calls = turn.get("tool_calls") or []
-        if not calls:
-            messages.append({"role": "assistant", "content": turn.get("content", "")})
-            env._finish(turn.get("content"))
+        if apply_turn(env, messages, policy(messages, env)):
             return env
-        messages.append({"role": "assistant", "content": "", "tool_calls": calls})
-        for c in calls:
-            method = getattr(env, c["name"], None) if c["name"] in TOOL_NAMES else None
-            try:
-                out = method(**c.get("arguments", {})) if method else None
-            except TypeError as exc:  # wrong argument names: reported like a tool error
-                out = json.dumps({"error": f"bad arguments ({exc})"})
-            if out is None:
-                out = json.dumps({"error": f"unknown tool {c['name']!r}"})
-            messages.append({"role": "tool", "name": c["name"], "content": out})
     env._finish(None)
     return env

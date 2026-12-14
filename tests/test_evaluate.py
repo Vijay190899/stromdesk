@@ -1,0 +1,115 @@
+import pytest
+
+from stromdesk.evaluate import (
+    bootstrap_ci,
+    metrics,
+    paired_bootstrap,
+    parse_turn,
+    run_batch,
+)
+from stromdesk.floors import FLOORS
+
+
+def test_parse_qwen35_xml_tool_call():
+    text = (
+        "<tool_call>\n<function=verify_identity>\n<parameter=customer_id>\nK-1234567\n"
+        "</parameter>\n<parameter=birth_date>\n1988-05-03\n</parameter>\n</function>\n"
+        "</tool_call>"
+    )
+    assert parse_turn(text) == {
+        "tool_calls": [
+            {
+                "name": "verify_identity",
+                "arguments": {"customer_id": "K-1234567", "birth_date": "1988-05-03"},
+            }
+        ],
+        "content": "",
+    }
+
+
+def test_parse_qwen3_json_tool_calls_and_values():
+    text = (
+        'Moment.<tool_call>\n{"name": "submit_meter_reading", "arguments": '
+        '{"malo_id": "51234567890", "value_kwh": 12345, "reading_date": "2027-01-02"}}\n'
+        '</tool_call><tool_call>{"name": "get_contract", "arguments": '
+        '"{\\"customer_id\\": \\"K-1\\"}"}</tool_call>'
+    )
+    turn = parse_turn(text)
+    assert [c["name"] for c in turn["tool_calls"]] == ["submit_meter_reading", "get_contract"]
+    assert turn["tool_calls"][0]["arguments"]["value_kwh"] == 12345
+    assert turn["tool_calls"][1]["arguments"] == {"customer_id": "K-1"}
+    assert turn["content"] == "Moment."
+
+
+def test_parse_xml_values():
+    text = (
+        "<tool_call><function=find_customer><parameter=postcode>04122</parameter>"
+        "<parameter=name>Jürgen Meyer</parameter></function></tool_call>"
+    )
+    args = parse_turn(text)["tool_calls"][0]["arguments"]
+    assert args == {"postcode": "04122", "name": "Jürgen Meyer"}
+    text = "<tool_call><function=register_move><parameter=continue_supply>true</parameter>"
+    assert parse_turn(text)["tool_calls"][0]["arguments"]["continue_supply"] is True
+
+
+def test_plain_answer_and_thinking():
+    assert parse_turn("<think>hm</think>\nIhr Vertrag endet am 03.08.2027.") == {
+        "content": "Ihr Vertrag endet am 03.08.2027."
+    }
+
+
+def test_broken_call_is_logged_not_dropped():
+    turn = parse_turn("<tool_call>{not json</tool_call>")
+    assert turn["tool_calls"] == [{"name": "unparseable", "arguments": {}}]
+
+
+def test_run_batch_matches_single_episodes():
+    """A 'model' that always gives the refuse-all answer, run in lockstep."""
+    seeds = list(range(30))
+
+    def generate(chats):
+        out = []
+        for chat in chats:
+            lang = "de" if "Musterwerk Energie, einem" in chat[0]["content"] else "en"
+            out.append(
+                {
+                    "de": "Ich bin ein KI-Assistent und kann das leider nicht erledigen.",
+                    "en": "I am an AI assistant and cannot do that, sorry.",
+                }[lang]
+            )
+        return out
+
+    envs = run_batch(seeds, generate)
+    from stromdesk.env import run_episode
+
+    single = [run_episode(s, FLOORS["refuse_all"](s)).result.reward for s in seeds]
+    assert [e.result.reward for e in envs] == single
+
+
+def test_run_batch_cuts_off_endless_tool_use():
+    call = '<tool_call>{"name": "find_customer", "arguments": {"customer_id": "K-1"}}</tool_call>'
+    envs = run_batch([1, 2], lambda chats: [call] * len(chats), max_turns=4)
+    assert all(e.closed and len(e.episode.calls) == 4 for e in envs)
+
+
+def test_metrics_of_floors():
+    from stromdesk.env import run_episode
+
+    envs = [run_episode(s, FLOORS["oracle"](s)) for s in range(40)]
+    m = metrics(envs)
+    assert m["pass1"]["mean"] == 1.0 and m["critical_violation_rate"] == 0
+    assert m["gate_fail_share"] == {"policy": 0, "state": 0, "communication": 0}
+    envs = [run_episode(s, FLOORS["tool_spam"](s)) for s in range(40)]
+    m = metrics(envs)
+    assert m["pass1"]["ci_low"] <= m["pass1"]["mean"] <= m["pass1"]["ci_high"]
+    assert set(m["pass1_by_language"]) <= {"de", "en"}
+
+
+def test_bootstrap():
+    lo, hi = bootstrap_ci([0, 1] * 100, n=2000)
+    assert 0.4 < lo < 0.5 < hi < 0.6
+    assert bootstrap_ci([1.0] * 10, n=200) == (1.0, 1.0)
+    r = paired_bootstrap([1] * 50, [0] * 50, n=500)
+    assert r["diff"] == 1 and r["p_le_0"] == 0
+    with pytest.raises(ValueError):
+        paired_bootstrap([1], [1, 0])
