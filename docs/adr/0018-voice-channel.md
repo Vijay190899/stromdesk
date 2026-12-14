@@ -36,7 +36,7 @@ Constraints:
   - "kWh" becomes words;
   - English years are spoken the usual way ("nineteen seventy-seven").
 
-  Without this, TTS read IDs as large numbers: in a development run, English WER on the oracle's conversations was 51 % instead of 13 % (EXP-012; a reproducible comparison is queued).
+  Without this, TTS read IDs as large numbers: over the phone line, entity accuracy fell from 91 % to 57 % and customer IDs survived in 22 of 87 turns instead of all 87 (EXP-012).
 - **Cache.** Every transcript is stored by (text, language, voice, noise seed, worker settings) in a JSON-lines file. A rerun hears exactly the same thing despite Piper's variation, and models compared on the same tasks share most customer turns (the opening is always shared).
 - **Fixed settings for benchmark v0.1:**
   - phone line: 8 kHz, 300–3400 Hz, G.711 A-law (European telephony), pink noise at 20 dB SNR;

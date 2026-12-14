@@ -1,0 +1,782 @@
+{
+ "check": "voice-quality",
+ "date": "2026-12-14",
+ "text": "written",
+ "voices": [
+  {
+   "model": "de_DE-thorsten-medium",
+   "speaker": 0,
+   "language": "de",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "Meine Kundennummer ist K. 3.306.180.172. Mein Geburtsdatum ist der 16. Oktober 1999.",
+     "Hallo, Kundennummer K2430868. Ich möchte kündigen. So früh wie möglich bitte.",
+     "Das ist die K. 8.626.738. Mein Geburtsdatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 aus. Die neue Adresse ist Lindenstraße 12 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 4 und 80 Euro ändern.",
+     "Mein Zählerstand ist 60.454 KWH, abgelesen am 11.04.2027.",
+     "Die neue IBAN ist der I-34-6359-9598-8096-3349-27, Kontoinhaber Daniel Fruch.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postleitzahl 8 und 20.112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1625,
+    "cer": 0.0492,
+    "entity_accuracy": 0.6364
+   }
+  },
+  {
+   "model": "de_DE-thorsten_emotional-medium",
+   "speaker": 0,
+   "language": "de",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "Meine Kundennummer ist K. 3.306.80.172. Mein Geburtsdatum ist der 16. Oktober 1.999.",
+     "Hallo, Kundennummer K2430868, ich möchte kündigen, so früh wie möglich bitte.",
+     "Das ist die 8.626.738. Mein Geburtsdatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 auf die neue Adresse ist Lindenstraße 12 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 84 Euro ändern.",
+     "Mein Zählerstand ist 60.454 KWH, abgelesen am 11.04.2027.",
+     "Die neue IBAN ist die E34 6359 598 896 93 347 Kontoinhaber Daniel Koch.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postleitzahl 28.112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.075,
+    "cer": 0.0265,
+    "entity_accuracy": 0.7273
+   }
+  },
+  {
+   "model": "de_DE-thorsten_emotional-medium",
+   "speaker": 1,
+   "language": "de",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "Meine Kundennummer ist 3.306.172. Mein Geburtsdatum ist der 16. Oktober 1999.",
+     "Hallo, Kundennummer 2.430.868. Ich möchte kündigen, so früh wie möglich, bitte.",
+     "Das ist die 8.626.738. Mein Geburtsdatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 aus. Die neue Adresse ist Lindenstraße 12 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 84 Euro ändern.",
+     "Mein Zählerstand ist 60.454 KWH, abgelesen an 11.04.2027.",
+     "Die neue IBAN ist DE 34 6359 598 896 93 347, Kontoinhaber Daniel Koch.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postleitzahl 28.112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.075,
+    "cer": 0.0208,
+    "entity_accuracy": 0.8182
+   }
+  },
+  {
+   "model": "de_DE-thorsten_emotional-medium",
+   "speaker": 4,
+   "language": "de",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "Meine Kundennummer ist K. 3.306.181.172. Mein Geburtsdatum ist der 16. Oktober 1999.",
+     "Hallo, Kundennummer K. 2.430.808 und ich möchte kündigen, so früh wie möglich bitte.",
+     "Das ist die K. 8.626.738. Mein Geburtsdatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 aus. Die neue Adresse ist Lindenstraße 12 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 84 Euro ändern.",
+     "Mein Zellerstand ist 60.404 und 50 kWh, abgelesen an 11.04.2027.",
+     "Die neue IBAN ist die E4 und 30 6.309 und 50 9.508 und 90 8.000, 96 3.309 und 40 27, Kontoinhaber Daniel Korn.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postleitzahl 28 1112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.3,
+    "cer": 0.1174,
+    "entity_accuracy": 0.5455
+   }
+  },
+  {
+   "model": "de_DE-thorsten_emotional-medium",
+   "speaker": 5,
+   "language": "de",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "Meine Kundennummer ist K. 3.306.80.172. Mein Geburtsatum ist der 16. Oktober 1999.",
+     "Hallo, Kundennummer K. 2430.868. Ich möchte kündigen. So früh wie möglich, bitte.",
+     "Das ist die K. 8.626.738. Ein Geburtsatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 aus. Die neue Adresse ist Lindenstraße 12 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 84 Euro ändern.",
+     "Mein Zellerstand ist 60.454 kWh, abgelesen am 11.04.2027.",
+     "Die neue IBAN ist DE 4 und 30 6309 und 50 9508 und 90 8000 6 und 90 3309 und 40 7 und 20 Kontoinhaber Daniel Kohl.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postleitzahl 28.112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.3125,
+    "cer": 0.1155,
+    "entity_accuracy": 0.8182
+   }
+  },
+  {
+   "model": "de_DE-thorsten_emotional-medium",
+   "speaker": 6,
+   "language": "de",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "Meine Kundennummer ist K. 3.306.80.172. Mein Geburtsdatum ist der 16. Oktober 1999.",
+     "Hallo, Kundennummer K. 2.430.868. Ich möchte kündigen. So früh wie möglich, bitte.",
+     "Das ist die K. 8.626.738. Mein Geburtsdatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 aus. Die neue Adresse ist Lindenstraße 12 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 84 Euro ändern.",
+     "Mein Zellerstand ist 60.454 KWH, abgelesen am 11.04.2027.",
+     "Die neue IBAN ist die E 34 6309 und 50 9508 und 90 8000 96 3309 und 40 27 Kontrollen habe Daniel Koch.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postleitzahl 8 und 20.112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.25,
+    "cer": 0.0947,
+    "entity_accuracy": 0.7273
+   }
+  },
+  {
+   "model": "de_DE-kerstin-low",
+   "speaker": 0,
+   "language": "de",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "meine kundennummer ist k 3 millionen 306 und 80 tausend 172 mein geburtsdatum ist der 16 oktober 1999",
+     "Hallo, Kundennummer Karl 2.430.868. Ich möchte kündigen. So früh wie möglich, bitte.",
+     "Das ist die K. 8.606.20.738. Mein Geburtsdatum ist der 12.10.1946.",
+     "Ich ziehe am 15.03.2027 aus. Die neue Arresse ist Linz, Straße 12, 04109 Leipzig.",
+     "Ich möchte meinen monatlichen Abschlag auf 84 Euro ändern.",
+     "Mein Zählerstand ist 60.454 KWH, abgelesen am F.04.2027.",
+     "Die Neu-I-Bahn SDF 346.359.598.006 und 93.349.27, Kontorinhaber Daniel Koch.",
+     "Die Kundennummer habe ich nicht da. Ich heiße Marie Schröder, Postletzteil 28.112."
+    ]
+   },
+   "phone line": {
+    "wer": 0.3125,
+    "cer": 0.1212,
+    "entity_accuracy": 0.6364
+   }
+  },
+  {
+   "model": "en_US-ljspeech-medium",
+   "speaker": 0,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "public domain",
+   "heard": {
+    "phone line": [
+     "My customer number is K. 5,720,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK, 6,688,208. I was born on 10 April 1946.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH. Read on 11 April 2027.",
+     "The new item is DE 83-3373-8301-5179-9388-65, account holder Thomas Yilmaz.",
+     "I don't have my customer number at hand. I'm White Chen, postcode 28,112.",
+     "It's K, 9,753,981. I was born on 13 October 1977."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1196,
+    "cer": 0.0276,
+    "entity_accuracy": 1.0
+   }
+  },
+  {
+   "model": "en_US-joe-medium",
+   "speaker": 0,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC0",
+   "heard": {
+    "phone line": [
+     "My customer number is Kate, 5,720,879. My date of birth is September 24, 1949.",
+     "Hi, customer ID K6688208. I was born on 10 April 1946.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109, Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH. Read on 11 April 2027.",
+     "The new Lyman is the 83-3373-8300-15179-9388-65, account holder Thomas Filman.",
+     "I don't have my customer number at hand. I'm Y Chen, postcode 28112.",
+     "It's K-9,753,981. I was born on 13 October 1977."
+    ]
+   },
+   "phone line": {
+    "wer": 0.087,
+    "cer": 0.0382,
+    "entity_accuracy": 0.9231
+   }
+  },
+  {
+   "model": "en_GB-alba-medium",
+   "speaker": 0,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "my customer number is k five million seven hundred and twenty thousand eight hundred and seventy nine my date of birth is september twenty four nineteen hundred and forty nine",
+     "High customer IDK 6,688,208. I was born on 10 April 1946.",
+     "I move out on 15 March 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My major reading is 23,456 kWh. Read on 11 April 2027.",
+     "the new i bin is the eighty three three thousand three hundred and seventy three eight thousand three hundred and one five thousand one hundred and seventy nine nine thousand three hundred and eighty eight sixty five account holder thomas",
+     "I don't have my customer number at hand. I'm Y Chen, post good twenty eight thousand one hundred and twelve.",
+     "It's K9753981. I was born on 13 October 1977."
+    ]
+   },
+   "phone line": {
+    "wer": 0.7065,
+    "cer": 0.6072,
+    "entity_accuracy": 0.6923
+   }
+  },
+  {
+   "model": "en_GB-cori-medium",
+   "speaker": 0,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,720,879. My date of birth is September 24, 1949.",
+     "Hi. Customer IDK, 6,688,000. 208. I was born on 10 April 1946.",
+     "I move out on 15 March 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly instalment to €92.",
+     "My meter reading is 23,456 kWh. Read on 11 April 2027.",
+     "The new IBN is D-83-3370-383015-179-388-65. Account holder Tomas, Yilmaz.",
+     "I don't have my customer number at hand. And why Chen? Postcode 28,112.",
+     "It's K-9753981. I was born on 13 October 1977."
+    ]
+   },
+   "phone line": {
+    "wer": 0.0978,
+    "cer": 0.0446,
+    "entity_accuracy": 0.8462
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 0,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K-5-1-7-120-879. My date of birth is September 24, 1949.",
+     "Hi, customer, IDK 6,006, 188,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is the 833,373,8301,5001, 179,938,865, account holder Thomas Seelmass.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1304,
+    "cer": 0.0786,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 1,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,007,120,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 188,002, 108, I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09-Lightsake.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is D.A. 833,373,830,115,100,799,380,865. Count Holder Thomas, Seelmass.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001, 112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.163,
+    "cer": 0.104,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 2,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K-5-1-7-120-879. My date of birth is September 24, 1949.",
+     "Hi, customer, IDK 6,006, 188,8002, 108, I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09, Leipzig.",
+     "Please change my monthly. Installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBIN is the 83-3,373-8,301-5,001, 179-9,380-8,65. Account holder, Thomas Yilma.",
+     "I don't have my customer number at hand. I'm White Chen, postcode 28001, 112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1413,
+    "cer": 0.0764,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 3,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,007,120,879. My date of birth is September 24, 1949.",
+     "Hi, customer. IDK 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041, ERA 9, Leipzig.",
+     "please change my monthly installment to 92 euros.",
+     "My meter readings, 23,456 KWH, read on 11 April 2027.",
+     "The new IBIN is the 833,373,830,151,179,380,865. Account holder, Thomas Seelmass.",
+     "I don't have my customer number at hand. I'm White Shin, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13, October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.2065,
+    "cer": 0.104,
+    "entity_accuracy": 0.3846
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 4,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,007, 120,879. My date of birth is September 24, 1949.",
+     "Hi, customer, IDK 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09, Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is D-833-373-8301-5000-1-179-9380-865. Account holder Thomas Yilmaz.",
+     "I don't have my customer number at hand. I'm White Chen, postcode 28001, 112.",
+     "It's K9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1087,
+    "cer": 0.0722,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 5,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5, 1,007, 120,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 180, 8,002, 108, I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly. Installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is the 833,373,830,151,179,380,865. Account holder, Thomas Seelmass.",
+     "I don't have my customer number at hand. I'm White Chen, postcode 28001-112.",
+     "It's K-9007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1304,
+    "cer": 0.0849,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 6,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,000,007, 120,879. My date of birth is September 24, 1949.",
+     "Hi, customer, IDK 6,006, 180, 8,002, 108, I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041, Euro 9, Leipzig.",
+     "please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, written on 11 April 2027.",
+     "The new IBIN is D-833-373-8301-5001, 179-9-380-865, account holder Thomas Yomath.",
+     "I don't have my customer number at hand. I'm Whitechan, postcode 28001-112.",
+     "This is K-9007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.2065,
+    "cer": 0.1231,
+    "entity_accuracy": 0.3846
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 7,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K-5-1-7-120-879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 600006, 188,2008. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "New Iban is D.E. 833,373,830,15,1,179,9,380,865. Account holder, Thomas Hill, Mass.",
+     "I don't have my customer number at hand. I'm Y Chen, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13, October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.163,
+    "cer": 0.0828,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 8,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5, 1,700, 20,879. My date of birth is September 24, 1949.",
+     "Hi, customer, IDK 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041, 09 Leipzig.",
+     "please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBIN is the 83-3373-8301-5001-179-9388-865. Account holder, Thomas Seale, Mass.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1522,
+    "cer": 0.0913,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 9,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer, number is K5, million seven, hundred twenty thousand eight hundred seventy nine. My date of birth is September 24, nineteen hundred forty nine.",
+     "Hi, customer IDK 6,006, 180, 8002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "Line meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is D-83-3373-8300-1500-1-179-9388-65. Account holder, Thomas Seelmass.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001, 112.",
+     "It's K-9,007. 153,009. 181. I was born on 13 October 19th. 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.2935,
+    "cer": 0.2484,
+    "entity_accuracy": 0.3846
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 10,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K-5-1-7-120-879. My date of birth is September 24, 1949.",
+     "Hi, customer ID case 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is D-83-3373-8300-151-179-9-380-865. Account holder, Thomas Seelmass.",
+     "I don't have my customer number at hand. I'm Y Chen. Postcode 28001. 112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1196,
+    "cer": 0.0828,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 11,
+   "language": "en",
+   "splits": [
+    "dev",
+    "train"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5-7-120-879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09-Leipzig.",
+     "please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBAN is DEA 833,373,8301,5001, 179,9388,865. Account holder, Thomas, still math.",
+     "I don't have my customer number at hand. I'm Y Chen. Postcode 28001-112.",
+     "It's K-9007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1413,
+    "cer": 0.0807,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 12,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5, million seven, hundred, twenty thousand, eight, hundred seventy-nine. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09-Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 kWh, read on 11 April 2027.",
+     "The new IBAN is DE 833,373,830,151,179,380,865. Account holder, Thomas, deal mask.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.2391,
+    "cer": 0.1826,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 13,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,000,007, 120,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 180, 8,002, 108. I was born on 10 April, 1946.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, read on 11 April 2027.",
+     "The new IBIN is D883-3373-8301-5001, 179-9388-865. Account holder, Thomas Eilmaz.",
+     "I don't have my customer number at hand. I'm Y. Chin, postcode 28,001, 112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1304,
+    "cer": 0.0807,
+    "entity_accuracy": 0.5385
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 14,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,007,120,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 180, 8,002, 108. I was born on 10 April 19, 146.",
+     "I move out on 15 March 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH, written on 11 April 2027.",
+     "The new IBAN is D.A. 83-3373-8301-5001-179-9388-865. Account holder, Thomas Yilmaz.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001, 112.",
+     "It's K-9007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1413,
+    "cer": 0.087,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 15,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,007,120,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 600006, 188,8208. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456, KWH, read on 11 April 2027.",
+     "The new IBIN is the 83-3373-8301-5000-1-179-9388-65, Count Holder Thomas, Yulmaz.",
+     "I don't have my customer number at hand. I'm Y-Chen, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1522,
+    "cer": 0.0807,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 16,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5, 1,007, 120,879. My date of birth is September 24, 1949.",
+     "Hi, customer IDK 6,006, 188,002, 108, I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 04109 Leipzig.",
+     "Please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 kWh, read on 11 April 2027.",
+     "The new IBIN is D-83-3373-8301-5000-1-179-9388-65. Account holder, Thomas, Seelmas.",
+     "I don't have my customer number at hand. I'm Y Chen, host code 281-112.",
+     "It's K-9007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1522,
+    "cer": 0.0807,
+    "entity_accuracy": 0.4615
+   }
+  },
+  {
+   "model": "en_US-libritts_r-medium",
+   "speaker": 17,
+   "language": "en",
+   "splits": [
+    "test"
+   ],
+   "licence": "CC BY 4.0",
+   "heard": {
+    "phone line": [
+     "My customer number is K5,007,120,879. My date of birth is September 24, 1949.",
+     "Hi, customer, IDK 6,006, 188,000, 208. I was born on 10 April 19, 146.",
+     "I move out on 15 March, 2027. The new address is 12 Linden Street, 041-09-Leipzig.",
+     "please change my monthly installment to 92 euros.",
+     "My meter reading is 23,456 KWH writ on 11 April 2027.",
+     "The new IVAN is D-83-3,373-8,315-1, 179-9,388-865, account holder Thomas, Yomath.",
+     "I don't have my customer number at hand. I'm White Chan, postcode 28001-112.",
+     "It's K-9,007, 153,009, 181. I was born on 13 October 19, 177."
+    ]
+   },
+   "phone line": {
+    "wer": 0.1522,
+    "cer": 0.087,
+    "entity_accuracy": 0.4615
+   }
+  }
+ ],
+ "settings_phone line": "piper-1.9.1|8k-300-3400-alaw-pink20dB|mobiuslabsgmbh/faster-whisper-large-v3-turbo@0a363e9161cb|cuda-int8_float16|beam5"
+}

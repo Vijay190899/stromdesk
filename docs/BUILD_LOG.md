@@ -2,6 +2,15 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Voice baselines: no gap yet, and a bug the voice track exposed (stage 3, issue #27)
+
+- Three zero-shot baselines on quick dev, heard over the phone line: Qwen3.5-2B 16.0 %, Qwen3.5-0.8B 15.2 %, Qwen3-0.6B 1.2 %. Each is +0.2 points against text on the same tasks, with 95 % intervals inside ±1.4. These models fail before hearing matters. See [EXP-013](experiments/EXP-013-voice-baselines.md).
+- Values are heard right in 95 % of cases in German and 87 % in English. 10.6 % of tasks open with a misheard value: that is where a capable agent will lose points by voice, unless it reads values back.
+- The first voice runs looked *better* than text, with far fewer rule breaks. Cause: Whisper writes "K-6688208" as "K6688208", and the tools only knew the hyphenated form. A failed lookup cannot break a rule. The tools now match IDs in any spacing and punctuation ([ADR-0019](adr/0019-ids-match-in-any-spelling.md)); the text results were checked call by call and are unchanged; the voice runs were repeated.
+- Real mishearings have the same effect, in smaller size: in English, the 2B breaks the verification rule less by voice, because "A7129953" or "Maynard Silva" finds no customer. Rule-break rates on the voice track are reported next to failed tool calls.
+- The spoken form is worth 35 points of entity accuracy (91 % vs 57 % when TTS reads the written text). [EXP-012](experiments/EXP-012-voice-pipeline-check.md) is complete.
+- Stage 3 gate met.
+
 ## 2026-12-14 · Voice track built and checked (stage 3, issues #23–#26)
 
 - The voice track runs online: every customer turn, the opening included, becomes a voice request; a worker process in its own environment speaks it with Piper, sends it through a simulated phone line (8 kHz, G.711 A-law, pink noise at 20 dB) and transcribes it with faster-whisper. Requests are batched per round like the LLM customer, and transcripts are cached by text, voice, noise seed and worker settings. See [ADR-0018](adr/0018-voice-channel.md) and [VOICE](VOICE.md).

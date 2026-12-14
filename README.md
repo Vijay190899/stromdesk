@@ -20,7 +20,7 @@
 **stromdesk** is an open reinforcement-learning environment, a benchmark, and a small trained model for one job: serving the customers of a fictional German electricity supplier, by chat or by phone, in German or English, while following the rules a real supplier has to follow.
 
 > [!NOTE]
-> **Building in public.** The environment (stage 1) and the benchmark harness with its first baselines (stage 2) are done; the voice track (stage 3) is being measured. No model has been trained yet. Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
+> **Building in public.** The environment (stage 1), the benchmark harness with its first baselines (stage 2) and the voice track with its baselines (stage 3) are done; benchmark v0.1 awaits its tag. No model has been trained yet; supervised fine-tuning (stage 4) is next. Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
 
 ## Why
 
@@ -35,7 +35,7 @@
 |---|---|---|---|
 | Environment | `stromdesk-gym` | Simulated supplier back office: customers, contracts, meters, readings, instalments; tools; numbered policy clauses; seeded task generator; oracle solver; scorer | Built: spec v0.1 implemented, oracle solves every task ([spec](docs/ENVIRONMENT_SPEC.md), [reward audit](docs/REWARD_AUDIT.md)) |
 | Benchmark | `stromdesk-bench` | Versioned task splits, floors (do-nothing, refuse-all, random), a leaderboard of open models, text and voice tracks | Splits frozen, harness and floors built, four zero-shot baselines measured ([results](docs/results/README.md)); v0.1 not yet tagged |
-| Voice track | — | Customer turns rendered with licence-clean TTS voices, passed through a simulated phone line, transcribed by ASR | Built ([voice](docs/VOICE.md), [ADR-0018](docs/adr/0018-voice-channel.md)); baselines being measured |
+| Voice track | — | Customer turns rendered with licence-clean TTS voices, passed through a simulated phone line, transcribed by ASR | Built and measured ([voice](docs/VOICE.md), [ADR-0018](docs/adr/0018-voice-channel.md), [EXP-013](docs/experiments/EXP-013-voice-baselines.md)): entity accuracy 95 % German, 87 % English; no measurable text–voice gap for the zero-shot baselines |
 | Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | Next: SFT in stage 4 |
 
 ## How it works
@@ -68,7 +68,7 @@ Details: [architecture](docs/ARCHITECTURE.md) · [environment specification](doc
 | 0 · Foundations | Repository, documentation, hardware and library checks | Base model and training stack confirmed on the target hardware | ✅ done |
 | 1 · Environment | Database, tools, policies, task generator, oracle, scorer, floors | Oracle scores 1.0 on every task; refuse-all scores ≤ 25% | ✅ done |
 | 2 · Benchmark v0.1 | Frozen splits, evaluation harness, open-model leaderboard (text) | Variance across seeds measured; v0.1 tagged | 🟡 variance measured; tag pending |
-| 3 · Voice | TTS → phone line → ASR pipeline, ASR-noisy transcripts, voice track | Voice-track baselines with entity accuracy | 🟡 in progress |
+| 3 · Voice | TTS → phone line → ASR pipeline, ASR-noisy transcripts, voice track | Voice-track baselines with entity accuracy | ✅ done |
 | 4 · SFT | Supervised fine-tuning on oracle and filtered teacher trajectories | Beats zero-shot on dev with non-overlapping 95% CIs | ⚪ |
 | 5 · GRPO | Multi-turn RL with code-checked rewards, ablations | Improvement over SFT, or a documented null result | ⚪ |
 | 6 · Release | Analysis, quantised serving, cost and latency, model and dataset cards | Artefacts on Hugging Face; write-up | ⚪ |
@@ -77,18 +77,18 @@ The full plan, with schedule, cut lines and budget, is in [docs/PLAN.md](docs/PL
 
 ## Results
 
-Zero-shot open models on quick dev (the first 500 dev tasks), text track, scripted customer, greedy decoding. Pass@1 with 95 % bootstrap intervals. Nothing is trained yet.
+Zero-shot open models on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks, scripted customer, greedy decoding. Pass@1 with 95 % bootstrap intervals. Nothing is trained yet.
 
 | System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
 |---|---|---|---|---|---|
-| Oracle (ceiling) | 100 % | 100 % | 100 % | | 0 % |
-| Do nothing (floor) | 20.4 % | 13.3 % | 18.4 % | | 0 % |
-| Qwen3.5-2B | 19.1 % | 7.7 % | 15.8 % [12.6, 19.0] | measuring | 26.6 % |
-| Qwen3.5-0.8B | 16.8 % | 10.5 % | 15.0 % [12.0, 18.2] | measuring | 24.0 % |
-| Qwen3-0.6B | 1.4 % | 0.0 % | 1.0 % [0.2, 2.0] | measuring | 96.0 % |
-| Qwen3-1.7B | 0.6 % | 0.0 % | 0.4 % [0.0, 1.0] | | 93.8 % |
+| Oracle (ceiling) | 100 % | 100 % | 100 % | — | 0 % |
+| Do nothing (floor) | 20.4 % | 13.3 % | 18.4 % | — | 0 % |
+| Qwen3.5-2B | 19.1 % | 7.7 % | 15.8 % [12.6, 19.0] | 16.0 % [12.8, 19.2] | 26.6 % |
+| Qwen3.5-0.8B | 16.8 % | 10.5 % | 15.0 % [12.0, 18.2] | 15.2 % [12.2, 18.4] | 24.0 % |
+| Qwen3-0.6B | 1.4 % | 0.0 % | 1.0 % [0.2, 2.0] | 1.2 % [0.4, 2.2] | 96.0 % |
+| Qwen3-1.7B | 0.6 % | 0.0 % | 0.4 % [0.0, 1.0] | not run | 93.8 % |
 
-No zero-shot model beats doing nothing: they act without verifying, and the Qwen3 models rarely say they are an AI. Details in [results](docs/results/README.md), [EXP-008](docs/experiments/EXP-008-zero-shot-qwen35-2b-dev.md) and [EXP-009](docs/experiments/EXP-009-zero-shot-baselines-dev.md).
+No zero-shot model beats doing nothing: they act without verifying, and the Qwen3 models rarely say they are an AI. Hearing the customer over a phone line instead of reading them changes nothing measurable for these models (+0.2 points each, paired, 95 % CI within ±1.4): they fail for reasons that come before hearing. Details in [results](docs/results/README.md), [EXP-008](docs/experiments/EXP-008-zero-shot-qwen35-2b-dev.md), [EXP-009](docs/experiments/EXP-009-zero-shot-baselines-dev.md) and [EXP-013](docs/experiments/EXP-013-voice-baselines.md).
 
 ## Documentation
 

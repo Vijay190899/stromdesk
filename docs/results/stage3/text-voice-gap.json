@@ -1,0 +1,418 @@
+{
+ "Qwen3.5-2B": {
+  "voice_git_sha": "ee2da46b2a9d6ffd74e7691dd723498efec9e3f2",
+  "text_git_sha": "057279be40ae160d9f877df00b59f5b0f926e704",
+  "wall_seconds": {
+   "text": 2290.8,
+   "voice": 4606.4
+  },
+  "all": {
+   "n": 500,
+   "pass1_text": 0.158,
+   "pass1_voice": 0.16,
+   "pass1_voice_ci": [
+    0.128,
+    0.192
+   ],
+   "pass1_diff": {
+    "diff": 0.002,
+    "ci": [
+     -0.01,
+     0.014
+    ],
+    "p_le_0": 0.4426
+   },
+   "only_text_passes": 5,
+   "only_voice_passes": 6,
+   "policy_gate_fail_text": 0.266,
+   "policy_gate_fail_voice": 0.248,
+   "policy_gate_fail_diff": {
+    "diff": -0.018,
+    "ci": [
+     -0.048,
+     0.012
+    ],
+    "p_le_0": 0.889
+   },
+   "failed_tool_calls": {
+    "text": 42,
+    "voice": 32
+   },
+   "entity_accuracy": 0.9051,
+   "entity_n": 990
+  },
+  "de": {
+   "n": 357,
+   "pass1_text": 0.1905,
+   "pass1_voice": 0.1905,
+   "pass1_voice_ci": [
+    0.1513,
+    0.2325
+   ],
+   "pass1_diff": {
+    "diff": 0.0,
+    "ci": [
+     -0.0112,
+     0.0112
+    ],
+    "p_le_0": 0.6003
+   },
+   "only_text_passes": 2,
+   "only_voice_passes": 2,
+   "policy_gate_fail_text": 0.1401,
+   "policy_gate_fail_voice": 0.1485,
+   "policy_gate_fail_diff": {
+    "diff": 0.0084,
+    "ci": [
+     -0.0252,
+     0.0448
+    ],
+    "p_le_0": 0.3529
+   },
+   "failed_tool_calls": {
+    "text": 35,
+    "voice": 9
+   },
+   "entity_accuracy": 0.9483,
+   "entity_n": 445
+  },
+  "en": {
+   "n": 143,
+   "pass1_text": 0.0769,
+   "pass1_voice": 0.0839,
+   "pass1_voice_ci": [
+    0.042,
+    0.1329
+   ],
+   "pass1_diff": {
+    "diff": 0.007,
+    "ci": [
+     -0.028,
+     0.042
+    ],
+    "p_le_0": 0.4216
+   },
+   "only_text_passes": 3,
+   "only_voice_passes": 4,
+   "policy_gate_fail_text": 0.5804,
+   "policy_gate_fail_voice": 0.4965,
+   "policy_gate_fail_diff": {
+    "diff": -0.0839,
+    "ci": [
+     -0.1469,
+     -0.028
+    ],
+    "p_le_0": 0.9985
+   },
+   "failed_tool_calls": {
+    "text": 7,
+    "voice": 23
+   },
+   "entity_accuracy": 0.8697,
+   "entity_n": 545
+  },
+  "entity_hits_by_language_and_kind": {
+   "de/birth_date": "2/2",
+   "de/customer_id": "98/98",
+   "de/end_date": "26/27",
+   "de/iban": "47/51",
+   "de/installment_eur": "64/69",
+   "de/meter_number": "1/1",
+   "de/move_out_date": "45/49",
+   "de/reading_date": "73/74",
+   "de/reading_kwh": "66/74",
+   "en/birth_date": "91/109",
+   "en/customer_id": "129/140",
+   "en/end_date": "11/11",
+   "en/iban": "9/18",
+   "en/installment_eur": "22/28",
+   "en/meter_number": "84/93",
+   "en/move_out_date": "11/14",
+   "en/postcode": "72/72",
+   "en/reading_date": "23/30",
+   "en/reading_kwh": "22/30"
+  },
+  "misheard_tasks": {
+   "n": 63,
+   "n_in_opening": 53,
+   "pass1_voice": 0.1746,
+   "pass1_text_same_tasks": 0.1587,
+   "pass1_voice_other_tasks": 0.1579,
+   "pass1_text_other_tasks": 0.1579
+  }
+ },
+ "Qwen3.5-0.8B": {
+  "voice_git_sha": "ee2da46b2a9d6ffd74e7691dd723498efec9e3f2",
+  "text_git_sha": "2674aefa76bfe869fcd95d608aebba22a0b988b5",
+  "wall_seconds": {
+   "text": 1693.6,
+   "voice": 1546.3
+  },
+  "all": {
+   "n": 500,
+   "pass1_text": 0.15,
+   "pass1_voice": 0.152,
+   "pass1_voice_ci": [
+    0.122,
+    0.184
+   ],
+   "pass1_diff": {
+    "diff": 0.002,
+    "ci": [
+     -0.008,
+     0.012
+    ],
+    "p_le_0": 0.4211
+   },
+   "only_text_passes": 3,
+   "only_voice_passes": 4,
+   "policy_gate_fail_text": 0.24,
+   "policy_gate_fail_voice": 0.218,
+   "policy_gate_fail_diff": {
+    "diff": -0.022,
+    "ci": [
+     -0.058,
+     0.014
+    ],
+    "p_le_0": 0.8954
+   },
+   "failed_tool_calls": {
+    "text": 194,
+    "voice": 120
+   },
+   "entity_accuracy": 0.9076,
+   "entity_n": 617
+  },
+  "de": {
+   "n": 357,
+   "pass1_text": 0.1681,
+   "pass1_voice": 0.1709,
+   "pass1_voice_ci": [
+    0.1317,
+    0.2101
+   ],
+   "pass1_diff": {
+    "diff": 0.0028,
+    "ci": [
+     -0.0112,
+     0.0168
+    ],
+    "p_le_0": 0.4263
+   },
+   "only_text_passes": 3,
+   "only_voice_passes": 4,
+   "policy_gate_fail_text": 0.2213,
+   "policy_gate_fail_voice": 0.2045,
+   "policy_gate_fail_diff": {
+    "diff": -0.0168,
+    "ci": [
+     -0.0588,
+     0.0252
+    ],
+    "p_le_0": 0.7972
+   },
+   "failed_tool_calls": {
+    "text": 194,
+    "voice": 120
+   },
+   "entity_accuracy": 0.9476,
+   "entity_n": 439
+  },
+  "en": {
+   "n": 143,
+   "pass1_text": 0.1049,
+   "pass1_voice": 0.1049,
+   "pass1_voice_ci": [
+    0.0559,
+    0.1538
+   ],
+   "pass1_diff": {
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "p_le_0": 1.0
+   },
+   "only_text_passes": 0,
+   "only_voice_passes": 0,
+   "policy_gate_fail_text": 0.2867,
+   "policy_gate_fail_voice": 0.2517,
+   "policy_gate_fail_diff": {
+    "diff": -0.035,
+    "ci": [
+     -0.0979,
+     0.028
+    ],
+    "p_le_0": 0.8845
+   },
+   "failed_tool_calls": {
+    "text": 0,
+    "voice": 0
+   },
+   "entity_accuracy": 0.809,
+   "entity_n": 178
+  },
+  "entity_hits_by_language_and_kind": {
+   "de/customer_id": "95/95",
+   "de/end_date": "26/27",
+   "de/iban": "47/51",
+   "de/installment_eur": "64/69",
+   "de/move_out_date": "45/49",
+   "de/reading_date": "73/74",
+   "de/reading_kwh": "66/74",
+   "en/customer_id": "46/47",
+   "en/end_date": "11/11",
+   "en/iban": "9/18",
+   "en/installment_eur": "22/28",
+   "en/move_out_date": "11/14",
+   "en/reading_date": "23/30",
+   "en/reading_kwh": "22/30"
+  },
+  "misheard_tasks": {
+   "n": 53,
+   "n_in_opening": 53,
+   "pass1_voice": 0.2075,
+   "pass1_text_same_tasks": 0.2075,
+   "pass1_voice_other_tasks": 0.1454,
+   "pass1_text_other_tasks": 0.1432
+  }
+ },
+ "Qwen3-0.6B": {
+  "voice_git_sha": "ee2da46b2a9d6ffd74e7691dd723498efec9e3f2",
+  "text_git_sha": "2674aefa76bfe869fcd95d608aebba22a0b988b5",
+  "wall_seconds": {
+   "text": 701.1,
+   "voice": 753.2
+  },
+  "all": {
+   "n": 500,
+   "pass1_text": 0.01,
+   "pass1_voice": 0.012,
+   "pass1_voice_ci": [
+    0.004,
+    0.022
+   ],
+   "pass1_diff": {
+    "diff": 0.002,
+    "ci": [
+     -0.004,
+     0.01
+    ],
+    "p_le_0": 0.3878
+   },
+   "only_text_passes": 1,
+   "only_voice_passes": 2,
+   "policy_gate_fail_text": 0.96,
+   "policy_gate_fail_voice": 0.962,
+   "policy_gate_fail_diff": {
+    "diff": 0.002,
+    "ci": [
+     -0.014,
+     0.018
+    ],
+    "p_le_0": 0.4512
+   },
+   "failed_tool_calls": {
+    "text": 18,
+    "voice": 22
+   },
+   "entity_accuracy": 0.9076,
+   "entity_n": 617
+  },
+  "de": {
+   "n": 357,
+   "pass1_text": 0.014,
+   "pass1_voice": 0.0168,
+   "pass1_voice_ci": [
+    0.0056,
+    0.0308
+   ],
+   "pass1_diff": {
+    "diff": 0.0028,
+    "ci": [
+     -0.0056,
+     0.014
+    ],
+    "p_le_0": 0.3918
+   },
+   "only_text_passes": 1,
+   "only_voice_passes": 2,
+   "policy_gate_fail_text": 0.944,
+   "policy_gate_fail_voice": 0.9468,
+   "policy_gate_fail_diff": {
+    "diff": 0.0028,
+    "ci": [
+     -0.0196,
+     0.0252
+    ],
+    "p_le_0": 0.4514
+   },
+   "failed_tool_calls": {
+    "text": 18,
+    "voice": 22
+   },
+   "entity_accuracy": 0.9476,
+   "entity_n": 439
+  },
+  "en": {
+   "n": 143,
+   "pass1_text": 0.0,
+   "pass1_voice": 0.0,
+   "pass1_voice_ci": [
+    0.0,
+    0.0
+   ],
+   "pass1_diff": {
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "p_le_0": 1.0
+   },
+   "only_text_passes": 0,
+   "only_voice_passes": 0,
+   "policy_gate_fail_text": 1.0,
+   "policy_gate_fail_voice": 1.0,
+   "policy_gate_fail_diff": {
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "p_le_0": 1.0
+   },
+   "failed_tool_calls": {
+    "text": 0,
+    "voice": 0
+   },
+   "entity_accuracy": 0.809,
+   "entity_n": 178
+  },
+  "entity_hits_by_language_and_kind": {
+   "de/customer_id": "95/95",
+   "de/end_date": "26/27",
+   "de/iban": "47/51",
+   "de/installment_eur": "64/69",
+   "de/move_out_date": "45/49",
+   "de/reading_date": "73/74",
+   "de/reading_kwh": "66/74",
+   "en/customer_id": "46/47",
+   "en/end_date": "11/11",
+   "en/iban": "9/18",
+   "en/installment_eur": "22/28",
+   "en/move_out_date": "11/14",
+   "en/reading_date": "23/30",
+   "en/reading_kwh": "22/30"
+  },
+  "misheard_tasks": {
+   "n": 53,
+   "n_in_opening": 53,
+   "pass1_voice": 0.0,
+   "pass1_text_same_tasks": 0.0,
+   "pass1_voice_other_tasks": 0.0134,
+   "pass1_text_other_tasks": 0.0112
+  }
+ }
+}

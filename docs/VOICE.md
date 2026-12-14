@@ -29,7 +29,7 @@ Why a cascade: published spoken tool-use benchmarks find cascades ahead of speec
 | ASR (second, planned) | NVIDIA Parakeet-TDT-0.6B-v3 | CC-BY-4.0 | Gives training transcripts a second error profile (stage 4) |
 | TTS for customer turns, German | Piper `thorsten` and `thorsten_emotional` (moods amused, angry, neutral, sleepy) for train and dev; `kerstin` and `thorsten_emotional` "surprised" for test only | CC0 | `mls` (CC BY 4.0) is allowed but not used: too hard to understand even without the line (EXP-012). Qwen3-TTS VoiceDesign (Apache-2.0) for more speakers is a v0.2 item |
 | TTS for customer turns, English | Piper `ljspeech` (public domain), `joe` (CC0), `alba` and `libritts_r` speakers 0–11 (CC BY 4.0) for train and dev; `cori` and `libritts_r` speakers 12–17 for test only | per voice | Licences from each voice's MODEL_CARD, checked 2026-12-14 |
-| Spoken form | Identifiers character by character, postcodes digit by digit, "kWh" in words, English years as spoken | — | `stromdesk.voice.speech`; without it, English WER was 51 % instead of 13 % in a development run (EXP-012) |
+| Spoken form | Identifiers character by character, postcodes digit by digit, "kWh" in words, English years as spoken | — | `stromdesk.voice.speech`; without it, entity accuracy over the phone line is 57 % instead of 91 %, and customer IDs survive in 22 of 87 turns instead of 87 (EXP-012) |
 | Runtime TTS (agent's voice) | Piper | per voice | CPU; serving only (stage 6) |
 | Phone line | 8 kHz, 300–3400 Hz band, G.711 A-law (default) or µ-law, in numpy/scipy | — | `stromdesk.voice.line`; AMR-NB not implemented in v0.1 |
 | Noise | Seeded pink noise at 20 dB SNR | — | Synthetic, so nothing to license; MUSAN (real noise recordings) is a v0.2 option |
