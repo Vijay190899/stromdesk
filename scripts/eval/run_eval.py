@@ -8,7 +8,9 @@ editable and without dependencies, so vLLM keeps its own pinned versions:
         --model Qwen/Qwen3.5-2B --split dev --out docs/results/stage2/dev-qwen3.5-2b.json
 
 Decoding follows EVAL_PROTOCOL: greedy for pass^1, thinking off, a fixed token cap per
-turn and a turn cap per episode. The scripted customer plays the caller.
+turn and a turn cap per episode. The scripted customer plays the caller. `--temperature`,
+`--top-p` and `--sample-seed` are for variance measurements (issue #22), not for reported
+pass^1 numbers.
 """
 
 from __future__ import annotations
@@ -72,6 +74,11 @@ def main() -> None:
     parser.add_argument(
         "--max-num-seqs", type=int, default=32, help="EXP-003: the default 256 leaves no KV cache"
     )
+    parser.add_argument(
+        "--temperature", type=float, default=0.0, help="0 = greedy (the benchmark default)"
+    )
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--sample-seed", type=int, default=0, help="engine seed for sampling")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -97,11 +104,13 @@ def main() -> None:
         max_model_len=args.max_model_len,
         gpu_memory_utilization=args.gpu_memory_utilization,
         max_num_seqs=args.max_num_seqs,
-        seed=0,
+        seed=args.sample_seed,
         **extra,
     )
     tools = [get_json_schema(getattr(StromdeskEnv, n)) for n in TOOL_NAMES]
-    greedy = SamplingParams(temperature=0.0, max_tokens=args.max_tokens)
+    sampling = SamplingParams(
+        temperature=args.temperature, top_p=args.top_p, max_tokens=args.max_tokens
+    )
     template = {"enable_thinking": False}
     tokenizer = llm.get_tokenizer()
     budget = args.max_model_len - args.max_tokens
@@ -121,7 +130,7 @@ def main() -> None:
         stats["too_long"] += ok.count(False)
         todo = [c for c, f in zip(converted, ok, strict=True) if f]
         outs = iter(
-            llm.chat(todo, greedy, tools=tools, chat_template_kwargs=template, use_tqdm=False)
+            llm.chat(todo, sampling, tools=tools, chat_template_kwargs=template, use_tqdm=False)
             if todo
             else []
         )
@@ -140,7 +149,9 @@ def main() -> None:
         "model_revision": revision,
         "adapter": None,
         "decoding": {
-            "temperature": 0.0,
+            "temperature": args.temperature,
+            "top_p": args.top_p,
+            "sample_seed": args.sample_seed if args.temperature > 0 else None,
             "max_tokens_per_turn": args.max_tokens,
             "max_turns": args.max_turns,
             "thinking": False,
