@@ -20,5 +20,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0012](0012-licensing-and-data.md) | Licensing and data: Apache-2.0 code, CC-BY-4.0 data, synthetic only | Accepted | 2026-12-13 |
 | [0013](0013-private-test-split.md) | Versioned benchmark with a private test split | Accepted | 2026-12-13 |
 | [0014](0014-development-environment.md) | Development environment: WSL2, uv, pinned lockfile | Accepted | 2026-12-13 |
+| [0015](0015-tool-environments-and-gpl-boundary.md) | Separate tool environments for vLLM and voice; Piper only as a subprocess | Accepted | 2026-12-14 |
 
 New ADR: copy [0000-template.md](0000-template.md).

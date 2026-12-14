@@ -1,0 +1,20 @@
+{
+  "check": "vllm-sm75",
+  "date": "2026-12-14",
+  "model": "Qwen/Qwen3.5-2B",
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "vllm": "0.35.0",
+  "torch": "2.14.0+cu130",
+  "device": "NVIDIA GeForce RTX 2070",
+  "dtype": "float16",
+  "gpu_memory_utilization": 0.75,
+  "language_model_only": true,
+  "load_seconds": 53.7,
+  "tool_call": true,
+  "reply": "<tool_call>\n<function=verify_identity>\n<parameter=customer_id>\nK-1234567\n</parameter>\n<parameter=birth_date>\n1988-05-03\n</parameter>\n</function>\n</tool_call>",
+  "single_tokens_per_s": 83.2,
+  "batch": 32,
+  "batch_tokens_per_s": 782.0,
+  "batch_seconds": 10.48,
+  "status": "ok"
+}

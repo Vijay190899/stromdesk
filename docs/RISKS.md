@@ -4,8 +4,8 @@ Status: **v0.1, 2026-12-13.** Reviewed at every stage gate. L = likelihood, I = 
 
 | ID | Risk | L | I | Mitigation | Status |
 |---|---|---|---|---|---|
-| R01 | Qwen3.5 kernels (Gated DeltaNet / FLA Triton) fail or are slow on Turing | M | H | Stage 0 check; fallback to Qwen3 dense models (ADR-0008). EXP-002: runs correctly on the PyTorch fallback path, but slowly; rollout speed decided by issue #4 | open (partly retired) |
-| R02 | vLLM fails in WSL2 on sm_75 | M | M | Stage 0 check; `VLLM_WSL2_ENABLE_PIN_MEMORY=1`; fallback to transformers generation for rollouts | open |
+| R01 | Qwen3.5 kernels (Gated DeltaNet / FLA Triton) fail or are slow on Turing | M | H | Stage 0 check; fallback to Qwen3 dense models (ADR-0008). EXP-002: runs correctly on the PyTorch fallback path, but slowly. EXP-003: vLLM's `GDN_ATTN` kernels run on sm_75 (83 tokens/s single, 782 batched). Open: GRPO training speed and memory at 2B (issue #8) | open (inference retired) |
+| R02 | vLLM fails in WSL2 on sm_75 | M | M | Stage 0 check; `VLLM_WSL2_ENABLE_PIN_MEMORY=1`; fallback to transformers generation for rollouts. EXP-003: vLLM 0.35 serves Qwen3-0.6B and Qwen3.5-2B (with `language_model_only=True`) in WSL2 on sm_75 | retired |
 | R03 | Libraries default to bf16, which Turing lacks | H | M | Explicit fp16 settings; a test asserts the training config's precision. EXP-001 confirmed bf16 is not native on the workstation | open |
 | R04 | Multi-turn tool support in Unsloth is new and untested in full runs | M | M | Environment written as a TRL `environment_factory` class; plain TRL as fallback (ADR-0009). EXP-004: works at toy scale with both backends; re-check on the real environment in stage 5 | open (toy scale retired) |
 | R05 | GPU memory: GRPO at 2B with multi-turn episodes does not fit 8 GB | M | M | Short episodes (≤ 6 tool calls, ≤ 3k tokens); fewer generations; rented GPU for reported runs | open |

@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · vLLM and the voice path work on the workstation (stage 0, issues #4 and #7)
+
+- vLLM 0.35 serves Qwen3.5-2B on the RTX 2070 once the vision tower is left out (`language_model_only=True`): correct tool call, 83 tokens/s for one sequence, 782 tokens/s for 32. Its linear-attention kernels run on sm_75, which retires R01 for inference and R02. See [EXP-003](experiments/EXP-003-vllm-sm75.md).
+- Voice round trip (Piper → telephone line → Whisper large-v3-turbo): English entities 24/24; all errors were German numbers ("84" heard as "4 und 80"). Whisper needs 0.9 GiB and runs at 0.08 × real time. Piper's output differs between runs, so benchmark audio will be generated once and frozen. See [EXP-005](experiments/EXP-005-voice-round-trip.md).
+- vLLM and the voice tools each get their own environment, and Piper (GPL-3.0) runs only as a separate program ([ADR-0015](adr/0015-tool-environments-and-gpl-boundary.md)).
+
 ## 2026-12-14 · Environment core: world, tools, policy, reward, tasks (stage 1, issues #9–#12)
 
 - A seeded world generator builds 30 synthetic customers with contracts, meter readings and bank details (IBANs deliberately fail the checksum). The same seed always gives the same database and the same state hash.

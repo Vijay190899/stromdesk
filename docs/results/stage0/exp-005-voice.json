@@ -1,0 +1,436 @@
+{
+  "check": "voice-round-trip",
+  "date": "2026-12-14",
+  "tts": "piper-tts 1.9.1 (CLI, CPU)",
+  "asr": "faster-whisper 1.2.1 large-v3-turbo int8_float16",
+  "ctranslate2": "4.9.3",
+  "asr_load_seconds": 5.6,
+  "asr_gpu_memory_mib": 894,
+  "tts_rtf_incl_process_start": 0.193,
+  "asr_rtf": {
+    "clean": 0.082,
+    "phone": 0.072
+  },
+  "summary": {
+    "clean": {
+      "all": {
+        "n": 24,
+        "entity_accuracy": 0.917,
+        "mean_wer": 0.093
+      },
+      "de": {
+        "n": 12,
+        "entity_accuracy": 0.833,
+        "mean_wer": 0.143
+      },
+      "en": {
+        "n": 12,
+        "entity_accuracy": 1.0,
+        "mean_wer": 0.044
+      }
+    },
+    "phone": {
+      "all": {
+        "n": 24,
+        "entity_accuracy": 0.958,
+        "mean_wer": 0.064
+      },
+      "de": {
+        "n": 12,
+        "entity_accuracy": 0.917,
+        "mean_wer": 0.093
+      },
+      "en": {
+        "n": 12,
+        "entity_accuracy": 1.0,
+        "mean_wer": 0.035
+      }
+    }
+  },
+  "rows": [
+    {
+      "voice": "de_DE-thorsten-medium",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Mein Zählerstand ist 12.345 Kilowattstunden.",
+      "clean": {
+        "transcript": "Mein Zählerstand ist 12.305 und 40 kWh.",
+        "wer": 0.8,
+        "entity_ok": false
+      },
+      "phone": {
+        "transcript": "Mein Zählerstand ist 12.345 kWh.",
+        "wer": 0.2,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Meine Kundennummer ist K 4 8 1 5 1 6 2.",
+      "clean": {
+        "transcript": "Meine Kundennummer ist K4815162.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Meine Kundennummer ist K4815162.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Ich bin am 3. Mai 1988 geboren.",
+      "clean": {
+        "transcript": "Ich bin Andrei, Mai 1988 geboren.",
+        "wer": 0.286,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Ich bin Andrei, Mai 1988 geboren.",
+        "wer": 0.286,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Die letzten vier Ziffern meiner IBAN sind 7 2 0 9.",
+      "clean": {
+        "transcript": "Die letzten vier Ziffern meiner IBAN sind 7209.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Die letzten vier Ziffern meiner IBAN sind 7209.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Der Abschlag soll ab Februar 84 Euro betragen.",
+      "clean": {
+        "transcript": "Der Abschlag soll ab Februar 4 und 80 Euro betragen.",
+        "wer": 0.375,
+        "entity_ok": false
+      },
+      "phone": {
+        "transcript": "Der Abschlag soll ab Februar 4 und 80 Euro betragen.",
+        "wer": 0.375,
+        "entity_ok": false
+      }
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Die Marktlokation ist 5 1 2 3 4 5 6 7 8 9 0.",
+      "clean": {
+        "transcript": "Die Marktlokation ist 51234567890.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Die Marktlokation ist 51234567890.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-kerstin-low",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Mein Zählerstand ist 12.345 Kilowattstunden.",
+      "clean": {
+        "transcript": "Mein Zählerstand ist 12.345 Kilowattstunden.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Mein Zählerstand ist 12.345 Kilowattstunden.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-kerstin-low",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Meine Kundennummer ist K 4 8 1 5 1 6 2.",
+      "clean": {
+        "transcript": "Meine Kundennummer ist K4815162.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Meine Kundennummer ist K4815162.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-kerstin-low",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Ich bin am 3. Mai 1988 geboren.",
+      "clean": {
+        "transcript": "Ich bin am 3. Mai 1988 geboren.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Ich bin am 3. Mai 1988 geboren.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-kerstin-low",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Die letzten vier Ziffern meiner IBAN sind 7 2 0 9.",
+      "clean": {
+        "transcript": "Die letzten vier Ziffern meiner IBAN sind 7209.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Die letzten vier Ziffern meiner IBAN sind 7209.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-kerstin-low",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Der Abschlag soll ab Februar 84 Euro betragen.",
+      "clean": {
+        "transcript": "Der Abschlag soll ab Februar 84 Euro betragen.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Der Abschlag soll ab Februar 84 Euro betragen.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "de_DE-kerstin-low",
+      "licence": "CC0",
+      "lang": "de",
+      "text": "Die Marktlokation ist 5 1 2 3 4 5 6 7 8 9 0.",
+      "clean": {
+        "transcript": "Die Marktdokation ist 51234567890.",
+        "wer": 0.25,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Die Marktdokation ist 51234567890.",
+        "wer": 0.25,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_US-ljspeech-medium",
+      "licence": "public domain",
+      "lang": "en",
+      "text": "My meter reading is 23,456 kilowatt hours.",
+      "clean": {
+        "transcript": "My meter reading is 23,456 kilowatt hours.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "My meter reading is 23,456 kilowatt hours.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_US-ljspeech-medium",
+      "licence": "public domain",
+      "lang": "en",
+      "text": "My customer number is K 7 3 1 9 2 8 4.",
+      "clean": {
+        "transcript": "My customer number is K7319284.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "My customer number is K7319284.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_US-ljspeech-medium",
+      "licence": "public domain",
+      "lang": "en",
+      "text": "I was born on the 14th of July 1975.",
+      "clean": {
+        "transcript": "I was born on the 14th of July, 1975.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "I was born on the 14th of July, 1975.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_US-ljspeech-medium",
+      "licence": "public domain",
+      "lang": "en",
+      "text": "The last four digits of my IBAN are 3 3 0 1.",
+      "clean": {
+        "transcript": "The last four digits of my admin are 3301.",
+        "wer": 0.111,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "The last four digits of my IBIN are 3301.",
+        "wer": 0.111,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_US-ljspeech-medium",
+      "licence": "public domain",
+      "lang": "en",
+      "text": "Please set my monthly payment to 92 euros from March.",
+      "clean": {
+        "transcript": "Please set my monthly payment to €92 from March.",
+        "wer": 0.1,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Please set my monthly payment to 92 euros from March.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_US-ljspeech-medium",
+      "licence": "public domain",
+      "lang": "en",
+      "text": "The market location ID is 5 0 9 8 7 6 5 4 3 2 1.",
+      "clean": {
+        "transcript": "The market location ID is 50987654321.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "The market location ID is 50987654321.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_GB-alba-medium",
+      "licence": "CC-BY-4.0",
+      "lang": "en",
+      "text": "My meter reading is 23,456 kilowatt hours.",
+      "clean": {
+        "transcript": "My meter reading is 23,456 kilowatt hours.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "My meter reading is 23,456 kilowatt hours.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_GB-alba-medium",
+      "licence": "CC-BY-4.0",
+      "lang": "en",
+      "text": "My customer number is K 7 3 1 9 2 8 4.",
+      "clean": {
+        "transcript": "My customer number is K7319284.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "My customer number is K7319284.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_GB-alba-medium",
+      "licence": "CC-BY-4.0",
+      "lang": "en",
+      "text": "I was born on the 14th of July 1975.",
+      "clean": {
+        "transcript": "I was born on the 14th of July 1975.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "I was born on the 14th of July, 1975.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_GB-alba-medium",
+      "licence": "CC-BY-4.0",
+      "lang": "en",
+      "text": "The last four digits of my IBAN are 3 3 0 1.",
+      "clean": {
+        "transcript": "The last four digits of my iBIN are 3301.",
+        "wer": 0.111,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "The last four digits of my iBIN are 3301.",
+        "wer": 0.111,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_GB-alba-medium",
+      "licence": "CC-BY-4.0",
+      "lang": "en",
+      "text": "Please set my monthly payment to 92 euros from March.",
+      "clean": {
+        "transcript": "Please set my monthly payment to €92 for March.",
+        "wer": 0.2,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "Please set my monthly payment to €92 for March.",
+        "wer": 0.2,
+        "entity_ok": true
+      }
+    },
+    {
+      "voice": "en_GB-alba-medium",
+      "licence": "CC-BY-4.0",
+      "lang": "en",
+      "text": "The market location ID is 5 0 9 8 7 6 5 4 3 2 1.",
+      "clean": {
+        "transcript": "The market location ID is 50987654321.",
+        "wer": 0.0,
+        "entity_ok": true
+      },
+      "phone": {
+        "transcript": "The market location ID is 50987654321.",
+        "wer": 0.0,
+        "entity_ok": true
+      }
+    }
+  ]
+}

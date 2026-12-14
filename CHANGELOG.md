@@ -13,6 +13,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - EXP-001: GPU environment check on the development workstation.
 - Stage 0 Qwen3.5-2B check script and EXP-002: fp16 generation, numerics and LoRA training on Turing.
 - Stage 0 GRPO toy check and EXP-004: multi-turn GRPO through TRL `environment_factory`, plain TRL and Unsloth.
+- Stage 0 vLLM and voice checks, EXP-003 and EXP-005; ADR-0015 (separate tool environments, Piper only as a subprocess).
 - Environment core: domain model, seeded world generator, eleven back-office tools, policy clauses P1–P10 with checkers, reward gates, task generator and oracle.
 - CI enforces 90 % test coverage of the package.
 
