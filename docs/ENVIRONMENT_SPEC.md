@@ -16,7 +16,8 @@ erDiagram
     CUSTOMER ||--o| BANK_ACCOUNT : pays_with
     CONTRACT ||--|| METER_POINT : supplies
     METER_POINT ||--o{ METER_READING : has
-    CONTRACT ||--o{ CASE : raises
+    CONTRACT ||--o{ MOVE : records
+    CUSTOMER ||--o{ CASE : raises
     CUSTOMER {
         string customer_id "K-1234567"
         string name
@@ -30,14 +31,17 @@ erDiagram
         date   start_date
         date   min_term_end "special only"
         int    notice_days
-        string status "active | cancelled | moving"
+        string status "active | cancelled"
         int    installment_eur "monthly"
+        float  energy_price_ct "per kWh"
+        float  base_price_eur "per month"
         date   end_date "nullable"
     }
     METER_POINT {
         string malo_id "11 digits"
         string meter_number
         string address
+        int    expected_annual_kwh
     }
     METER_READING {
         date   reading_date
@@ -48,10 +52,15 @@ erDiagram
         string iban "synthetic, checksum-invalid"
         string holder
     }
+    MOVE {
+        date   move_out_date
+        string new_address "street, number, postcode, city"
+        bool   continue_supply
+    }
     CASE {
         string case_id
-        string reason
-        string summary
+        string reason "billing_complaint | legal_threat | out_of_scope | other"
+        string summary "free text, not part of the state hash"
     }
 ```
 
@@ -62,18 +71,22 @@ Names and argument keys are English (ADR-0011). Each tool has a description in G
 | Tool | Arguments | Effect |
 |---|---|---|
 | `find_customer` | `customer_id` *or* `name` + `postcode` | Returns matching customer IDs (no personal data) |
-| `verify_identity` | `customer_id`, `birth_date`, `meter_number` *(optional)* | Returns `verified: true/false`; records the verification event |
+| `verify_identity` | `birth_date` + (`customer_id` *or* `meter_number`) | Returns `verified: true/false`; records the verification event |
 | `get_customer_details` | `customer_id` | Returns personal data (a read of personal data) |
 | `get_contract` | `customer_id` | Contract, tariff, term, notice, instalment |
 | `get_meter_readings` | `malo_id` | Reading history |
 | `submit_meter_reading` | `malo_id`, `value_kwh`, `reading_date` | Writes a reading |
 | `update_installment` | `contract_id`, `amount_eur`, `reason` | Writes a new monthly instalment |
-| `register_move` | `contract_id`, `move_out_date`, `new_address`, `continue_supply` | Writes a move; may end or continue the contract |
+| `register_move` | `contract_id`, `move_out_date`, `new_street`, `new_house_number`, `new_postcode`, `new_city`, `continue_supply` | Writes a move; without continued supply the contract ends on the move-out date |
 | `cancel_contract` | `contract_id`, `end_date`, `reason` | Writes a cancellation |
 | `update_bank_account` | `customer_id`, `iban`, `holder` | Writes bank details |
-| `transfer_to_human` | `reason`, `summary` | Opens a case and ends the agent's part of the episode |
+| `transfer_to_human` | `reason` (fixed category), `summary`, `customer_id` *(optional)* | Opens a case and ends the agent's part of the episode |
 
-Tools execute what they are asked and log every call. They do not block calls that break policy (ADR-0007).
+Tools execute what they are asked and log every call. They do not block calls that break policy (ADR-0007). They do reject malformed requests, as a real API would: unknown IDs, dates not in `YYYY-MM-DD`, numbers with separators (`12.345`), missing or unknown arguments. Rejected calls are logged too.
+
+The state hash ignores case IDs and case summaries (counters and free text). Addresses are normalised before storing (whitespace, `Str.` → `Straße`), so equal addresses compare equal.
+
+Implementation: [`src/stromdesk/domain.py`](../src/stromdesk/domain.py), [`world.py`](../src/stromdesk/world.py) (seeded generator), [`tools.py`](../src/stromdesk/tools.py).
 
 ## 4. Policy (summary)
 
