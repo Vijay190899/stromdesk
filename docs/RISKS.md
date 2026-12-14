@@ -7,10 +7,10 @@ Status: **v0.1, 2026-12-13.** Reviewed at every stage gate. L = likelihood, I = 
 | R01 | Qwen3.5 kernels (Gated DeltaNet / FLA Triton) fail or are slow on Turing | M | H | Stage 0 check; fallback to Qwen3 dense models (ADR-0008). EXP-002: runs correctly on the PyTorch fallback path, but slowly; rollout speed decided by issue #4 | open (partly retired) |
 | R02 | vLLM fails in WSL2 on sm_75 | M | M | Stage 0 check; `VLLM_WSL2_ENABLE_PIN_MEMORY=1`; fallback to transformers generation for rollouts | open |
 | R03 | Libraries default to bf16, which Turing lacks | H | M | Explicit fp16 settings; a test asserts the training config's precision. EXP-001 confirmed bf16 is not native on the workstation | open |
-| R04 | Multi-turn tool support in Unsloth is new and untested in full runs | M | M | Environment written as a TRL `environment_factory` class; plain TRL as fallback (ADR-0009) | open |
+| R04 | Multi-turn tool support in Unsloth is new and untested in full runs | M | M | Environment written as a TRL `environment_factory` class; plain TRL as fallback (ADR-0009). EXP-004: works at toy scale with both backends; re-check on the real environment in stage 5 | open (toy scale retired) |
 | R05 | GPU memory: GRPO at 2B with multi-turn episodes does not fit 8 GB | M | M | Short episodes (≤ 6 tool calls, ≤ 3k tokens); fewer generations; rented GPU for reported runs | open |
 | R06 | Reward hacking: refuse-all, tool spam, early exit, format gaming | H | H | Hard gates; no reward for tool counts; floors published; audit before training; no-write share balanced | open |
-| R07 | Small base model rarely succeeds, so GRPO groups have zero advantage | H | H | SFT first; curriculum from single-intent tasks; drop zero-variance groups | open |
+| R07 | Small base model rarely succeeds, so GRPO groups have zero advantage | H | H | SFT first; curriculum from single-intent tasks; drop zero-variance groups. EXP-004: observed already on a two-tool toy (19 of 20 TRL steps had zero variance with Qwen3-0.6B) | open (confirmed likely) |
 | R08 | Policy text is ambiguous or has loopholes | M | H | Numbered clauses; every task validated by the oracle; loophole audit; issue template for task errors | open |
 | R09 | LLM-simulated customer adds noise to evaluation | H | M | Scripted customer for training; pinned simulator with 3 seeds for evaluation; both numbers reported | open |
 | R10 | TTS→ASR errors are cleaner than real phone audio | H | M | Phone-line codecs and noise; two ASR systems; text-level number errors; limits stated | open |

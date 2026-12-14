@@ -2,6 +2,13 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Multi-turn GRPO toy runs (stage 0, issue #5)
+
+- A two-tool toy environment (`verify_identity`, `submit_meter_reading`; one rule) trained Qwen3-0.6B for 20 GRPO steps through TRL's `environment_factory`, with plain TRL and with Unsloth. See [EXP-004](experiments/EXP-004-grpo-environment-factory.md).
+- Unsloth: 2.5 s per step versus 12.4 s with plain TRL; both under 1.8 GiB.
+- In 19 of 20 plain-TRL steps all four rollouts scored 0, so there was no learning signal. This is risk R07 in miniature and supports SFT before GRPO.
+- Unsloth silently replaced the pinned model with its own mirror; every training script now sets `use_exact_model_name=True`.
+
 ## 2026-12-14 · Qwen3.5-2B runs in fp16 (stage 0, issue #2)
 
 - Qwen3.5-2B produced correct `verify_identity` tool calls in German and English, in Qwen's XML tool-call format.

@@ -26,3 +26,11 @@ TRL GRPO with the environment written as an `environment_factory` class; Unsloth
 ## Confirmation
 
 Stage 0 check: a toy `environment_factory` environment trains Qwen3-0.6B for 20 GRPO steps on the workstation, with peak memory and step time recorded. Pass → Accepted.
+
+### Evidence
+
+[EXP-004](../experiments/EXP-004-grpo-environment-factory.md): both backends completed 20 steps with no tool-call parse failures. Plain TRL took 12.4 s per step at 1.75 GiB peak; Unsloth took 2.5 s per step at 1.51 GiB. Findings that change how the stack is used:
+
+- Unsloth must load models with `use_exact_model_name=True`, or it swaps in its own mirror and ignores the pinned revision.
+- Unsloth changes some GRPO defaults (for example `epsilon_high = 0.28`); every run records the effective configuration, not only the script's arguments.
+- On Turing, xformers and Unsloth's GRPO PrefixGrouper kernel are unavailable; the fallbacks are automatic.
