@@ -7,7 +7,7 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-2E7D5B"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB">
   <img alt="Status: building in public" src="https://img.shields.io/badge/status-building%20in%20public-F08A34">
-  <img alt="Stage 0 of 6" src="https://img.shields.io/badge/stage-0%20of%206%20·%20foundations-173A5C">
+  <img alt="Stage 3 of 6: voice" src="https://img.shields.io/badge/stage-3%20of%206%20·%20voice-173A5C">
   <img alt="Languages: German, English" src="https://img.shields.io/badge/languages-DE%20·%20EN-555">
   <img alt="Modalities: text, voice" src="https://img.shields.io/badge/modalities-text%20·%20voice-555">
   <a href="https://github.com/Vijay190899/stromdesk/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Vijay190899/stromdesk"></a>
@@ -20,7 +20,7 @@
 **stromdesk** is an open reinforcement-learning environment, a benchmark, and a small trained model for one job: serving the customers of a fictional German electricity supplier, by chat or by phone, in German or English, while following the rules a real supplier has to follow.
 
 > [!NOTE]
-> **Building in public.** This repository starts at the design stage. Nothing below is a result yet: every number will be added only when it has been measured, with the code version, model revision, hardware and seed that produced it. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
+> **Building in public.** The environment (stage 1) and the benchmark harness with its first baselines (stage 2) are done; the voice track (stage 3) is being measured. No model has been trained yet. Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
 
 ## Why
 
@@ -29,14 +29,14 @@
 - **Rewards a program can check.** Every episode is scored by code against the final database state and a list of policy clauses. There is no LLM judge in the reward, so training cannot learn to please a judge.
 - **One open question.** Recent work reports both large gains from multi-turn RL for small tool-use agents and almost none over a strong supervised baseline. stromdesk tests which holds for a German and English customer-service domain, and reports the answer either way.
 
-## What it will contain
+## What it contains
 
 | Part | Name | What it is | Status |
 |---|---|---|---|
-| Environment | `stromdesk-gym` | Simulated supplier back office: customers, contracts, meters, readings, instalments; tools; numbered policy clauses; seeded task generator; oracle solver; scorer | Specified ([spec](docs/ENVIRONMENT_SPEC.md)) |
-| Benchmark | `stromdesk-bench` | Versioned task splits, floors (do-nothing, refuse-all, random), a leaderboard of open models, text and voice tracks | Planned |
-| Voice track | — | Customer turns rendered with licence-clean TTS voices, passed through a simulated phone line, transcribed by ASR | Specified ([voice](docs/VOICE.md)) |
-| Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | Planned |
+| Environment | `stromdesk-gym` | Simulated supplier back office: customers, contracts, meters, readings, instalments; tools; numbered policy clauses; seeded task generator; oracle solver; scorer | Built: spec v0.1 implemented, oracle solves every task ([spec](docs/ENVIRONMENT_SPEC.md), [reward audit](docs/REWARD_AUDIT.md)) |
+| Benchmark | `stromdesk-bench` | Versioned task splits, floors (do-nothing, refuse-all, random), a leaderboard of open models, text and voice tracks | Splits frozen, harness and floors built, four zero-shot baselines measured ([results](docs/results/README.md)); v0.1 not yet tagged |
+| Voice track | — | Customer turns rendered with licence-clean TTS voices, passed through a simulated phone line, transcribed by ASR | Built ([voice](docs/VOICE.md), [ADR-0018](docs/adr/0018-voice-channel.md)); baselines being measured |
+| Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | Next: SFT in stage 4 |
 
 ## How it works
 
@@ -65,10 +65,10 @@ Details: [architecture](docs/ARCHITECTURE.md) · [environment specification](doc
 
 | Stage | Goal | Gate to pass | Status |
 |---|---|---|---|
-| 0 · Foundations | Repository, documentation, hardware and library checks | Base model and training stack confirmed on the target hardware | 🟡 in progress |
-| 1 · Environment | Database, tools, policies, task generator, oracle, scorer, floors | Oracle scores 1.0 on every task; refuse-all scores ≤ 25% | ⚪ |
-| 2 · Benchmark v0.1 | Frozen splits, evaluation harness, open-model leaderboard (text) | Variance across seeds measured; v0.1 tagged | ⚪ |
-| 3 · Voice | TTS → phone line → ASR pipeline, ASR-noisy transcripts, voice track | Voice-track baselines with entity accuracy | ⚪ |
+| 0 · Foundations | Repository, documentation, hardware and library checks | Base model and training stack confirmed on the target hardware | ✅ done |
+| 1 · Environment | Database, tools, policies, task generator, oracle, scorer, floors | Oracle scores 1.0 on every task; refuse-all scores ≤ 25% | ✅ done |
+| 2 · Benchmark v0.1 | Frozen splits, evaluation harness, open-model leaderboard (text) | Variance across seeds measured; v0.1 tagged | 🟡 variance measured; tag pending |
+| 3 · Voice | TTS → phone line → ASR pipeline, ASR-noisy transcripts, voice track | Voice-track baselines with entity accuracy | 🟡 in progress |
 | 4 · SFT | Supervised fine-tuning on oracle and filtered teacher trajectories | Beats zero-shot on dev with non-overlapping 95% CIs | ⚪ |
 | 5 · GRPO | Multi-turn RL with code-checked rewards, ablations | Improvement over SFT, or a documented null result | ⚪ |
 | 6 · Release | Analysis, quantised serving, cost and latency, model and dataset cards | Artefacts on Hugging Face; write-up | ⚪ |
@@ -77,11 +77,18 @@ The full plan, with schedule, cut lines and budget, is in [docs/PLAN.md](docs/PL
 
 ## Results
 
-No results yet. This table will be filled from committed result files only.
+Zero-shot open models on quick dev (the first 500 dev tasks), text track, scripted customer, greedy decoding. Pass@1 with 95 % bootstrap intervals. Nothing is trained yet.
 
-| Model | Text DE | Text EN | Voice DE | Voice EN | Policy violations |
+| System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
 |---|---|---|---|---|---|
-| *floors and baselines* | — | — | — | — | — |
+| Oracle (ceiling) | | | 100 % | | 0 % |
+| Do nothing (floor) | | | 18.4 % | | 0 % |
+| Qwen3.5-2B | 19.0 % | 7.7 % | 15.8 % [12.6, 19.0] | measuring | 26.6 % |
+| Qwen3.5-0.8B | 16.8 % | 10.5 % | 15.0 % [12.0, 18.2] | measuring | 24.0 % |
+| Qwen3-0.6B | 1.4 % | 0.0 % | 1.0 % [0.2, 2.0] | measuring | 96.0 % |
+| Qwen3-1.7B | 0.6 % | 0.0 % | 0.4 % [0.0, 1.0] | | 93.8 % |
+
+No zero-shot model beats doing nothing: they act without verifying, and the Qwen3 models rarely say they are an AI. Details in [results](docs/results/README.md), [EXP-008](docs/experiments/EXP-008-zero-shot-qwen35-2b-dev.md) and [EXP-009](docs/experiments/EXP-009-zero-shot-baselines-dev.md).
 
 ## Documentation
 
@@ -103,14 +110,15 @@ No results yet. This table will be filled from committed result files only.
 
 ```text
 stromdesk/
-├── src/stromdesk/        # environment package (stromdesk-gym)
+├── src/stromdesk/        # environment package (stromdesk-gym), evaluation, voice track
+├── scripts/              # evaluation, benchmark, voice worker, stage checks
 ├── tests/                # unit and property tests
 ├── docs/                 # plan, architecture, specs, ADRs, experiments, failures, results
 ├── assets/               # images used by the documentation
 └── .github/              # CI, issue and pull-request templates
 ```
 
-Training, evaluation and voice code will be added in their stages, each with its own ADRs.
+Training code is added in stages 4 and 5, with its own ADRs.
 
 ## Development
 
