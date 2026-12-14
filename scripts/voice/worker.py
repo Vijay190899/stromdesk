@@ -86,6 +86,13 @@ def main() -> None:
     line = LineSettings(args.codec, None if args.snr_db < 0 else args.snr_db, args.noise)
     compute = "int8_float16" if args.device == "cuda" else "int8"
     model = WhisperModel(ASR_MODEL, device=args.device, compute_type=compute, revision=ASR_REVISION)
+    # Warm up: the first transcription allocates the ASR model's working memory. Doing it
+    # before announcing readiness means a vLLM engine started afterwards sees the real
+    # free memory (Whisper pads every input to 30 s, so later calls need no more).
+    import numpy as np
+
+    warm = np.random.default_rng(0).normal(0, 0.01, 16_000 * 5).astype(np.float32)
+    list(model.transcribe(warm, language="de", beam_size=args.beam_size)[0])
     piper = importlib.metadata.version("piper-tts")
     settings = (
         f"piper-{piper}|{line.key()}|{ASR_MODEL}@{ASR_REVISION[:12]}|{args.device}-{compute}"
