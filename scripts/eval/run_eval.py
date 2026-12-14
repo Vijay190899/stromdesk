@@ -32,23 +32,6 @@ REVISIONS = {
 MULTIMODAL_PREFIX = "Qwen/Qwen3.5-"  # vision-language checkpoints: load the language model only
 
 
-def to_openai(messages: list[dict]) -> list[dict]:
-    """The environment's chat in the OpenAI tool-call format that chat templates read."""
-    out = []
-    for m in messages:
-        if m["role"] == "assistant" and m.get("tool_calls"):
-            calls = [
-                {"type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}}
-                for c in m["tool_calls"]
-            ]
-            out.append({"role": "assistant", "content": m.get("content", ""), "tool_calls": calls})
-        elif m["role"] == "tool":
-            out.append({"role": "tool", "content": m["content"]})
-        else:
-            out.append({"role": m["role"], "content": m["content"]})
-    return out
-
-
 def resolve_revision(model: str) -> str:
     if model in REVISIONS:
         return REVISIONS[model]
@@ -94,13 +77,12 @@ def main() -> None:
 
     import torch
     import vllm
-    from transformers.utils import get_json_schema
     from vllm import LLM, SamplingParams
 
     import stromdesk
     from stromdesk import splits
-    from stromdesk.env import TOOL_NAMES, StromdeskEnv
     from stromdesk.evaluate import metrics, run_batch
+    from stromdesk.sft import openai_chat, tool_schemas
     from stromdesk.voice.metrics import voice_metrics
 
     seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
@@ -130,11 +112,15 @@ def main() -> None:
             cache=args.voice_cache,
             env=env,
         )
-    revision = resolve_revision(args.model)
-    extra = {"language_model_only": True} if args.model.startswith(MULTIMODAL_PREFIX) else {}
+    # A merged SFT model (scripts/sft/merge_adapter.py) is a local directory that names its base.
+    merge_info = Path(args.model) / "stromdesk_merge.json"
+    adapter = json.loads(merge_info.read_text()) if merge_info.exists() else None
+    base = adapter["base_model"] if adapter else args.model
+    revision = adapter["base_revision"] if adapter else resolve_revision(args.model)
+    extra = {"language_model_only": True} if base.startswith(MULTIMODAL_PREFIX) else {}
     llm = LLM(
         model=args.model,
-        revision=revision,
+        revision=None if adapter else revision,
         dtype="float16",
         max_model_len=args.max_model_len,
         gpu_memory_utilization=args.gpu_memory_utilization,
@@ -142,7 +128,7 @@ def main() -> None:
         seed=args.sample_seed,
         **extra,
     )
-    tools = [get_json_schema(getattr(StromdeskEnv, n)) for n in TOOL_NAMES]
+    tools = tool_schemas()
     sampling = SamplingParams(
         temperature=args.temperature, top_p=args.top_p, max_tokens=args.max_tokens
     )
@@ -160,7 +146,7 @@ def main() -> None:
 
     def generate(chats: list[list[dict]]) -> list[str]:
         stats["generate_calls"] += 1
-        converted = [to_openai(c) for c in chats]
+        converted = [openai_chat(c) for c in chats]
         ok = [fits(c) for c in converted]
         stats["too_long"] += ok.count(False)
         todo = [c for c, f in zip(converted, ok, strict=True) if f]
@@ -180,9 +166,9 @@ def main() -> None:
         "git_sha": git_sha(),
         "package_version": stromdesk.__version__,
         "benchmark_version": splits.BENCHMARK_VERSION,
-        "model": args.model,
+        "model": base,
         "model_revision": revision,
-        "adapter": None,
+        "adapter": adapter,
         "decoding": {
             "temperature": args.temperature,
             "top_p": args.top_p,
