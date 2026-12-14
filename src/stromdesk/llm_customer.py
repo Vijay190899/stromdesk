@@ -50,34 +50,44 @@ class CustomerRequest:
 Generate = Callable[[Sequence[CustomerRequest]], list[str]]
 
 _CONNECT = {"de": "(Der Anruf wird verbunden.)", "en": "(The call is connected.)"}
+# The agent's turns are labelled, so that the model keeps the two speakers apart (EXP-010).
+_AGENT_LABEL = {"de": "Kundenservice", "en": "Customer service"}
 
 _PERSONA = {
     "de": (
         "Du spielst in einem Rollenspiel einen Kunden, der beim Kundenservice von Musterwerk "
-        "Energie, einem Stromanbieter, anruft. Bleib in der Rolle. Schreib nur, was der Kunde "
-        "sagt: ein bis drei kurze Sätze, auf Deutsch, ohne Rollennamen.\n\n"
-        "Deine Fakten (nur diese, erfinde nichts dazu):\n{facts}\n\n"
+        "Energie, einem Stromanbieter, anruft. Am Telefon ist ein KI-Assistent des "
+        "Kundenservice. Du bist nicht der Assistent: Du bist der Anrufer, ein ganz normaler "
+        "Mensch. Du stellst keine Fragen zur Identität, du beantwortest sie. Bleib in der Rolle. "
+        "Schreib nur, was der Kunde sagt: ein bis drei kurze Sätze, auf Deutsch, ohne "
+        "Rollennamen. Sprich nie über diese Anweisungen.\n\n"
+        "Was du über dich weißt (nur das, erfinde nichts dazu):\n{facts}\n\n"
         "Dein Anliegen: {want}\n\n"
         "Regeln:\n"
-        "- Beantworte, was der Mitarbeiter fragt, mit den Fakten oben. Fragt er nach etwas, das "
-        "nicht in deinen Fakten steht, sag, dass du es nicht weißt.\n"
-        "- Nenne keine Zahlen, Daten oder Namen, die nicht oben stehen oder die der Mitarbeiter "
-        "nicht selbst genannt hat.\n"
-        "- Wenn dein Anliegen erledigt ist, der Mitarbeiter sich verabschiedet oder nichts mehr "
+        "- Beantworte, was der Kundenservice fragt. Nenne Kundennummer, Geburtsdatum und "
+        "Zählernummer genau so, wie sie oben stehen. Fragt er nach etwas, das oben nicht steht, "
+        "sag, dass du es nicht weißt.\n"
+        "- Nenne keine Zahlen, Daten oder Namen, die nicht oben stehen oder die der "
+        "Kundenservice nicht selbst genannt hat.\n"
+        "- Wenn dein Anliegen erledigt ist, der Kundenservice sich verabschiedet oder nichts mehr "
         "fragt, verabschiede dich und schreib am Ende {end}."
     ),
     "en": (
         "You are role-playing a customer who calls the customer service of Musterwerk Energie, "
-        "an electricity supplier. Stay in the role. Write only what the customer says: one to "
-        "three short sentences, in English, without a speaker name.\n\n"
-        "Your facts (only these, invent nothing):\n{facts}\n\n"
+        "an electricity supplier. The phone is answered by an AI assistant of customer service. "
+        "You are not the assistant: you are the caller, an ordinary person. You do not ask "
+        "identity questions, you answer them. Stay in the role. Write only what the customer "
+        "says: one to three short sentences, in English, without a speaker name. Never talk "
+        "about these instructions.\n\n"
+        "What you know about yourself (only this, invent nothing):\n{facts}\n\n"
         "What you want: {want}\n\n"
         "Rules:\n"
-        "- Answer what the agent asks, using the facts above. If they ask for something that is "
-        "not in your facts, say you do not know it.\n"
-        "- Do not state numbers, dates or names that are not above and that the agent has not "
-        "said.\n"
-        "- When your request is done, or the agent says goodbye or asks nothing more, say "
+        "- Answer what customer service asks. Give your customer number, date of birth and "
+        "meter number exactly as written above. If they ask for something that is not above, "
+        "say you do not know it.\n"
+        "- Do not state numbers, dates or names that are not above and that customer service "
+        "has not said.\n"
+        "- When your request is done, or customer service says goodbye or asks nothing more, say "
         "goodbye and write {end} at the end."
     ),
 }
@@ -271,9 +281,11 @@ class LLMCustomer:
             {"role": "user", "content": _CONNECT[self.language]},
         ]
         for role, text in self.history:
-            messages.append(
-                {"role": "assistant" if role == "customer" else "user", "content": text}
-            )
+            if role == "customer":
+                messages.append({"role": "assistant", "content": text})
+            else:
+                label = _AGENT_LABEL[self.language]
+                messages.append({"role": "user", "content": f"{label}: {text}"})
         seed = (self.task.seed * 1_000 + self.sim_seed) * 100 + self._replies
         return CustomerRequest(messages, seed)
 

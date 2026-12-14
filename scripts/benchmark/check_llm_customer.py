@@ -45,9 +45,11 @@ def answered(key: str, reply: str, task) -> bool | None:
     k = task.knows
     match key:
         case "customer_id":
+            # "K-1234567", "K1234567" and "1234567" all count: callers drop the prefix.
+            said = compact(reply).replace("-", "")
             if k["customer_id"] is None:
-                return compact(task.customer_id) not in compact(reply)  # must not invent it
-            return compact(k["customer_id"]).replace("-", "") in compact(reply).replace("-", "")
+                return re.sub(r"\D", "", task.customer_id) not in said  # must not invent it
+            return re.sub(r"\D", "", k["customer_id"]) in said
         case "birth_date":
             return k["birth_date"] in find_dates(reply)
         case "meter_number":
@@ -152,7 +154,8 @@ def summarise(envs) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="Qwen/Qwen3.5-2B")
-    parser.add_argument("--tasks", type=int, default=100, help="first N dev tasks")
+    parser.add_argument("--tasks", type=int, default=100, help="number of dev tasks")
+    parser.add_argument("--start", type=int, default=0, help="index of the first dev task")
     parser.add_argument("--sim-seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--max-tokens", type=int, default=160)
@@ -166,7 +169,7 @@ def main() -> None:
     from stromdesk.customer import ScriptedCustomer
     from stromdesk.llm_customer import LLMCustomer
 
-    seeds = splits.dev_seeds()[: args.tasks]
+    seeds = splits.dev_seeds()[args.start : args.start + args.tasks]
     extra = {"language_model_only": True} if args.model.startswith(MULTIMODAL_PREFIX) else {}
     llm = LLM(
         model=args.model,
@@ -208,7 +211,7 @@ def main() -> None:
             "thinking": False,
         },
         "agent": "oracle",
-        "tasks": f"first {len(seeds)} dev tasks",
+        "tasks": f"dev tasks {args.start} to {args.start + len(seeds) - 1}",
         "date": date.today().isoformat(),
         "scripted": summarise(play(seeds, ScriptedCustomer, lambda rs: [])),
         "llm": {},

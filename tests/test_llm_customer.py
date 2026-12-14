@@ -94,6 +94,7 @@ def test_request_carries_the_conversation_and_a_seed():
     assert isinstance(r, CustomerRequest)
     roles = [m["role"] for m in r.messages]
     assert roles == ["system", "user", "assistant", "user"]
+    assert r.messages[-1]["content"].startswith(("Customer service: ", "Kundenservice: "))
     other = LLMCustomer(task, sim_seed=1)
     other.opening()
     assert other.request("x").seed != r.seed
