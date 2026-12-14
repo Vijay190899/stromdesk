@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Evaluation harness and first baseline (stage 2, issues #18 and #20)
+
+- The harness runs any model through dev or test with vLLM: all episodes step in lockstep, one batched call per turn; Qwen3.5 XML and Qwen3 JSON tool calls are parsed; metrics follow the [EVAL_PROTOCOL](EVAL_PROTOCOL.md) with bootstrap intervals. A 30-task pilot checks parsing and memory before every full run.
+- First baseline: zero-shot Qwen3.5-2B scores 15.8 % on dev, 2.6 points **below** doing nothing (18.4 %), with only 6 real solves in 500 tasks. It loses easy tasks by acting without verifying and mostly ends the contact after one message. SFT before GRPO stays. See [EXP-008](experiments/EXP-008-zero-shot-qwen35-2b-dev.md).
+- The text checks were measured against 110 hand-labelled replies. Three faults fixed: P1 accepted denials ("I am not a bot"), P7 missed common offers, and P8 judged English replies German when they named a German customer. Floors and the dev result are unchanged. See [REWARD_AUDIT](REWARD_AUDIT.md#text-checks-against-labelled-wording-issue-20).
+
 ## 2026-12-14 · Benchmark splits frozen (stage 2, issue #17)
 
 - Train and dev are public seed ranges; test seeds come from a secret outside the repository, because the generator is public. The manifest publishes counts and hashes only. See [benchmark/README](benchmark/README.md).

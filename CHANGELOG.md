@@ -13,6 +13,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - EXP-001: GPU environment check on the development workstation.
 - Stage 0 Qwen3.5-2B check script and EXP-002: fp16 generation, numerics and LoRA training on Turing.
 - Stage 0 GRPO toy check and EXP-004: multi-turn GRPO through TRL `environment_factory`, plain TRL and Unsloth.
+- Evaluation harness (`evaluate.py`, `scripts/eval/run_eval.py`) and EXP-008: zero-shot Qwen3.5-2B on dev; floors on dev (`measure_floors.py --split dev`).
+- Labelled wording set for the text checks (`tests/data/wording.jsonl`, `wording_report.py`).
 - Benchmark v0.1 splits and manifest (`splits.py`, `docs/benchmark/`).
 - Stage 1 (environment) complete; ENVIRONMENT_SPEC v0.1 implemented.
 - Floors measured on 2,000 tasks and reward audit (REWARD_AUDIT.md); the communication gate ignores replies that list more than 4 candidate values.
@@ -21,5 +23,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Stage 0 vLLM and voice checks, EXP-003 and EXP-005; ADR-0015 (separate tool environments, Piper only as a subprocess).
 - Environment core: domain model, seeded world generator, eleven back-office tools, policy clauses P1–P10 with checkers, reward gates, task generator and oracle.
 - CI enforces 90 % test coverage of the package.
+
+### Fixed
+
+- P1 no longer counts a denial ("I am not an AI") as disclosure; P7 recognises more offers and no longer accepts a bill sent to the new address; P8 no longer reads an English reply as German because of a German name.
 
 [Unreleased]: https://github.com/Vijay190899/stromdesk/commits/main
