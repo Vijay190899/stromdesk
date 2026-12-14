@@ -2,6 +2,13 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Stage 0 gate closed (issue #8)
+
+- GRPO with Qwen3.5-2B under Unsloth fits: 4.85 GiB peak on the toy environment, 17 s per step. See [EXP-006](experiments/EXP-006-grpo-memory-qwen35-2b.md).
+- [ADR-0008](adr/0008-base-model-family.md) (Qwen3.5, fallback Qwen3) and [ADR-0009](adr/0009-training-stack.md) (TRL + Unsloth, fp16) are Accepted. Every stage 0 pass condition in the [PLAN](PLAN.md#stage-0-hardware-checks) is met.
+- Risks: R02 retired; R01 mitigated (works, slow in training); R04 retired at toy scale; R05 open until long episodes are measured in stage 5.
+- On the workstation, GRPO generates with Unsloth and vLLM serves evaluation; they do not fit together in 8 GB.
+
 ## 2026-12-14 · vLLM and the voice path work on the workstation (stage 0, issues #4 and #7)
 
 - vLLM 0.35 serves Qwen3.5-2B on the RTX 2070 once the vision tower is left out (`language_model_only=True`): correct tool call, 83 tokens/s for one sequence, 782 tokens/s for 32. Its linear-attention kernels run on sm_75, which retires R01 for inference and R02. See [EXP-003](experiments/EXP-003-vllm-sm75.md).

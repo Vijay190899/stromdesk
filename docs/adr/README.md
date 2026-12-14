@@ -13,8 +13,8 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0005](0005-voice-cascade.md) | Voice as an ASR → text agent → TTS cascade | Accepted | 2026-12-13 |
 | [0006](0006-rewards-by-code.md) | Rewards computed by code as gates; no LLM judge | Accepted | 2026-12-13 |
 | [0007](0007-tools-do-not-enforce-policy.md) | Tools log policy breaches instead of blocking them | Accepted | 2026-12-13 |
-| [0008](0008-base-model-family.md) | Base model family: Qwen3.5, fallback Qwen3 | Proposed | 2026-12-13 |
-| [0009](0009-training-stack.md) | Training stack: TRL + Unsloth, fp16, `environment_factory` | Proposed | 2026-12-13 |
+| [0008](0008-base-model-family.md) | Base model family: Qwen3.5, fallback Qwen3 | Accepted | 2026-12-13 |
+| [0009](0009-training-stack.md) | Training stack: TRL + Unsloth, fp16, `environment_factory` | Accepted | 2026-12-13 |
 | [0010](0010-compute-split.md) | Compute split between workstation and rented GPUs; €100 cap | Accepted | 2026-12-13 |
 | [0011](0011-tool-schema-language.md) | Tool names and schemas in English; descriptions bilingual | Accepted | 2026-12-13 |
 | [0012](0012-licensing-and-data.md) | Licensing and data: Apache-2.0 code, CC-BY-4.0 data, synthetic only | Accepted | 2026-12-13 |

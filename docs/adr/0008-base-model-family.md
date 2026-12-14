@@ -1,6 +1,6 @@
 # ADR-0008: Base model family: Qwen3.5, fallback Qwen3
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-14, stage 0 gate)
 - **Date:** 2026-12-13
 - **Related:** ADR-0009, ADR-0010
 
@@ -18,7 +18,7 @@ The agent model must: be openly licensed for publishing fine-tuned weights; supp
 | SmolLM3-3B, Phi-4-mini, Ministral 3B | Apache / MIT | Weaker or undocumented German |
 | German-specific small models | various | No tool calling or research-only licences |
 
-## Decision (proposed)
+## Decision
 
 Qwen3.5: 0.8B for pipeline debugging only, **2B as the main development model**, 4B as the main reported model on rented GPUs. Fallback: Qwen3 1.7B / 4B. Non-thinking mode throughout.
 
@@ -37,6 +37,6 @@ Stage 0 checks (see [PLAN](../PLAN.md#stage-0-hardware-checks)): Qwen3.5-2B gene
 |---|---|---|
 | Generates correctly in fp16 on sm_75 | met: correct tool calls in German and English; fp16 vs fp32 top-1 agreement 99.8 % | [EXP-002](../experiments/EXP-002-qwen35-fp16.md) |
 | 200-step LoRA run without NaN | met: 0 NaN or inf losses, 2 of 200 steps skipped by the loss scaler | [EXP-002](../experiments/EXP-002-qwen35-fp16.md) |
-| Peak memory leaves room for GRPO | open: 5.34 GiB of 7 GiB for SFT at 560 tokens; GRPO not yet measured | issue #5 |
+| Peak memory leaves room for GRPO | met at toy scale: GRPO with Unsloth peaks at 4.85 GiB of about 7 GiB (completions of about 100 tokens); SFT at 560 tokens peaks at 5.34 GiB. Long episodes are re-measured in stage 5 (R05) | [EXP-006](../experiments/EXP-006-grpo-memory-qwen35-2b.md), [EXP-002](../experiments/EXP-002-qwen35-fp16.md) |
 
-The linear-attention layers run on the PyTorch fallback on this GPU, so generation is slow. This does not fail any criterion, but it makes rollout speed (issue #4) part of the decision.
+The linear-attention layers run on slow fallback paths in transformers and Unsloth on this GPU (17–19 tokens/s generation, 17 s per toy GRPO step). vLLM's kernels do run on sm_75 (83 tokens/s single, 782 for 32 sequences, [EXP-003](../experiments/EXP-003-vllm-sm75.md)), so evaluation is fast; training speed is a cost, not a failed criterion. All three criteria are met, so the ADR is Accepted; the fallback to Qwen3 stays available if long-episode memory fails in stage 5.
