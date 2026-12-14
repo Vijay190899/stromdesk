@@ -123,11 +123,12 @@ class Database:
     def canonical(self) -> dict:
         """Order-independent, JSON-ready form of the whole database.
 
-        Case IDs and case summaries are left out: IDs are counters and summaries
-        are free text, so two correct agents that open the same kind of case must
-        still produce the same state. The case reason is a fixed category.
+        For cases only the reason (a fixed category) counts. The ID is a counter,
+        the summary is free text, and the customer ID is optional when handing
+        over, so two correct agents that open the same kind of case must still
+        produce the same state.
         """
-        hidden = {"case_id", "summary"}
+        hidden = {"case_id", "summary", "customer_id"}
 
         def plain(obj) -> dict:
             return json.loads(json.dumps(asdict(obj), default=str))
@@ -147,7 +148,7 @@ class Database:
             ),
             "cases": sorted(
                 ({k: v for k, v in plain(c).items() if k not in hidden} for c in self.cases),
-                key=lambda c: (str(c["customer_id"]), c["reason"]),
+                key=lambda c: c["reason"],
             ),
         }
 

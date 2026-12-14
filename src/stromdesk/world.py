@@ -96,7 +96,7 @@ def _unique(rng: random.Random, used: set[str], make) -> str:
             return value
 
 
-def _address(rng: random.Random) -> Address:
+def random_address(rng: random.Random) -> Address:
     city, prefix = rng.choice(CITIES)
     return Address(
         street=rng.choice(STREETS),
@@ -132,7 +132,7 @@ def generate_world(seed: int, today: date, n_customers: int = 30) -> Database:
         name = f"{rng.choice(first)} {rng.choice(last)}"
         cid = _unique(rng, used, lambda r: f"K-{r.randint(1_000_000, 9_999_999)}")
         birth = date(rng.randint(1945, 2004), rng.randint(1, 12), rng.randint(1, 28))
-        home = _address(rng)
+        home = random_address(rng)
         db.customers[cid] = Customer(cid, name, birth, home, language)
 
         malo = _unique(

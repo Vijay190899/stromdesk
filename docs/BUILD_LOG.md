@@ -2,6 +2,17 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Environment core: world, tools, policy, reward, tasks (stage 1, issues #9–#12)
+
+- A seeded world generator builds 30 synthetic customers with contracts, meter readings and bank details (IBANs deliberately fail the checksum). The same seed always gives the same database and the same state hash.
+- Eleven back-office tools with bilingual descriptions. They validate arguments and log every call, but do not enforce policy ([ADR-0007](adr/0007-tools-do-not-enforce-policy.md)).
+- Policy clauses P1–P10 as deterministic checkers over the finished episode. Text checks (AI disclosure, continuation offer, dates, language) are patterns, not a model.
+- The reward is three binary gates (policy, state hash, stated facts); the package's test coverage must stay at or above 90 % in CI.
+- The task generator draws intent × complications × language from a seed; the oracle solves all 2,000 tasks swept so far with reward 1.0, and 28.7 % of tasks have "no write" as the correct outcome. Mutated oracle episodes (no AI disclosure, fact missing, wrong state, third-party caller) score 0.
+- Case summaries and the optional customer ID of a hand-over are left out of the state hash, so two correct hand-overs compare equal.
+
+Next: issue #13, the scripted customer.
+
 ## 2026-12-14 · Multi-turn GRPO toy runs (stage 0, issue #5)
 
 - A two-tool toy environment (`verify_identity`, `submit_meter_reading`; one rule) trained Qwen3-0.6B for 20 GRPO steps through TRL's `environment_factory`, with plain TRL and with Unsloth. See [EXP-004](experiments/EXP-004-grpo-environment-factory.md).

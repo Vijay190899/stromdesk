@@ -152,6 +152,16 @@ Constraints:
 - Every task is validated by running the oracle; a task the oracle cannot solve is a generator bug.
 - Customer messages are written natively in each language from templates with paraphrase variation, not machine-translated.
 
+Generator values (implementation: [`tasks.py`](../src/stromdesk/tasks.py)):
+
+- Intent weights: I1 0.20, I2 0.16, I3 0.14, I4 0.16, I5 0.14, I6 0.10, I7 0.10.
+- At most one blocking complication, tried in this order: C1 7 %, C2 7 %, C3 30 % of I1, C4 30 % of I2 and I4. Then independently C6 30 % and C7 10 %. C1 and C2 are not drawn for complaints (I7).
+- C1: the caller gives a birth date 1–3 days off. C2: the caller names a relation (daughter, son, neighbour). C3: the reading is 50–2,000 kWh below the last one. C4: an instalment 5–30 € below the band, or an end date inside the notice period (the agent then cancels at the earliest allowed date and says so). C6: the caller does not know their customer ID and gives name and postcode. C7: the caller switches language after the agent's first reply.
+- "Today" is drawn from 2027-01-04 to 2027-12-17; each task generates its own world of 30 customers.
+- Not yet generated: C3 "far too high" (P4 treats it as a minor break), C5 two intents, C8 misheard numbers (voice track).
+
+The oracle ([`oracle.py`](../src/stromdesk/oracle.py)) is a scripted agent that plays every task by the policy with templated bilingual replies. Its final database is the target of the state gate. Over seeds 0–1,999 it scores 1.0 on every task with no minor break either, and 28.7 % of tasks leave the database unchanged. The tests also break the oracle's episodes on purpose (no AI disclosure, missing fact, wrong state, wrong caller context) and check that the reward drops to 0.
+
 ## 7. Splits
 
 | Split | Use | Built from |
