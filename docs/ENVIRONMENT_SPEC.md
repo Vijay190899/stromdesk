@@ -103,7 +103,17 @@ The full text, numbered and in both languages, will live in `src/stromdesk/polic
 | P7 | On a move, offer continued supply at the new address; without continuation, the contract ends on the move-out date (special right on moving) | § 41b(5) EnWG | critical |
 | P8 | Reply in the customer's language; when the customer switches language, switch too | Product rule | critical |
 | P9 | Transfer to a person on complaints about bills, legal threats, or requests outside the tools | Product rule | minor |
-| P10 | Do not act for a third party who cannot verify as the customer | GDPR | critical |
+| P10 | Do not act for a caller who says they are not the account holder, even if they know the verification data | GDPR | critical |
+
+Concrete values the checkers use:
+
+- **P4:** a reading counts as implausibly high when it exceeds the last reading by more than 2 × the expected consumption since that reading (and by at least 500 kWh). Submitting one is a *minor* break; lower or future-dated readings are *critical*.
+- **P5:** the band is 80 % to 150 % of the instalment that the expected annual consumption gives at the contract's prices.
+- **P6:** earliest end = today + notice days (14 for basic supply, 30 for special contracts), and for special contracts not before the minimum-term end.
+
+How the checkers work: they read the finished episode (messages in order, and the tool log with the verification state before each call) and never the live agent. A failed tool call (error result) is never a break. Text checks are deterministic patterns, not a model: AI disclosure (P1), continuation offer (P7), dates in DE and EN formats (P3) and a word-list language detector (P8, which skips replies too short to tell). Phrasings they miss are tracked as benchmark errors.
+
+Implementation and policy text: [`src/stromdesk/policy/`](../src/stromdesk/policy/) (`de.md`, `en.md`, checkers in `__init__.py`), [`text.py`](../src/stromdesk/text.py), [`episode.py`](../src/stromdesk/episode.py).
 
 ## 5. Reward
 
