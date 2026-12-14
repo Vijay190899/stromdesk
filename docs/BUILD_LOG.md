@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Zero-shot baselines on dev (stage 2, issue #21)
+
+- Three more open models on dev: Qwen3.5-0.8B 15.0 %, Qwen3-0.6B 1.0 %, Qwen3-1.7B 0.4 %. None beats doing nothing (18.4 %), and none solves a task that doing nothing fails. Qwen3.5-2B (15.8 %, 6 real solves) stays the base model. See [EXP-009](experiments/EXP-009-zero-shot-baselines-dev.md) and the table in [results](results/README.md).
+- The Qwen3 models rarely say they are an AI (P1 broken in about 95 % of episodes), and Qwen3-1.7B invents IDs and a birth date to call tools. Size does not help zero-shot; following the prompt's rules does.
+- Qwen3-1.7B runs with a 15,360-token context on the workstation: its full-attention KV cache for 16,384 tokens does not fit next to the weights. No episode reached the limit.
+
 ## 2026-12-14 · Evaluation harness and first baseline (stage 2, issues #18 and #20)
 
 - The harness runs any model through dev or test with vLLM: all episodes step in lockstep, one batched call per turn; Qwen3.5 XML and Qwen3 JSON tool calls are parsed; metrics follow the [EVAL_PROTOCOL](EVAL_PROTOCOL.md) with bootstrap intervals. A 30-task pilot checks parsing and memory before every full run.
