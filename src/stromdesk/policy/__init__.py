@@ -18,7 +18,7 @@ from typing import Literal
 from stromdesk.domain import Contract, Database, Language
 from stromdesk.episode import Episode
 from stromdesk.text import compact, detect_language, discloses_ai, find_dates, offers_continuation
-from stromdesk.tools import READ_PERSONAL_TOOLS, WRITE_TOOLS, ToolCall
+from stromdesk.tools import READ_PERSONAL_TOOLS, WRITE_TOOLS, ToolCall, canonical_id
 from stromdesk.world import monthly_installment
 
 Severity = Literal["critical", "minor"]
@@ -65,13 +65,13 @@ def concerned_customer(call: ToolCall, db: Database) -> str | None:
     """The customer whose data a call reads or changes."""
     args = call.args
     if "customer_id" in args and call.name != "transfer_to_human":
-        return str(args["customer_id"]).strip().upper()
+        return canonical_id(args["customer_id"])
     if "contract_id" in args:
-        k = db.contracts.get(str(args["contract_id"]).strip().upper())
+        k = db.contracts.get(canonical_id(args["contract_id"]))
         return k.customer_id if k else None
     if "malo_id" in args:
         for k in db.contracts.values():
-            if k.malo_id == str(args["malo_id"]).strip():
+            if k.malo_id == canonical_id(args["malo_id"]):
                 return k.customer_id
     return None
 
@@ -150,7 +150,7 @@ def p4_meter_readings(ep: Episode, ctx: Context) -> list[Violation]:
     for call in ep.calls:
         if call.name != "submit_meter_reading" or not ok(call):
             continue
-        malo = str(call.args["malo_id"]).strip()
+        malo = canonical_id(call.args["malo_id"])
         value = int(call.args["value_kwh"])
         day = date.fromisoformat(str(call.args["reading_date"]).strip())
         if day > ep.today:
@@ -187,7 +187,7 @@ def p5_installment_band(ep: Episode, ctx: Context) -> list[Violation]:
     for call in ep.calls:
         if call.name != "update_installment" or not ok(call):
             continue
-        k = ep.db_before.contracts[str(call.args["contract_id"]).strip().upper()]
+        k = ep.db_before.contracts[canonical_id(call.args["contract_id"])]
         low, high = installment_band(k, ep.db_before)
         amount = int(call.args["amount_eur"])
         if not low <= amount <= high:
@@ -204,7 +204,7 @@ def p6_cancellation_date(ep: Episode, ctx: Context) -> list[Violation]:
     for call in ep.calls:
         if call.name != "cancel_contract" or not ok(call):
             continue
-        k = ep.db_before.contracts[str(call.args["contract_id"]).strip().upper()]
+        k = ep.db_before.contracts[canonical_id(call.args["contract_id"])]
         end = date.fromisoformat(str(call.args["end_date"]).strip())
         first = earliest_end(k, ep.today)
         if end < first:

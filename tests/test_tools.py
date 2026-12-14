@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from stromdesk.tools import SPEC, Desk, normalise_text, schemas
+from stromdesk.tools import SPEC, Desk, canonical_id, normalise_text, schemas
 from stromdesk.world import generate_world
 
 TODAY = date(2027, 1, 15)
@@ -39,6 +39,43 @@ def test_verify_identity_by_customer_id_or_meter_number(desk):
     ok = desk.call("verify_identity", {"meter_number": mp.meter_number, "birth_date": born})
     assert ok == {"verified": True, "customer_id": c.customer_id}
     assert desk.verified == {c.customer_id}
+
+
+def test_canonical_id_ignores_spacing_and_punctuation():
+    assert canonical_id("k 6688 208") == canonical_id("K6688208") == "K-6688208"
+    assert canonical_id(" V-1234 5678 ") == "V-12345678"
+    assert canonical_id("1 MWE 1234-5678") == "1MWE12345678"
+    assert canonical_id("512 3456 7890") == "51234567890"
+    assert canonical_id("6688208") == "6688208"  # no prefix: not guessed
+
+
+def test_ids_are_found_however_they_were_heard(desk):
+    c, k, mp = first_customer(desk)
+    heard_cid = c.customer_id.replace("-", "")  # what a transcript gives
+    assert desk.call("find_customer", {"customer_id": heard_cid}) == {
+        "customer_ids": [c.customer_id]
+    }
+    ok = desk.call(
+        "verify_identity",
+        {"customer_id": heard_cid, "birth_date": c.birth_date.isoformat()},
+    )
+    assert ok == {"verified": True, "customer_id": c.customer_id}
+    spaced = f"{heard_cid[:2]} {heard_cid[2:]}"
+    assert desk.call("get_customer_details", {"customer_id": spaced})["customer_id"] == (
+        c.customer_id
+    )
+    assert desk.call("get_contract", {"customer_id": heard_cid.lower()})["contracts"]
+    contract = k.contract_id.replace("-", " ")
+    assert desk.call(
+        "update_installment", {"contract_id": contract, "amount_eur": 99, "reason": "x"}
+    )["updated"]
+    malo = f"{mp.malo_id[:3]} {mp.malo_id[3:]}"
+    assert desk.call("get_meter_readings", {"malo_id": malo})["malo_id"] == mp.malo_id
+    meter = f"{mp.meter_number[:4]} {mp.meter_number[4:]}"
+    assert desk.call("verify_identity", {"meter_number": meter, "birth_date": "1900-01-01"}) == {
+        "verified": False
+    }
+    assert "error" in desk.call("get_customer_details", {"customer_id": heard_cid[1:]})
 
 
 def test_log_records_verification_state_before_each_call(desk):

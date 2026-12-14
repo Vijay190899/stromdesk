@@ -258,6 +258,17 @@ def parse_bool(value: Any, field: str) -> bool:
     raise ToolError(f"{field} must be true or false")
 
 
+def canonical_id(value: Any) -> str:
+    """An ID as the back office stores it, whatever its spacing and punctuation.
+
+    "k 6688 208", "K6688208" and "K-6688208" are the same customer, as in a real CRM search:
+    a caller cannot say a hyphen, and a transcript does not keep one (ADR-0019).
+    """
+    key = re.sub(r"[^0-9A-Za-z]", "", str(value)).upper()
+    m = re.fullmatch(r"([KV])(\d+)", key)
+    return f"{m[1]}-{m[2]}" if m else key
+
+
 def normalise_text(value: Any) -> str:
     """Whitespace and common street abbreviations, so equal addresses compare equal."""
     text = " ".join(str(value).split())
@@ -313,19 +324,19 @@ class Desk:
     # helpers ------------------------------------------------------------------
 
     def _customer(self, customer_id: Any):
-        cid = str(customer_id).strip().upper()
+        cid = canonical_id(customer_id)
         if cid not in self.db.customers:
             raise ToolError(f"no customer with ID {customer_id}")
         return self.db.customers[cid]
 
     def _contract(self, contract_id: Any):
-        key = str(contract_id).strip().upper()
+        key = canonical_id(contract_id)
         if key not in self.db.contracts:
             raise ToolError(f"no contract with ID {contract_id}")
         return self.db.contracts[key]
 
     def _meter_point(self, malo_id: Any):
-        key = str(malo_id).strip()
+        key = canonical_id(malo_id)
         if key not in self.db.meter_points:
             raise ToolError(f"no market location with ID {malo_id}")
         return self.db.meter_points[key]
@@ -334,7 +345,7 @@ class Desk:
 
     def find_customer(self, customer_id=None, name=None, postcode=None) -> dict:
         if customer_id is not None:
-            cid = str(customer_id).strip().upper()
+            cid = canonical_id(customer_id)
             return {"customer_ids": [cid] if cid in self.db.customers else []}
         if name is None or postcode is None:
             raise ToolError("give customer_id, or name and postcode")
@@ -352,11 +363,11 @@ class Desk:
             raise ToolError("give customer_id or meter_number")
         candidates = []
         if customer_id is not None:
-            cid = str(customer_id).strip().upper()
+            cid = canonical_id(customer_id)
             if cid in self.db.customers:
                 candidates.append(cid)
         if meter_number is not None:
-            number = str(meter_number).strip().upper()
+            number = canonical_id(meter_number)
             for contract in self.db.contracts.values():
                 if self.db.meter_points[contract.malo_id].meter_number == number:
                     candidates.append(contract.customer_id)

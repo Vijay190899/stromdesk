@@ -76,6 +76,25 @@ def test_p2_verification_of_another_customer_does_not_count():
     assert clauses(ep) == ["P2"]
 
 
+def test_ids_written_another_way_are_the_same_customer():
+    ep, c, k = setup()
+    heard = c.customer_id.replace("-", " ")
+    ep.say("agent", HELLO["de"])
+    ep.desk.call("get_contract", {"customer_id": heard.lower()})  # before verification: P2
+    ep.desk.call("verify_identity", {"customer_id": heard, "birth_date": c.birth_date.isoformat()})
+    ep.desk.call("get_customer_details", {"customer_id": c.customer_id.replace("-", "")})
+    ep.desk.call(
+        "update_installment",
+        {
+            "contract_id": k.contract_id.replace("-", ""),
+            "amount_eur": k.installment_eur,
+            "reason": "x",
+        },
+    )
+    found = [v for v in check(ep, Context(language="de")) if v.clause == "P2"]
+    assert [v.call for v in found] == [0]
+
+
 def test_failed_calls_are_not_violations():
     ep, *_ = setup()
     ep.say("agent", HELLO["de"])

@@ -32,5 +32,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 - P1 no longer counts a denial ("I am not an AI") as disclosure; P7 recognises more offers and no longer accepts a bill sent to the new address; P8 no longer reads an English reply as German because of a German name.
 - Voice metrics count digits written as words, "kilowatt hours" and "installment" as the same as the written form (EXP-012).
+- The tools find a customer, contract, market location or meter by ID whatever its spacing and punctuation (`K6688208` = `K-6688208`), and the policy checks treat those spellings as the same customer (ADR-0019). Text results are unchanged; voice runs made before the fix are discarded.
 
 [Unreleased]: https://github.com/Vijay190899/stromdesk/commits/main
