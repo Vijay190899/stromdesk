@@ -15,7 +15,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Stage 0 GRPO toy check and EXP-004: multi-turn GRPO through TRL `environment_factory`, plain TRL and Unsloth.
 - Evaluation harness (`evaluate.py`, `scripts/eval/run_eval.py`) and EXP-008: zero-shot Qwen3.5-2B on dev; floors on dev (`measure_floors.py --split dev`).
 - EXP-009: zero-shot baselines on dev (Qwen3.5-0.8B, Qwen3-1.7B, Qwen3-0.6B) and the first leaderboard table in `docs/results/README.md`.
-- LLM-simulated customer (`llm_customer.py`), proposed in ADR-0017, with a validation script (`check_llm_customer.py`).
+- LLM-simulated customer (`llm_customer.py`, ADR-0017) with a validation script (`check_llm_customer.py`) and EXP-010: Qwen3.5-2B rejected as the customer model; acceptance thresholds for the next candidate.
 - Labelled wording set for the text checks (`tests/data/wording.jsonl`, `wording_report.py`).
 - Benchmark v0.1 splits and manifest (`splits.py`, `docs/benchmark/`).
 - Stage 1 (environment) complete; ENVIRONMENT_SPEC v0.1 implemented.

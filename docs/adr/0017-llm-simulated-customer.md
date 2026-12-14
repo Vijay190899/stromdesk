@@ -1,8 +1,8 @@
 # ADR-0017: The LLM-simulated customer
 
-- **Status:** Proposed (validation run pending)
+- **Status:** Accepted for the design; the customer model is not yet chosen (EXP-010)
 - **Date:** 2026-12-14
-- **Related:** ADR-0016, EVAL_PROTOCOL (customer simulation), issue #19, EXP-008
+- **Related:** ADR-0016, EVAL_PROTOCOL (customer simulation), issue #19, EXP-008, EXP-010
 
 ## Context
 
@@ -39,6 +39,22 @@ For batching:
 
 ## Consequences
 
-- The customer model is chosen by the validation run, not here. On the workstation only one model fits on the GPU, so validation uses Qwen3.5-2B as the customer with the oracle (no GPU) as agent. Benchmark runs with a model customer and a model agent need both on one GPU, which means the rented GPU (COMPUTE).
+- The customer model is chosen by a validation run, not here. On the workstation only one model fits on the GPU, so validation uses Qwen3.5-2B as the customer with the oracle (no GPU) as agent. Benchmark runs with a model customer and a model agent need both on one GPU, which means the rented GPU (COMPUTE).
 - With the oracle as agent, the oracle pass rate is a weak check: the oracle acts on hidden facts and ignores what the customer says, so a customer that only says "okay" still passes. The answer rate, language and leak checks carry the validation.
 - A model customer makes results depend on its model and revision; both are recorded in every result file.
+
+## Validation
+
+EXP-010 ran the check with Qwen3.5-2B as the customer. The machinery worked: batching, seeds, the scripted switch, no leaks, every reply in the right language. The model did not. With the oracle asking, it gave the right customer number in 76 % and the right birth date in 68 % of cases on unseen dev tasks; the scripted customer gives 94 % and 91 %. A revised prompt removed most role swaps but did not raise these rates. Qwen3.5-2B is rejected as the customer model.
+
+A customer model is accepted when, on dev tasks 100–299 with simulator seeds 0, 1 and 2 and the oracle as agent:
+
+| Check | Threshold |
+|---|---|
+| Answer rate for each identity value asked | at least the scripted rate minus 5 points |
+| Replies in the language the caller speaks | ≥ 98 % |
+| Episodes with a leaked value | 0 |
+| Episodes with an invented value | ≤ 1 % |
+| Oracle pass@1 | 100 % |
+
+Until a model passes, benchmark numbers use the scripted customer and say so (EVAL_PROTOCOL).

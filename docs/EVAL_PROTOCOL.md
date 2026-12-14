@@ -31,6 +31,7 @@ Status: **v0.1, 2026-12-13.** Fixed before any model is evaluated. Changes are v
 
 - Training and quick checks: scripted customer (deterministic).
 - Benchmark numbers: pinned LLM-simulated customer (model and revision recorded), 3 seeds, results averaged. The scripted-customer number is reported alongside.
+- Until a customer model passes the acceptance check in [ADR-0017](adr/0017-llm-simulated-customer.md#validation), benchmark v0.1 numbers use the scripted customer only, and every result file says so (`customer_simulator`). Qwen3.5-2B did not pass ([EXP-010](experiments/EXP-010-llm-customer-validation.md)).
 
 ## Splits and hygiene
 

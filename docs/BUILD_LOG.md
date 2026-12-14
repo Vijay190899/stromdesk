@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · The 2B model cannot play the customer (stage 2, issue #19)
+
+- The LLM-simulated customer works as a mechanism: one batched call per round for all episodes, a scripted opening and language switch, no leaked values. See [ADR-0017](adr/0017-llm-simulated-customer.md), now accepted for the design.
+- Qwen3.5-2B as the caller withholds too much: asked for identity, it gives the right customer number in 76 % and the right birth date in 68 % of cases (scripted: 94 % and 91 %). It also swaps roles and talks about its instructions. A revised prompt removed the role swaps but not the gap, on tasks it was not tuned on. Rejected. See [EXP-010](experiments/EXP-010-llm-customer-validation.md).
+- Acceptance thresholds for the next candidate are fixed in ADR-0017. Until one passes, v0.1 numbers use the scripted customer.
+
 ## 2026-12-14 · Zero-shot baselines on dev (stage 2, issue #21)
 
 - Three more open models on dev: Qwen3.5-0.8B 15.0 %, Qwen3-0.6B 1.0 %, Qwen3-1.7B 0.4 %. None beats doing nothing (18.4 %), and none solves a task that doing nothing fails. Qwen3.5-2B (15.8 %, 6 real solves) stays the base model. See [EXP-009](experiments/EXP-009-zero-shot-baselines-dev.md) and the table in [results](results/README.md).
