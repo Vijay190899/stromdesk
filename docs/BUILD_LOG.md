@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Benchmark splits frozen (stage 2, issue #17)
+
+- Train and dev are public seed ranges; test seeds come from a secret outside the repository, because the generator is public. The manifest publishes counts and hashes only. See [benchmark/README](benchmark/README.md).
+- Cancellations with a language switch and moves without a customer ID appear only in test, to measure generalisation to unseen combinations.
+- Stage 2 issues #17–#22 created.
+
 ## 2026-12-14 · Stage 1 gate closed (issue #16)
 
 Every condition of the stage 1 gate in the [PLAN](PLAN.md) is met:

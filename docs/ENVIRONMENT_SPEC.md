@@ -173,7 +173,7 @@ The oracle ([`oracle.py`](../src/stromdesk/oracle.py)) is a scripted agent that 
 | dev | model selection, early stopping | separate seed range |
 | test | final numbers only, evaluated once per model | separate seed range, plus intent × complication combinations held out from train; kept private |
 
-Splits are versioned with the benchmark. Template held-outs prevent a model from scoring by memorising phrasings.
+Implemented in v0.1 as seed ranges with two held-out intent × complication combinations and secret test seeds: see [benchmark/README](benchmark/README.md). Splits are versioned with the benchmark. Template held-outs, which prevent a model from scoring by memorising phrasings, come with a larger template pool in v0.2.
 
 ## 8. Floors
 
