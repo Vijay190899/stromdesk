@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- Demonstrator (`demonstrator.py`): a scripted agent that plays every task through the episode runner using only what it has been told, for SFT data; grounding check (`grounding.py`) that finds tool-call values the agent had not seen. Scores 1.0 and is grounded on 2,000 train tasks × 3 phrasings.
+
 ## [v0.1] - 2026-12-14
 
 Benchmark v0.1: frozen splits, evaluation harness, scripted customer, text and voice tracks, zero-shot baselines. The LLM-simulated customer is planned for v0.2 (ADR-0020). Package version unchanged (0.0.1).
