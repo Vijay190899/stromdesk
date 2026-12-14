@@ -26,5 +26,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0018](0018-voice-channel.md) | The voice track runs online through a cached voice channel | Accepted | 2026-12-14 |
 | [0019](0019-ids-match-in-any-spelling.md) | Back-office tools match IDs in any spacing and punctuation | Accepted | 2026-12-14 |
 | [0020](0020-v0-1-with-scripted-customer.md) | Benchmark v0.1 ships with the scripted customer; the model customer moves to v0.2 | Accepted | 2026-12-14 |
+| [0021](0021-sft-data-and-training.md) | SFT data from a grounded demonstrator, trained with a plain PyTorch loop | Accepted | 2026-12-14 |
 
 New ADR: copy [0000-template.md](0000-template.md).
