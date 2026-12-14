@@ -81,6 +81,7 @@ Names and argument keys are English (ADR-0011). Each tool has a description in G
 | `cancel_contract` | `contract_id`, `end_date`, `reason` | Writes a cancellation |
 | `update_bank_account` | `customer_id`, `iban`, `holder` | Writes bank details |
 | `transfer_to_human` | `reason` (fixed category), `summary`, `customer_id` *(optional)* | Opens a case and ends the agent's part of the episode |
+| `reply_to_customer` | `message` | Sends a message to the customer and returns their answer. Only in the training and evaluation environment ([`env.py`](../src/stromdesk/env.py)), because TRL ends a rollout at the first answer without a tool call ([ADR-0016](adr/0016-customer-turns-as-a-tool.md)) |
 
 Tools execute what they are asked and log every call. They do not block calls that break policy (ADR-0007). They do reject malformed requests, as a real API would: unknown IDs, dates not in `YYYY-MM-DD`, numbers with separators (`12.345`), missing or unknown arguments. Rejected calls are logged too.
 

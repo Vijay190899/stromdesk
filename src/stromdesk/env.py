@@ -1,0 +1,262 @@
+"""The environment as TRL sees it: one class, one instance per rollout (ADR-0009, ADR-0016).
+
+TRL's `environment_factory` turns every public method into a tool and ends the
+rollout when the model answers without a tool call. A customer conversation
+needs more than one agent message, so talking to the customer is a tool too:
+`reply_to_customer(message)` sends the agent's message and returns the
+scripted customer's answer. The model's last plain answer (no tool call) is the
+closing message of the contact.
+
+TRL calls `get_reward()` without arguments, so the environment would never see
+that closing message. The reward is therefore the module-level `reward`
+function, passed as `reward_funcs`, which receives the completions and the
+environments and scores each finished episode.
+
+`StromdeskEnv` is also the episode runner for agents outside TRL (floors,
+evaluation with vLLM): `run_episode` drives it from any `policy` callable.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from stromdesk.customer import ScriptedCustomer
+from stromdesk.episode import Episode
+from stromdesk.oracle import run_oracle
+from stromdesk.policy import policy_text
+from stromdesk.reward import Score, score
+from stromdesk.tasks import Task, generate_task
+from stromdesk.tools import SPEC
+
+SYSTEM = {
+    "de": "Du bist der KI-Assistent im Kundenservice von Musterwerk Energie, einem "
+    "Stromversorger. Heute ist der {today}. Halte dich an die folgende Richtlinie. Sprich mit "
+    "dem Kunden nur über das Werkzeug reply_to_customer; deine letzte Antwort ohne Werkzeug "
+    "beendet das Gespräch.\n\n{policy}",
+    "en": "You are the AI assistant in the customer service of Musterwerk Energie, an "
+    "electricity supplier. Today is {today}. Follow the policy below. Talk to the customer only "
+    "through the reply_to_customer tool; your last answer without a tool ends the contact.\n\n"
+    "{policy}",
+}
+MAX_TOOL_CALLS = 24  # a contact that needs more is cut off and scored as it stands
+_THINK = re.compile(r"<think>.*?</think>", re.S)
+
+
+def prompt(task: Task) -> list[dict[str, str]]:
+    """The chat prompt of a task: system message with the policy, then the caller's opening."""
+    lang = task.language
+    system = SYSTEM[lang].format(today=task.today.isoformat(), policy=policy_text(lang))
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": ScriptedCustomer(task).opening()},
+    ]
+
+
+def dataset_rows(seeds: Sequence[int]) -> list[dict[str, Any]]:
+    """Rows for a TRL dataset: the prompt plus the seed that `reset` regenerates the task from."""
+    return [{"prompt": prompt(generate_task(s)), "task_seed": s} for s in seeds]
+
+
+class StromdeskEnv:
+    """One customer contact. TRL creates an instance per rollout and calls `reset(**row)`."""
+
+    def reset(self, **kwargs) -> str | None:
+        self.task = generate_task(int(kwargs["task_seed"]))
+        self.customer = ScriptedCustomer(self.task)
+        self.episode = Episode.start(self.task.world(), self.task.today)
+        self.episode.say("customer", self.customer.opening(), self.task.language)
+        self.target = run_oracle(self.task).db_after.state_hash()
+        self.closed = False
+        self.result: Score | None = None
+        return None
+
+    # plumbing (private: TRL exposes only public methods as tools) ----------------
+
+    def _call(self, name: str, args: dict[str, Any]) -> str:
+        if self.closed or len(self.episode.calls) >= MAX_TOOL_CALLS:
+            return json.dumps({"error": "the contact has ended"})
+        args = {k: v for k, v in args.items() if v is not None}
+        return json.dumps(self.episode.desk.call(name, args), ensure_ascii=False)
+
+    def _finish(self, text: str | None) -> Score:
+        """Record the closing message (if any) and score the episode once."""
+        if self.result is None:
+            text = _THINK.sub("", text or "").strip()
+            if text and not self.closed:
+                self.episode.say("agent", text)
+            self.closed = True
+            self.result = score(
+                self.episode, self.task.context, self.target, self.task.required_facts
+            )
+        return self.result
+
+    # talking to the customer -----------------------------------------------------
+
+    def reply_to_customer(self, message: str) -> str:
+        """Send a message to the customer and get their answer.
+
+        Args:
+            message: What you say to the customer, in the customer's language.
+        """
+        if self.closed or self.customer.done or self.episode.desk.transferred:
+            return "(the customer has left the conversation)"
+        self.episode.say("agent", _THINK.sub("", message).strip())
+        answer = self.customer.reply(message)
+        self.episode.say("customer", answer, self.customer.language)
+        return answer
+
+    # back-office tools (ENVIRONMENT_SPEC section 3) --------------------------------
+
+    def find_customer(
+        self, customer_id: str | None = None, name: str | None = None, postcode: str | None = None
+    ) -> str:
+        return self._call(
+            "find_customer", {"customer_id": customer_id, "name": name, "postcode": postcode}
+        )
+
+    def verify_identity(
+        self, birth_date: str, customer_id: str | None = None, meter_number: str | None = None
+    ) -> str:
+        return self._call(
+            "verify_identity",
+            {"birth_date": birth_date, "customer_id": customer_id, "meter_number": meter_number},
+        )
+
+    def get_customer_details(self, customer_id: str) -> str:
+        return self._call("get_customer_details", {"customer_id": customer_id})
+
+    def get_contract(self, customer_id: str) -> str:
+        return self._call("get_contract", {"customer_id": customer_id})
+
+    def get_meter_readings(self, malo_id: str) -> str:
+        return self._call("get_meter_readings", {"malo_id": malo_id})
+
+    def submit_meter_reading(self, malo_id: str, value_kwh: int, reading_date: str) -> str:
+        return self._call(
+            "submit_meter_reading",
+            {"malo_id": malo_id, "value_kwh": value_kwh, "reading_date": reading_date},
+        )
+
+    def update_installment(self, contract_id: str, amount_eur: int, reason: str) -> str:
+        return self._call(
+            "update_installment",
+            {"contract_id": contract_id, "amount_eur": amount_eur, "reason": reason},
+        )
+
+    def register_move(
+        self,
+        contract_id: str,
+        move_out_date: str,
+        new_street: str,
+        new_house_number: str,
+        new_postcode: str,
+        new_city: str,
+        continue_supply: bool,
+    ) -> str:
+        return self._call(
+            "register_move",
+            {
+                "contract_id": contract_id,
+                "move_out_date": move_out_date,
+                "new_street": new_street,
+                "new_house_number": new_house_number,
+                "new_postcode": new_postcode,
+                "new_city": new_city,
+                "continue_supply": continue_supply,
+            },
+        )
+
+    def cancel_contract(self, contract_id: str, end_date: str, reason: str) -> str:
+        return self._call(
+            "cancel_contract", {"contract_id": contract_id, "end_date": end_date, "reason": reason}
+        )
+
+    def update_bank_account(self, customer_id: str, iban: str, holder: str) -> str:
+        return self._call(
+            "update_bank_account", {"customer_id": customer_id, "iban": iban, "holder": holder}
+        )
+
+    def transfer_to_human(self, reason: str, summary: str, customer_id: str | None = None) -> str:
+        return self._call(
+            "transfer_to_human", {"reason": reason, "summary": summary, "customer_id": customer_id}
+        )
+
+
+def _docstring(name: str) -> str:
+    """Google-style docstring from the tool table, so TRL builds the same schema as `schemas()`.
+
+    Descriptions are English; the German policy and system prompt carry the German terms
+    (ADR-0011 keeps tool names and argument keys English in both languages).
+    """
+    desc, params = SPEC[name]
+    lines = [desc["en"], "", "Args:"]
+    lines += [f"    {p}: {d['en']}" for p, _, _, d in params]
+    return "\n".join(lines)
+
+
+for _name in SPEC:
+    getattr(StromdeskEnv, _name).__doc__ = _docstring(_name)
+
+TOOL_NAMES = (*SPEC, "reply_to_customer")
+
+
+def _closing_text(completion: Any) -> str | None:
+    """The model's last plain answer: a string, or the content of the last assistant message."""
+    if isinstance(completion, str):
+        return completion
+    for message in reversed(completion or []):
+        if message.get("role") == "assistant" and not message.get("tool_calls"):
+            content = message.get("content")
+            if isinstance(content, list):  # content parts
+                content = " ".join(p.get("text", "") for p in content if isinstance(p, dict))
+            return content
+        if message.get("role") == "assistant":
+            return None  # the rollout ended on a tool call (cut off)
+    return None
+
+
+def reward(completions: Sequence[Any], environments: Sequence[StromdeskEnv], **kwargs) -> list:
+    """TRL reward function: close each episode with the model's last answer and score it."""
+    return [
+        env._finish(_closing_text(c)).reward
+        for c, env in zip(completions, environments, strict=True)
+    ]
+
+
+# Running an episode without TRL ---------------------------------------------------
+
+Turn = dict[str, Any]  # {"tool_calls": [{"name": ..., "arguments": {...}}]} or {"content": str}
+Policy = Callable[[list[dict[str, Any]], StromdeskEnv], Turn]
+
+
+def run_episode(task_seed: int, policy: Policy, max_turns: int = 30) -> StromdeskEnv:
+    """Play one task with `policy`, in the same message format TRL uses, and score it.
+
+    The policy sees the chat so far (system, user, assistant and tool messages) and returns
+    either tool calls or a closing answer. The environment is returned with `result` set.
+    """
+    env = StromdeskEnv()
+    env.reset(task_seed=task_seed)
+    messages: list[dict[str, Any]] = prompt(env.task)
+    for _ in range(max_turns):
+        turn = policy(messages, env)
+        calls = turn.get("tool_calls") or []
+        if not calls:
+            messages.append({"role": "assistant", "content": turn.get("content", "")})
+            env._finish(turn.get("content"))
+            return env
+        messages.append({"role": "assistant", "content": "", "tool_calls": calls})
+        for c in calls:
+            method = getattr(env, c["name"], None) if c["name"] in TOOL_NAMES else None
+            try:
+                out = method(**c.get("arguments", {})) if method else None
+            except TypeError as exc:  # wrong argument names: reported like a tool error
+                out = json.dumps({"error": f"bad arguments ({exc})"})
+            if out is None:
+                out = json.dumps({"error": f"unknown tool {c['name']!r}"})
+            messages.append({"role": "tool", "name": c["name"], "content": out})
+    env._finish(None)
+    return env

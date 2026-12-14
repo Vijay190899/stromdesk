@@ -2,6 +2,14 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · The environment runs inside TRL (stage 1, issues #13 and #14)
+
+- A scripted customer answers the agent in German or English from the task's hidden facts and plays complications C1, C2, C6 and C7.
+- `StromdeskEnv` is both TRL's `environment_factory` and the episode runner for any other agent. The agent talks to the customer through a `reply_to_customer` tool, because TRL ends a rollout at the first answer without a tool call ([ADR-0016](adr/0016-customer-turns-as-a-tool.md)).
+- Replaying the oracle's actions through the environment and the customer scores 1.0 on all 300 tested tasks.
+- Smoke run with Qwen3.5-2B: the adapter works, at 6.31 GiB peak. The untrained model scored 0 in every episode and never talked to the customer, so SFT comes before GRPO. See [EXP-007](experiments/EXP-007-grpo-smoke-real-environment.md).
+- WSL crashed once when a training run and two sweeps ran at the same time; heavy jobs now run one at a time, with WSL capped at 12 GB.
+
 ## 2026-12-14 · Stage 0 gate closed (issue #8)
 
 - GRPO with Qwen3.5-2B under Unsloth fits: 4.85 GiB peak on the toy environment, 17 s per step. See [EXP-006](experiments/EXP-006-grpo-memory-qwen35-2b.md).
