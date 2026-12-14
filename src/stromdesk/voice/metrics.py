@@ -1,9 +1,11 @@
 """How much of a customer turn survives speech recognition (VOICE.md, metrics; issue #25).
 
 - **WER / CER**: word and character error rate of the transcript against what the customer
-  said, after normalisation: lower case, no punctuation, and digits separated by spaces,
-  dots or dashes joined ("K 4 8 1 5" and "K-4815" both become "k4815"). Without that,
-  WER would mostly count formatting, not mishearing.
+  said, after normalisation: lower case, no punctuation, digits separated by spaces, dots
+  or dashes joined ("K 4 8 1 5" and "K-4815" both become "k4815"), single digits written
+  as words turned into digits ("nine seven" -> "97"), "kWh" and its spoken forms made one
+  word, and British spellings the customer uses made American, as Whisper writes them.
+  Without that, WER would mostly count formatting, not mishearing (EXP-012).
 - **Entity accuracy**: of the task's values that the customer said (customer ID, birth date,
   meter number, postcode, reading, amount, dates, IBAN), the share that can still be found
   in the transcript. Dates are compared as dates, IDs and IBANs as letters and digits,
@@ -23,12 +25,39 @@ from typing import Any
 from stromdesk.text import find_dates
 
 _DIGIT_JOIN = re.compile("(?<=\\d)[\\s.,'\u2009\u202f-]+(?=\\d)")  # thin spaces too
-_LETTER_DIGIT = re.compile(r"(?<=\b[A-Za-z])[\s-]+(?=\d)")  # "K 4815" -> "K4815"
+# "K 4815" -> "K4815", for a letter standing alone (not the "s" of "it's")
+_LETTER_DIGIT = re.compile(r"(?<=(?<!\S)[A-Za-z])[\s-]+(?=\d)")
+_UNIT = re.compile(r"\bkilowatt[\s-]?hours?\b|\bkilowattstunden?\b")
+_SPELLING = {"instalment": "installment", "instalments": "installments"}
+_DIGIT_WORDS = {
+    word: str(digit)
+    for digit, words in enumerate(
+        (
+            ("zero", "null"),
+            ("one", "eins"),
+            ("two", "zwei", "zwo"),
+            ("three", "drei"),
+            ("four", "vier"),
+            ("five", "fünf"),
+            ("six", "sechs"),
+            ("seven", "sieben"),
+            ("eight", "acht"),
+            ("nine", "neun"),
+        )
+    )
+    for word in words
+}
+_WORD = re.compile(r"\b(" + "|".join([*_DIGIT_WORDS, *_SPELLING]) + r")\b")
+
+
+def _canonical(text: str) -> str:
+    """Lower case, with written-out digits, units and spellings in one form."""
+    text = _UNIT.sub("kwh", unicodedata.normalize("NFC", text).lower())
+    return _WORD.sub(lambda m: _DIGIT_WORDS.get(m[1]) or _SPELLING[m[1]], text)
 
 
 def normalise(text: str) -> str:
-    text = unicodedata.normalize("NFC", text).lower()
-    text = _LETTER_DIGIT.sub("", _DIGIT_JOIN.sub("", text))
+    text = _LETTER_DIGIT.sub("", _DIGIT_JOIN.sub("", _canonical(text)))
     text = re.sub(r"[^\w\s]", " ", text)
     return " ".join(text.split())
 
@@ -88,11 +117,11 @@ def task_values(task) -> dict[str, Any]:
 
 
 def _squash(text: str) -> str:
-    return re.sub(r"[^0-9A-Z]", "", unicodedata.normalize("NFC", text).upper())
+    return re.sub(r"[^0-9A-Z]", "", _canonical(text).upper())
 
 
 def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+", _DIGIT_JOIN.sub("", text)))
+    return set(re.findall(r"\d+", _DIGIT_JOIN.sub("", _canonical(text))))
 
 
 def contains(text: str, key: str, value: Any) -> bool:

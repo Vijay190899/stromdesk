@@ -71,6 +71,25 @@ def test_normalise_joins_spoken_digits():
     assert normalise("12.345 kWh") == "12345 kwh"
 
 
+def test_normalise_reads_digit_words_units_and_spellings_as_whisper_writes_them():
+    # Whisper sometimes writes digits read one by one as words (EXP-012).
+    assert normalise("It's nine, seven, five, three, nine, eight, one.") == "it s 9753981"
+    assert normalise("K null acht fünf") == "k085"
+    assert normalise("23,456 kilowatt hours") == normalise("23456 kWh") == "23456 kwh"
+    assert normalise("60454 Kilowattstunden") == "60454 kwh"
+    assert normalise("my monthly instalment") == normalise("my monthly installment")
+    # Number words that are not single digits, and words that only contain one, stay.
+    assert normalise("twenty, someone, Eins") == "twenty someone 1"
+
+
+def test_entities_are_found_when_digits_are_written_as_words():
+    assert contains(
+        "It ain't nine, seven, five, three, nine, eight, one.", "customer_id", "K-9753981"
+    )
+    assert contains("Kundennummer K vier acht eins fünf", "customer_id", "K-4815")
+    assert not contains("nine seven five", "customer_id", "K-9753981")  # needs every digit
+
+
 def test_error_rates():
     same = error_counts("Mein Zählerstand ist 12.345.", "mein zählerstand ist 12345")
     assert same["word_edits"] == 0 and same["char_edits"] == 0
