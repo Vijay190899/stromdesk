@@ -19,6 +19,7 @@ from typing import Any
 from stromdesk.env import StromdeskEnv, Turn, start, turn_steps
 from stromdesk.llm_customer import CustomerRequest
 from stromdesk.tasks import Task
+from stromdesk.voice import VoiceRequest
 
 Generate = Callable[[list[list[dict[str, Any]]]], list[str]]
 
@@ -77,13 +78,21 @@ def run_batch(
     max_turns: int = 30,
     customer_factory: Callable[[Task], Any] | None = None,
     customer_generate: Callable[[Sequence[CustomerRequest]], list[str]] | None = None,
+    voice: Callable[[Sequence[VoiceRequest]], list[str]] | None = None,
 ) -> list[StromdeskEnv]:
     """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode.
 
     With an LLM customer, the customer answers of all episodes in a turn are generated
-    together too: one `customer_generate` call per round of answers.
+    together too: one `customer_generate` call per round of answers. On the voice track
+    (`voice` given), every customer turn, the opening included, is transcribed in batches
+    the same way, and the agent sees only the transcripts.
     """
-    episodes = [start(s, customer_factory) for s in seeds]
+    episodes = [start(s, customer_factory, voice=voice is not None) for s in seeds]
+    if voice is not None:
+        heard = voice([env._opening_request() for env, _ in episodes])
+        for (env, messages), h in zip(episodes, heard, strict=True):
+            env._hear_opening(h)
+            messages[1]["content"] = h
     active = list(range(len(episodes)))
     for _ in range(max_turns):
         if not active:
@@ -95,16 +104,30 @@ def run_batch(
             steps[i] = turn_steps(env, messages, parse_turn(text))
             _advance(steps[i], i, None, pending, ended)
         while pending:
-            if customer_generate is None:
-                raise RuntimeError("the customer needs a model: pass customer_generate")
-            answers = customer_generate(list(pending.values()))
-            waiting, pending = list(pending), {}
-            for i, answer in zip(waiting, answers, strict=True):
+            answers = _resolve(pending, customer_generate, voice)
+            pending = {}
+            for i, answer in answers.items():
                 _advance(steps[i], i, answer, pending, ended)
         active = [i for i in active if not ended[i]]
     for i in active:  # out of turns: scored as they stand
         episodes[i][0]._finish(None)
     return [env for env, _ in episodes]
+
+
+def _resolve(pending: dict, customer_generate, voice) -> dict[int, str]:
+    """Answer every pending request: customer requests in one batch, voice requests in one."""
+    out: dict[int, str] = {}
+    for kind, resolver, missing in (
+        (CustomerRequest, customer_generate, "the customer needs a model: pass customer_generate"),
+        (VoiceRequest, voice, "the voice track needs a channel: pass voice"),
+    ):
+        ids = [i for i, r in pending.items() if isinstance(r, kind)]
+        if not ids:
+            continue
+        if resolver is None:
+            raise RuntimeError(missing)
+        out |= dict(zip(ids, resolver([pending[i] for i in ids]), strict=True))
+    return out
 
 
 def _advance(steps, i: int, answer: str | None, pending: dict, ended: dict) -> None:

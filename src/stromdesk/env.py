@@ -31,6 +31,11 @@ from stromdesk.policy import policy_text
 from stromdesk.reward import Score, score
 from stromdesk.tasks import Task, generate_task
 from stromdesk.tools import SPEC
+from stromdesk.voice import VoiceRequest
+from stromdesk.voice.speech import speakable
+from stromdesk.voice.voices import voice_for
+
+Request = CustomerRequest | VoiceRequest
 
 SYSTEM = {
     "de": "Du bist der KI-Assistent im Kundenservice von Musterwerk Energie, einem "
@@ -67,6 +72,11 @@ class StromdeskEnv:
     # Who plays the caller: the scripted customer, unless `start()` is given another factory
     # (for example an LLM customer for benchmark runs).
     customer_factory: Callable[[Task], Any] = ScriptedCustomer
+    # Voice track (ADR-0018): customer turns go through TTS, a phone line and ASR, and the
+    # agent gets the transcript. `channel` answers voice requests one at a time (single
+    # episodes); `evaluate.run_batch` batches them instead.
+    voice: bool = False
+    channel: Callable[[Sequence[VoiceRequest]], list[str]] | None = None
 
     def reset(self, **kwargs) -> str | None:
         self.task = generate_task(int(kwargs["task_seed"]))
@@ -106,18 +116,47 @@ class StromdeskEnv:
         Args:
             message: What you say to the customer, in the customer's language.
         """
-        return _drive(self._reply_steps(message), self._generate_one)
+        return _drive(self._reply_steps(message), self._resolve_one)
 
-    def _reply_steps(self, message: str) -> Generator[CustomerRequest, str, str]:
-        """The customer's answer. Yields a request when a model has to write it."""
+    def _reply_steps(self, message: str) -> Generator[Request, str, str]:
+        """The customer's answer, as the agent gets it.
+
+        Yields a request when a model has to write the answer, and on the voice track a
+        voice request for its transcript.
+        """
         if self.closed or self.customer.done or self.episode.desk.transferred:
             return "(the customer has left the conversation)"
         self.episode.say("agent", _THINK.sub("", str(message)).strip())
         answer = self.customer.request(str(message))
         if isinstance(answer, CustomerRequest):
             answer = self.customer.receive((yield answer))
-        self.episode.say("customer", answer, self.customer.language)
-        return answer
+        if not self.voice:
+            self.episode.say("customer", answer, self.customer.language)
+            return answer
+        heard = yield self._voice_request(answer)
+        self.episode.say("customer", answer, self.customer.language, heard)
+        return heard
+
+    def _voice_request(self, text: str) -> VoiceRequest:
+        """A customer turn to be spoken by this task's voice in the current language."""
+        lang = self.customer.language
+        seed = self.task.seed * 100 + len(self.episode.messages)
+        return VoiceRequest(speakable(text, lang), lang, voice_for(self.task.seed, lang), seed)
+
+    def _opening_request(self) -> VoiceRequest:
+        lang = self.task.language
+        text = speakable(self.episode.messages[0].text, lang)
+        return VoiceRequest(text, lang, voice_for(self.task.seed, lang), self.task.seed * 100)
+
+    def _hear_opening(self, transcript: str) -> None:
+        self.episode.messages[0].heard = transcript
+
+    def _resolve_one(self, request: Request) -> str:
+        if isinstance(request, VoiceRequest):
+            if self.channel is None:
+                raise RuntimeError("the voice track needs a channel")
+            return self.channel([request])[0]
+        return self._generate_one(request)
 
     def _generate_one(self, request: CustomerRequest) -> str:
         generate = getattr(self.customer, "generate", None)
@@ -251,7 +290,7 @@ Policy = Callable[[list[dict[str, Any]], StromdeskEnv], Turn]
 
 def turn_steps(
     env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn
-) -> Generator[CustomerRequest, str, bool]:
+) -> Generator[Request, str, bool]:
     """Apply one agent turn to `env` and the chat history; returns True when the episode ended.
 
     A turn with tool calls runs them and appends their results; a turn without tool calls
@@ -286,10 +325,10 @@ def turn_steps(
 
 def apply_turn(env: StromdeskEnv, messages: list[dict[str, Any]], turn: Turn) -> bool:
     """`turn_steps` run to the end; customer requests are answered one at a time."""
-    return _drive(turn_steps(env, messages, turn), env._generate_one)
+    return _drive(turn_steps(env, messages, turn), env._resolve_one)
 
 
-def _drive(steps: Generator[CustomerRequest, str, Any], resolve: Callable[[CustomerRequest], str]):
+def _drive(steps: Generator[Request, str, Any], resolve: Callable[[Request], str]):
     try:
         request = next(steps)
         while True:
@@ -299,23 +338,41 @@ def _drive(steps: Generator[CustomerRequest, str, Any], resolve: Callable[[Custo
 
 
 def start(
-    task_seed: int, customer_factory: Callable[[Task], Any] | None = None
+    task_seed: int,
+    customer_factory: Callable[[Task], Any] | None = None,
+    voice: bool = False,
 ) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
-    """A reset environment and its opening chat (system prompt and the caller's first message)."""
+    """A reset environment and its opening chat (system prompt and the caller's first message).
+
+    On the voice track the opening is still the text; the runner replaces it with its
+    transcript (`_opening_request`, `_hear_opening`).
+    """
     env = StromdeskEnv()
     if customer_factory is not None:
         env.customer_factory = customer_factory
+    env.voice = voice
     env.reset(task_seed=task_seed)
     return env, prompt(env.task)
 
 
-def run_episode(task_seed: int, policy: Policy, max_turns: int = 30) -> StromdeskEnv:
+def run_episode(
+    task_seed: int,
+    policy: Policy,
+    max_turns: int = 30,
+    channel: Callable[[Sequence[VoiceRequest]], list[str]] | None = None,
+) -> StromdeskEnv:
     """Play one task with `policy`, in the same message format TRL uses, and score it.
 
     The policy sees the chat so far (system, user, assistant and tool messages) and returns
     either tool calls or a closing answer. The environment is returned with `result` set.
+    With a voice `channel`, the policy hears transcripts instead of the customer's text.
     """
-    env, messages = start(task_seed)
+    env, messages = start(task_seed, voice=channel is not None)
+    if channel is not None:
+        env.channel = channel
+        heard = channel([env._opening_request()])[0]
+        env._hear_opening(heard)
+        messages[1]["content"] = heard
     for _ in range(max_turns):
         if apply_turn(env, messages, policy(messages, env)):
             return env

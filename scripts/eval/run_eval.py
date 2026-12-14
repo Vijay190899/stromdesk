@@ -82,6 +82,13 @@ def main() -> None:
     )
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--sample-seed", type=int, default=0, help="engine seed for sampling")
+    parser.add_argument(
+        "--voice", action="store_true", help="voice track: customer turns via TTS, line, ASR"
+    )
+    parser.add_argument("--voice-device", choices=["cuda", "cpu"], default="cuda")
+    parser.add_argument("--voice-python", default=str(Path.home() / ".venvs/voice/bin/python"))
+    parser.add_argument("--voices-dir", default=str(Path.home() / "voices"))
+    parser.add_argument("--voice-cache", type=Path, help="transcript cache (JSON lines)")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -94,12 +101,35 @@ def main() -> None:
     from stromdesk import splits
     from stromdesk.env import TOOL_NAMES, StromdeskEnv
     from stromdesk.evaluate import metrics, run_batch
+    from stromdesk.voice.metrics import voice_metrics
 
     seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
     if args.quick:
         args.limit = splits.DEV_QUICK
     if args.limit:
         seeds = seeds[: args.limit]
+    channel = None
+    if args.voice:  # started first, so the ASR model is on the GPU before vLLM takes its share
+        import os
+
+        from stromdesk.voice.channel import VoiceChannel
+
+        nvidia = Path(args.voice_python).parent.parent / "lib/python3.12/site-packages/nvidia"
+        env = dict(os.environ)
+        env["LD_LIBRARY_PATH"] = f"{nvidia}/cublas/lib:{nvidia}/cudnn/lib"
+        worker = Path(__file__).resolve().parents[1] / "voice" / "worker.py"
+        channel = VoiceChannel(
+            [
+                args.voice_python,
+                str(worker),
+                "--voices-dir",
+                args.voices_dir,
+                "--device",
+                args.voice_device,
+            ],
+            cache=args.voice_cache,
+            env=env,
+        )
     revision = resolve_revision(args.model)
     extra = {"language_model_only": True} if args.model.startswith(MULTIMODAL_PREFIX) else {}
     llm = LLM(
@@ -143,7 +173,7 @@ def main() -> None:
         return [next(outs).outputs[0].text if f else "" for f in ok]
 
     start = time.perf_counter()
-    envs = run_batch(seeds, generate, max_turns=args.max_turns)
+    envs = run_batch(seeds, generate, max_turns=args.max_turns, voice=channel)
     wall = time.perf_counter() - start
 
     report = {
@@ -166,7 +196,8 @@ def main() -> None:
         "customer_simulator": "scripted",
         "split": args.split,
         "language": "all",
-        "modality": "text",
+        "modality": "voice" if channel else "text",
+        "voice": None if channel is None else {**channel.info, "stats": channel.stats},
         "n_tasks": len(seeds),
         "seeds": f"first {len(seeds)} of the split" if args.limit else "all",
         "hardware": f"{torch.cuda.get_device_name(0)}, {platform.system()}",
@@ -176,6 +207,7 @@ def main() -> None:
         "generate_calls": stats["generate_calls"],
         "episodes_over_length_budget": stats["too_long"],
         "metrics": metrics(envs),
+        "voice_metrics": None if channel is None else voice_metrics(envs),
         "episodes": [
             {
                 "task": e.task.task_id if args.split == "dev" else None,  # test seeds stay private
@@ -195,7 +227,10 @@ def main() -> None:
         report["transcripts"] = [
             {
                 "task": e.task.task_id,
-                "messages": [[m.role, m.text] for m in e.episode.messages],
+                "messages": [
+                    [m.role, m.text] if m.heard is None else [m.role, m.text, m.heard]
+                    for m in e.episode.messages
+                ],
                 "calls": [[c.name, c.args, c.result] for c in e.episode.calls],
             }
             for e in envs
@@ -205,6 +240,9 @@ def main() -> None:
     args.out.write_text(text + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("model", "n_tasks", "wall_seconds")}, indent=1))
     print(json.dumps(report["metrics"], indent=1))
+    if channel is not None:
+        channel.close()
+        print(json.dumps(report["voice_metrics"], indent=1))
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ class Message:
     text: str
     calls_before: int  # tool calls made before this message, to order messages and calls
     language: Language | None = None  # set for customer messages by the task's customer
+    heard: str | None = None  # voice track: the transcript the agent got instead of `text`
 
 
 @dataclass
@@ -38,8 +39,14 @@ class Episode:
     def db_after(self) -> Database:
         return self.desk.db
 
-    def say(self, role: Literal["customer", "agent"], text: str, language: Language | None = None):
-        self.messages.append(Message(role, text, len(self.desk.log), language))
+    def say(
+        self,
+        role: Literal["customer", "agent"],
+        text: str,
+        language: Language | None = None,
+        heard: str | None = None,
+    ):
+        self.messages.append(Message(role, text, len(self.desk.log), language, heard))
 
     def agent_messages(self) -> list[Message]:
         return [m for m in self.messages if m.role == "agent"]
