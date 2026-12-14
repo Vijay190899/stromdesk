@@ -9,7 +9,7 @@
 **stromdesk** ist eine offene Umgebung für Reinforcement Learning, ein Benchmark und ein kleines trainiertes Modell für eine Aufgabe: die Kundinnen und Kunden eines fiktiven deutschen Stromanbieters per Chat oder Telefon zu betreuen, auf Deutsch oder Englisch, und dabei die Regeln einzuhalten, an die sich ein echter Anbieter halten muss.
 
 > [!NOTE]
-> **Öffentlich entwickelt.** Die Umgebung (Stufe 1), der Benchmark mit den ersten Vergleichsmodellen (Stufe 2) und die Sprachspur mit ihren Vergleichsmessungen (Stufe 3) stehen; Benchmark v0.1 wartet auf seinen Versions-Tag. Trainiert ist noch nichts; als Nächstes kommt das überwachte Feintuning (Stufe 4). Jede Zahl stammt aus einer eingecheckten Ergebnisdatei mit Code-Version, Modell-Revision, Hardware und Seed. Fortschritt steht im [Build-Log](docs/BUILD_LOG.md), jede Entscheidung in einem [ADR](docs/adr/README.md). Die technische Dokumentation ist auf Englisch.
+> **Öffentlich entwickelt.** Die Umgebung (Stufe 1), Benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) mit den ersten Vergleichsmodellen (Stufe 2) und die Sprachspur mit ihren Vergleichsmessungen (Stufe 3) stehen. Trainiert ist noch nichts; als Nächstes kommt das überwachte Feintuning (Stufe 4). Jede Zahl stammt aus einer eingecheckten Ergebnisdatei mit Code-Version, Modell-Revision, Hardware und Seed. Fortschritt steht im [Build-Log](docs/BUILD_LOG.md), jede Entscheidung in einem [ADR](docs/adr/README.md). Die technische Dokumentation ist auf Englisch.
 
 ## Worum es geht
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | 0 · Grundlagen | Repository, Dokumentation, Hardware- und Bibliothekstests | ✅ fertig |
 | 1 · Umgebung | Datenbank, Werkzeuge, Regeln, Aufgabengenerator, Orakel, Bewertung | ✅ fertig |
-| 2 · Benchmark v0.1 | Feste Aufgabensätze, Auswertung, Rangliste offener Modelle (Text) | 🟡 gemessen; Versions-Tag steht aus |
+| 2 · Benchmark v0.1 | Feste Aufgabensätze, Auswertung, Rangliste offener Modelle (Text) | ✅ fertig |
 | 3 · Sprache | TTS → Telefonleitung → Spracherkennung, Sprachspur | ✅ fertig |
 | 4 · SFT | Überwachtes Feintuning | ⚪ |
 | 5 · GRPO | Multi-Turn-RL mit per Code geprüfter Belohnung | ⚪ |

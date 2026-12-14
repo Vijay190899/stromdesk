@@ -4,8 +4,13 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [v0.1] - 2026-12-14
+
+Benchmark v0.1: frozen splits, evaluation harness, scripted customer, text and voice tracks, zero-shot baselines. The LLM-simulated customer is planned for v0.2 (ADR-0020). Package version unchanged (0.0.1).
+
 ### Added
 
+- ADR-0020: benchmark v0.1 ships with the scripted customer. Stage 2 (benchmark v0.1) complete.
 - Project plan, architecture, environment specification, voice pipeline, evaluation protocol, compute policy, risk register, glossary and prior-art review.
 - ADR-0001 to ADR-0014.
 - Package skeleton, tests, CI, issue and pull-request templates.
@@ -35,4 +40,5 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Voice metrics count digits written as words, "kilowatt hours" and "installment" as the same as the written form (EXP-012).
 - The tools find a customer, contract, market location or meter by ID whatever its spacing and punctuation (`K6688208` = `K-6688208`), and the policy checks treat those spellings as the same customer (ADR-0019). Text results are unchanged; voice runs made before the fix are discarded.
 
-[Unreleased]: https://github.com/Vijay190899/stromdesk/commits/main
+[Unreleased]: https://github.com/Vijay190899/stromdesk/compare/v0.1...HEAD
+[v0.1]: https://github.com/Vijay190899/stromdesk/releases/tag/v0.1

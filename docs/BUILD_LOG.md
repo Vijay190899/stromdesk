@@ -2,6 +2,12 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-14 · Benchmark v0.1 tagged (stage 2, issue #22)
+
+- Benchmark v0.1 is tagged with the scripted customer. The LLM-simulated customer moves to v0.2, because the only model that fits on the workstation failed as the caller and a larger one needs a rented GPU ([ADR-0020](adr/0020-v0-1-with-scripted-customer.md), [EXP-010](experiments/EXP-010-llm-customer-validation.md)).
+- Before tagging, the split manifest was regenerated on the current code, after the ID-matching change of ADR-0019: identical to the committed [v0.1.json](benchmark/v0.1.json), test-split hash included.
+- Stage 2 gate met. Stage 4 (supervised fine-tuning) is next.
+
 ## 2026-12-14 · Voice baselines: no gap yet, and a bug the voice track exposed (stage 3, issue #27)
 
 - Three zero-shot baselines on quick dev, heard over the phone line: Qwen3.5-2B 16.0 %, Qwen3.5-0.8B 15.2 %, Qwen3-0.6B 1.2 %. Each is +0.2 points against text on the same tasks, with 95 % intervals inside ±1.4. These models fail before hearing matters. See [EXP-013](experiments/EXP-013-voice-baselines.md).

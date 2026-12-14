@@ -1,6 +1,6 @@
 # Benchmark splits
 
-Benchmark v0.1 is defined in [`splits.py`](../../src/stromdesk/splits.py); [`v0.1.json`](v0.1.json) is its manifest (written by [`make_manifest.py`](../../scripts/benchmark/make_manifest.py)).
+Benchmark v0.1 is defined in [`splits.py`](../../src/stromdesk/splits.py); [`v0.1.json`](v0.1.json) is its manifest (written by [`make_manifest.py`](../../scripts/benchmark/make_manifest.py)). It is tagged [`v0.1`](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) and uses the scripted customer; the LLM-simulated customer is planned for v0.2 ([ADR-0020](../adr/0020-v0-1-with-scripted-customer.md)).
 
 | Split | Seeds | Size | Use |
 |---|---|---|---|

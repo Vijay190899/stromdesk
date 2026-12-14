@@ -36,7 +36,7 @@ Each stage ends at a gate. A stage is not closed until its gate is met or a deci
 |---|---|---|
 | **0 · Foundations** | Repository, documentation skeleton, CI; WSL2 training environment; hardware checks (see below) | ADR-0008 (base model) and ADR-0009 (training stack) moved from *Proposed* to *Accepted* on measured evidence |
 | **1 · Environment** | Database schema and seed data generator; tools; policy clauses (DE and EN); task generator; oracle solver; scorer; scripted user; floors | Oracle scores 1.0 on every generated task; each floor is measured; refuse-all ≤ 25%; reward-hacking audit recorded; ≥ 90% line coverage on the scorer |
-| **2 · Benchmark v0.1** | Frozen train/dev/test splits; evaluation harness; pinned LLM-simulated user; open-model leaderboard (text) | Seed-to-seed variance measured on dev; v0.1 tagged; test split kept private |
+| **2 · Benchmark v0.1** | Frozen train/dev/test splits; evaluation harness; pinned LLM-simulated user (moved to v0.2, [ADR-0020](adr/0020-v0-1-with-scripted-customer.md)); open-model leaderboard (text) | Seed-to-seed variance measured on dev; v0.1 tagged; test split kept private |
 | **3 · Voice** | TTS voice pool with licence column; phone-line simulation; ASR; ASR-noisy transcripts; voice track of the benchmark | Text-vs-voice gap measured for at least three baselines; entity accuracy reported |
 | **4 · SFT** | Trajectory dataset (oracle + filtered teacher, clean + ASR-noisy); LoRA SFT runs | SFT model beats the zero-shot model of the same size on dev, 95% CIs not overlapping |
 | **5 · GRPO** | Multi-turn GRPO runs; ablations (reward variants, group size, ASR-noise share, language mix) | Improvement over SFT with CIs, or a null result with its analysis |

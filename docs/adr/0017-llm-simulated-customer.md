@@ -2,7 +2,7 @@
 
 - **Status:** Accepted for the design; the customer model is not yet chosen (EXP-010)
 - **Date:** 2026-12-14
-- **Related:** ADR-0016, EVAL_PROTOCOL (customer simulation), issue #19, EXP-008, EXP-010
+- **Related:** ADR-0016, ADR-0020, EVAL_PROTOCOL (customer simulation), issue #19, EXP-008, EXP-010
 
 ## Context
 
@@ -57,4 +57,4 @@ A customer model is accepted when, on dev tasks 100–299 with simulator seeds 0
 | Episodes with an invented value | ≤ 1 % |
 | Oracle pass@1 | 100 % |
 
-Until a model passes, benchmark numbers use the scripted customer and say so (EVAL_PROTOCOL).
+Until a model passes, benchmark numbers use the scripted customer and say so (EVAL_PROTOCOL). Benchmark v0.1 was tagged with the scripted customer; the model customer is planned for v0.2 ([ADR-0020](0020-v0-1-with-scripted-customer.md)).
