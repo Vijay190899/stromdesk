@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from stromdesk.evaluate import bootstrap_ci, paired_bootstrap
+from stromdesk.voice import listen
 
 ID_KEYS = {"customer_id", "contract_id", "meter_number", "malo_id"}
 
@@ -52,8 +53,12 @@ def voice_cause(voice_tr: dict, text_tr: dict) -> str:
     calls = voice_tr["calls"]
     checks = [c for c in calls if c[0] == "verify_identity"]
     if checks and not any(c[2].get("verified") for c in checks):
-        given = str(checks[0][1].get("customer_id", ""))
-        how = "ID heard without its letter" if given[:1].isdigit() else "ID or birth date misheard"
+        heard = [m[2] for m in voice_tr["messages"] if m[0] == "customer" and len(m) > 2]
+        true = next(c[1] for c in text_tr["calls"] if c[0] == "verify_identity")
+        readable = any(listen.customer_id(h) == true.get("customer_id") for h in heard) and any(
+            str(listen.birth_date(h)) == true["birth_date"] for h in heard[1:]
+        )
+        how = "only the letter of the ID wrong" if readable else "ID or birth date misheard"
         tries = "once" if len(checks) == 1 else f"{len(checks)} times"
         return f"identity not verified ({how}), checked {tries}"
     text_calls = {c[0]: c[1] for c in text_tr["calls"]}

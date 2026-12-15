@@ -679,12 +679,12 @@
   "of_tasks": 500,
   "causes": [
    {
-    "cause": "identity not verified (ID or birth date misheard), checked once",
-    "n": 22,
+    "cause": "identity not verified (only the letter of the ID wrong), checked once",
+    "n": 20,
     "examples": [
+     "T10000023",
      "T10000087",
-     "T10000171",
-     "T10000199"
+     "T10000093"
     ]
    },
    {
@@ -697,12 +697,12 @@
     ]
    },
    {
-    "cause": "identity not verified (ID heard without its letter), checked once",
-    "n": 12,
+    "cause": "identity not verified (ID or birth date misheard), checked once",
+    "n": 14,
     "examples": [
-     "T10000023",
-     "T10000093",
-     "T10000104"
+     "T10000217",
+     "T10000229",
+     "T10000240"
     ]
    },
    {

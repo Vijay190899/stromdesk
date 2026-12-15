@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 from collections.abc import Sequence
 from pathlib import Path
@@ -101,6 +102,24 @@ class VoiceChannel:
                 with self.cache_path.open("a", encoding="utf-8") as f:
                     f.write("\n".join(rows) + "\n")
         return [self.cache[k] for k in keys]
+
+    @classmethod
+    def local(  # pragma: no cover - needs the voice environment and its models
+        cls,
+        worker: Path,
+        cache: Path | None = None,
+        python: str | None = None,
+        voices_dir: str | None = None,
+        device: str = "cuda",
+    ) -> VoiceChannel:
+        """The worker script in the voice tool environment of this machine (ADR-0015)."""
+        python = python or str(Path.home() / ".venvs/voice/bin/python")
+        voices_dir = voices_dir or str(Path.home() / "voices")
+        nvidia = Path(python).parent.parent / "lib/python3.12/site-packages/nvidia"
+        env = dict(os.environ)
+        env["LD_LIBRARY_PATH"] = f"{nvidia}/cublas/lib:{nvidia}/cudnn/lib"
+        command = [python, str(worker), "--voices-dir", voices_dir, "--device", device]
+        return cls(command, cache=cache, env=env)
 
     def close(self) -> None:
         if self.process.poll() is None:

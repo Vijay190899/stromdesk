@@ -92,25 +92,14 @@ def main() -> None:
         seeds = seeds[: args.limit]
     channel = None
     if args.voice:  # started first, so the ASR model is on the GPU before vLLM takes its share
-        import os
-
         from stromdesk.voice.channel import VoiceChannel
 
-        nvidia = Path(args.voice_python).parent.parent / "lib/python3.12/site-packages/nvidia"
-        env = dict(os.environ)
-        env["LD_LIBRARY_PATH"] = f"{nvidia}/cublas/lib:{nvidia}/cudnn/lib"
-        worker = Path(__file__).resolve().parents[1] / "voice" / "worker.py"
-        channel = VoiceChannel(
-            [
-                args.voice_python,
-                str(worker),
-                "--voices-dir",
-                args.voices_dir,
-                "--device",
-                args.voice_device,
-            ],
+        channel = VoiceChannel.local(
+            Path(__file__).resolve().parents[1] / "voice" / "worker.py",
             cache=args.voice_cache,
-            env=env,
+            python=args.voice_python,
+            voices_dir=args.voices_dir,
+            device=args.voice_device,
         )
     # A merged SFT model (scripts/sft/merge_adapter.py) is a local directory that names its base.
     merge_info = Path(args.model) / "stromdesk_merge.json"

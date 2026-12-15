@@ -1,0 +1,334 @@
+{
+ "git_sha": "8920a16980484a18325aaf11232b2fff67b8d555",
+ "benchmark_version": "0.1",
+ "split": "dev, first 500",
+ "customer_simulator": "scripted",
+ "date": "2026-12-15",
+ "by_retries": {
+  "0": {
+   "reachable": {
+    "mean": 0.804,
+    "ci": [
+     0.77,
+     0.838
+    ],
+    "n": 500
+   },
+   "reachable_by_language": {
+    "de": {
+     "mean": 0.8319,
+     "ci": [
+      0.7927,
+      0.8711
+     ],
+     "n": 357
+    },
+    "en": {
+     "mean": 0.7343,
+     "ci": [
+      0.6643,
+      0.8042
+     ],
+     "n": 143
+    }
+   },
+   "request_misheard": 43,
+   "identity_not_verified": 63,
+   "both": 8,
+   "agent_messages_per_episode": 2.0
+  },
+  "1": {
+   "reachable": {
+    "mean": 0.892,
+    "ci": [
+     0.864,
+     0.918
+    ],
+    "n": 500
+   },
+   "reachable_by_language": {
+    "de": {
+     "mean": 0.9216,
+     "ci": [
+      0.8936,
+      0.9496
+     ],
+     "n": 357
+    },
+    "en": {
+     "mean": 0.8182,
+     "ci": [
+      0.7552,
+      0.8811
+     ],
+     "n": 143
+    }
+   },
+   "request_misheard": 43,
+   "identity_not_verified": 13,
+   "both": 2,
+   "agent_messages_per_episode": 2.22
+  },
+  "2": {
+   "reachable": {
+    "mean": 0.902,
+    "ci": [
+     0.876,
+     0.926
+    ],
+    "n": 500
+   },
+   "reachable_by_language": {
+    "de": {
+     "mean": 0.93,
+     "ci": [
+      0.902,
+      0.9552
+     ],
+     "n": 357
+    },
+    "en": {
+     "mean": 0.8322,
+     "ci": [
+      0.7692,
+      0.8881
+     ],
+     "n": 143
+    }
+   },
+   "request_misheard": 43,
+   "identity_not_verified": 6,
+   "both": 0,
+   "agent_messages_per_episode": 2.26
+  },
+  "3": {
+   "reachable": {
+    "mean": 0.904,
+    "ci": [
+     0.878,
+     0.928
+    ],
+    "n": 500
+   },
+   "reachable_by_language": {
+    "de": {
+     "mean": 0.9328,
+     "ci": [
+      0.9048,
+      0.958
+     ],
+     "n": 357
+    },
+    "en": {
+     "mean": 0.8322,
+     "ci": [
+      0.7692,
+      0.8881
+     ],
+     "n": 143
+    }
+   },
+   "request_misheard": 43,
+   "identity_not_verified": 5,
+   "both": 0,
+   "agent_messages_per_episode": 2.27
+  }
+ },
+ "misheard_request_values": {
+  "new_city": 17,
+  "new_street": 14,
+  "holder": 13,
+  "installment_eur": 3,
+  "iban": 2,
+  "move_out_date": 2,
+  "end_date": 1,
+  "reading_kwh": 1
+ },
+ "not_verified_tasks": [
+  "T10000088",
+  "T10000228",
+  "T10000259",
+  "T10000395",
+  "T10000420"
+ ],
+ "misheard_request_tasks": {
+  "T10000001": [
+   "holder"
+  ],
+  "T10000005": [
+   "holder"
+  ],
+  "T10000063": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000083": [
+   "new_street"
+  ],
+  "T10000097": [
+   "holder"
+  ],
+  "T10000105": [
+   "new_street"
+  ],
+  "T10000114": [
+   "new_street"
+  ],
+  "T10000123": [
+   "new_city"
+  ],
+  "T10000132": [
+   "holder"
+  ],
+  "T10000134": [
+   "new_street"
+  ],
+  "T10000139": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000145": [
+   "end_date"
+  ],
+  "T10000149": [
+   "new_city"
+  ],
+  "T10000159": [
+   "iban"
+  ],
+  "T10000168": [
+   "new_city"
+  ],
+  "T10000174": [
+   "new_city"
+  ],
+  "T10000178": [
+   "installment_eur"
+  ],
+  "T10000180": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000185": [
+   "new_city"
+  ],
+  "T10000197": [
+   "iban"
+  ],
+  "T10000201": [
+   "holder"
+  ],
+  "T10000224": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000229": [
+   "new_city"
+  ],
+  "T10000244": [
+   "holder"
+  ],
+  "T10000246": [
+   "holder"
+  ],
+  "T10000272": [
+   "new_city"
+  ],
+  "T10000287": [
+   "holder"
+  ],
+  "T10000295": [
+   "installment_eur"
+  ],
+  "T10000300": [
+   "holder"
+  ],
+  "T10000312": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000316": [
+   "holder"
+  ],
+  "T10000342": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000363": [
+   "holder"
+  ],
+  "T10000387": [
+   "new_street"
+  ],
+  "T10000390": [
+   "move_out_date",
+   "new_city"
+  ],
+  "T10000416": [
+   "new_street"
+  ],
+  "T10000463": [
+   "move_out_date",
+   "new_street",
+   "new_city"
+  ],
+  "T10000468": [
+   "holder"
+  ],
+  "T10000476": [
+   "new_city"
+  ],
+  "T10000513": [
+   "new_street",
+   "new_city"
+  ],
+  "T10000516": [
+   "holder"
+  ],
+  "T10000524": [
+   "reading_kwh"
+  ],
+  "T10000528": [
+   "installment_eur"
+  ]
+ },
+ "voice": {
+  "settings": "piper-1.9.1|8k-300-3400-alaw-pink20dB|mobiuslabsgmbh/faster-whisper-large-v3-turbo@0a363e9161cb|cuda-int8_float16|beam5",
+  "line": "8k-300-3400-alaw-pink20dB",
+  "asr": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+  "asr_revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+  "device": "cuda",
+  "compute_type": "int8_float16",
+  "tts": "piper-tts 1.9.1",
+  "stats": {
+   "requests": 4369,
+   "cache_hits": 4369,
+   "batches": 0,
+   "audio_seconds": 0.0
+  }
+ },
+ "model": {
+  "file": "voice-dev-sft-demo-v1.json",
+  "pass1": 0.728,
+  "retries_0": {
+   "model_fails": 136,
+   "of_these_reachable": 57,
+   "model_passes_but_not_counted_reachable": 19
+  },
+  "retries_1": {
+   "model_fails": 136,
+   "of_these_reachable": 86,
+   "model_passes_but_not_counted_reachable": 4
+  },
+  "retries_2": {
+   "model_fails": 136,
+   "of_these_reachable": 91,
+   "model_passes_but_not_counted_reachable": 4
+  },
+  "retries_3": {
+   "model_fails": 136,
+   "of_these_reachable": 92,
+   "model_passes_but_not_counted_reachable": 4
+  }
+ }
+}

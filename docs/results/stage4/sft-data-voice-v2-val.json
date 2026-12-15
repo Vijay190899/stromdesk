@@ -1,0 +1,63 @@
+{
+  "dataset": "demonstrator trajectories, scripted customer, voice",
+  "date": "2026-12-15",
+  "split": "train",
+  "seeds": "train seeds 9000 to 9058 (splits.train_seeds order)",
+  "variant": 0,
+  "n_conversations": 50,
+  "all_reward_1_and_grounded": true,
+  "voice": {
+    "retries": 2,
+    "played": {
+      "tasks": 59,
+      "dropped: request misheard": 7,
+      "dropped: caller not identified": 2
+    },
+    "values_not_spelled_as_heard": {
+      "birth_date": 3,
+      "customer_id": 1
+    }
+  },
+  "tokenizer": "Qwen/Qwen3.5-2B@15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "tokens_per_conversation": {
+    "min": 2438,
+    "mean": 2948.3,
+    "max": 3367,
+    "total": 147415
+  },
+  "trained_tokens_per_conversation": {
+    "min": 40,
+    "mean": 237.1,
+    "max": 358,
+    "total": 11853
+  },
+  "agent_turns_per_conversation": {
+    "min": 1,
+    "mean": 4.9,
+    "max": 7,
+    "total": 247
+  },
+  "by_intent": {
+    "I1": 10,
+    "I2": 12,
+    "I3": 3,
+    "I4": 7,
+    "I5": 6,
+    "I6": 8,
+    "I7": 4
+  },
+  "by_complication": {
+    "C1": 8,
+    "C2": 2,
+    "C3": 5,
+    "C4": 5,
+    "C6": 13,
+    "C7": 5,
+    "none": 20
+  },
+  "by_language": {
+    "de": 37,
+    "en": 13
+  },
+  "sha256": "eec18a23d4f2b07531462837890ce4cc7bb10ae0393faa3f4f36b0dca9493a45"
+}

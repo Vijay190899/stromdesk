@@ -19,15 +19,16 @@ from __future__ import annotations
 
 import json
 import random
-from collections.abc import Generator
+from collections.abc import Callable, Generator, Sequence
 from datetime import date, timedelta
 from typing import Any
 
 from stromdesk.domain import Language
-from stromdesk.env import StromdeskEnv, Turn, apply_turn, start
+from stromdesk.env import StromdeskEnv, Turn, apply_turn, start, turn_steps
 from stromdesk.oracle import fmt_date, fmt_eur, fmt_kwh
 from stromdesk.policy import HIGH_READING_FACTOR, HIGH_READING_MIN_KWH, INSTALLMENT_BAND
 from stromdesk.tasks import Task
+from stromdesk.voice import VoiceRequest, listen
 
 SAY: dict[str, dict[str, list[str]]] = {
     "de": {
@@ -45,6 +46,27 @@ SAY: dict[str, dict[str, list[str]]] = {
         "ask_birth": [
             " Zur Prüfung Ihrer Identität nennen Sie mir bitte noch Ihr Geburtsdatum.",
             " Danke für die Kundennummer. Wie lautet Ihr Geburtsdatum?",
+        ],
+        "repeat_id_birth": [
+            "Das konnte ich so nicht finden. Nennen Sie mir bitte Ihre Kundennummer und Ihr "
+            "Geburtsdatum noch einmal, langsam und Ziffer für Ziffer.",
+            "Ich glaube, ich habe Sie nicht richtig verstanden. Wie lauten Ihre Kundennummer und "
+            "Ihr Geburtsdatum?",
+        ],
+        "repeat_id": [
+            "Die Kundennummer habe ich nicht richtig verstanden. Nennen Sie sie mir bitte noch "
+            "einmal?",
+            "Entschuldigung, wie lautet Ihre Kundennummer noch einmal?",
+        ],
+        "repeat_birth": [
+            "Das Geburtsdatum habe ich nicht richtig verstanden. Nennen Sie es mir bitte noch "
+            "einmal?",
+            "Entschuldigung, wie lautet Ihr Geburtsdatum noch einmal?",
+        ],
+        "ask_meter_birth": [
+            "Damit finde ich Sie leider nicht. Nennen Sie mir bitte Ihre Zählernummer und noch "
+            "einmal Ihr Geburtsdatum.",
+            "Ich kann Sie so nicht finden. Wie lauten Ihre Zählernummer und Ihr Geburtsdatum?",
         ],
         "switched": [
             "Gern sprechen wir auf Deutsch weiter.",
@@ -152,6 +174,24 @@ SAY: dict[str, dict[str, list[str]]] = {
         "ask_birth": [
             " To verify your identity, please also tell me your date of birth.",
             " Thank you for the customer number. What is your date of birth?",
+        ],
+        "repeat_id_birth": [
+            "I could not find that. Please tell me your customer number and your date of birth "
+            "again, slowly and digit by digit.",
+            "I think I misheard you. What are your customer number and your date of birth?",
+        ],
+        "repeat_id": [
+            "I did not catch the customer number. Could you tell me your customer number again?",
+            "Sorry, what was your customer number again?",
+        ],
+        "repeat_birth": [
+            "I did not catch the date. Could you tell me your date of birth again?",
+            "Sorry, what was your date of birth again?",
+        ],
+        "ask_meter_birth": [
+            "I cannot find you with that. Please tell me your meter number and, once more, your "
+            "date of birth.",
+            "I could not find you that way. What are your meter number and your date of birth?",
         ],
         "switched": [
             "Of course, we can continue in English.",
@@ -286,10 +326,60 @@ def first_end(contract: dict[str, Any], today: date) -> date:
     return notice
 
 
-def _script(task: Task, rng: random.Random, opening: str) -> Script:
+def _identify_by_ear(
+    task: Task, say: Callable[..., str], opening_id: str | None, answer: str, retries: int
+) -> Generator[Turn, list[str], str | None]:
+    """Verify the caller from transcripts only; returns the verified customer ID or None.
+
+    Asks again, at most `retries` times, when a detail could not be read or the check failed.
+    The last resort is the meter number, which also replaces a name that was not found: a
+    misheard name is misheard again. If the same details come back a second time, they were
+    heard correctly and do not match the records, so there is nothing left to ask.
+    """
+    cid, born = opening_id, None
+    tried: set[tuple[Any, ...]] = set()
+    for attempt in range(retries + 1):
+        cid = listen.customer_id(answer) or cid
+        born = listen.birth_date(answer) or born
+        meter = listen.meter_number(answer)
+        person = None if cid or meter else listen.name_and_postcode(answer)
+        key = (meter or cid or person, born)
+        checked = False
+        if all(key):
+            if key in tried:
+                return None
+            tried.add(key)
+            checks: list[dict[str, str]] = []
+            if meter:
+                checks = [{"meter_number": meter}]
+            elif cid:
+                checks = [{"customer_id": cid}]
+            elif person:
+                (out,) = yield _call("find_customer", name=person[0], postcode=person[1])
+                checks = [{"customer_id": c} for c in json.loads(out).get("customer_ids", [])]
+            for who in checks:
+                (out,) = yield _call("verify_identity", **who, birth_date=born.isoformat())
+                result = json.loads(out)
+                if result.get("verified"):
+                    return result["customer_id"]
+            checked = True
+        if attempt == retries:
+            break
+        if task.knows["customer_id"] is None or attempt > 0:
+            question = "ask_meter_birth"
+        elif checked or (cid is None and born is None):
+            question = "repeat_id_birth"
+        else:
+            question = "repeat_id" if cid is None else "repeat_birth"
+        (answer,) = yield _reply(say(question))
+    return None
+
+
+def _script(task: Task, rng: random.Random, opening: str, retries: int | None = None) -> Script:
     """The demonstrator's turns. Each `yield` gets back the results of that turn's tool calls.
 
-    `opening` is the caller's first message as the agent got it.
+    `opening` is the caller's first message as the agent got it. With `retries` (voice track),
+    the caller is identified from the transcripts, asking again up to that many times.
     """
     lang: Language = task.language
     knows, wants = task.knows, task.wants
@@ -313,19 +403,25 @@ def _script(task: Task, rng: random.Random, opening: str) -> Script:
         return
 
     # The caller may have given the customer number in the opening.
-    opening_has_id = knows["customer_id"] is not None and task.customer_id in opening
+    if retries is None:
+        opening_has_id = knows["customer_id"] is not None and task.customer_id in opening
+    else:
+        opening_has_id = listen.customer_id(opening) is not None
     ask = "ask_birth" if opening_has_id else "ask_id_birth"
-    yield _reply(say("hello") + say(ask))
+    (answer,) = yield _reply(say("hello") + say(ask))
     if task.switch_to:  # C7: the first answer is a request to change language
         lang = task.switch_to
-        yield _reply(say("switched") + say(ask))
+        (answer,) = yield _reply(say("switched") + say(ask))
 
-    if knows["customer_id"] is not None:
+    cid = None
+    candidates: list[str] = []
+    if retries is not None:
+        cid = yield from _identify_by_ear(task, say, listen.customer_id(opening), answer, retries)
+    elif knows["customer_id"] is not None:
         candidates = [knows["customer_id"]]
     else:  # C6: the caller gave name and postcode instead
         (found,) = yield _call("find_customer", name=knows["name"], postcode=knows["postcode"])
         candidates = json.loads(found).get("customer_ids", [])
-    cid = None
     for candidate in candidates:
         (out,) = yield _call(
             "verify_identity", customer_id=candidate, birth_date=knows["birth_date"].isoformat()
@@ -437,3 +533,49 @@ def run_demonstrator(task_seed: int, variant: int = 0) -> tuple[StromdeskEnv, li
         except StopIteration:  # the script ended on a tool call: close without a message
             env._finish(None)
             return env, messages
+
+
+def run_by_ear(
+    task_seeds: Sequence[int],
+    voice: Callable[[Sequence[VoiceRequest]], list[str]],
+    retries: int = 2,
+    variant: int = 0,
+) -> list[tuple[StromdeskEnv, list[dict[str, Any]]]]:
+    """Play tasks with the demonstrator over the voice channel, all in step.
+
+    The caller is identified from the transcripts alone. The values of the request still come
+    from the task: use `listen.misheard_request` to find the episodes where the agent could not
+    have heard them, and leave those out of training data and of the voice ceiling.
+    """
+    played = [start(s, voice=True) for s in task_seeds]
+    for (env, messages), heard in zip(
+        played, voice([env._opening_request() for env, _ in played]), strict=True
+    ):
+        env._hear_opening(heard)
+        messages[1]["content"] = heard
+
+    def episode(env: StromdeskEnv, messages: list[dict[str, Any]]):
+        rng = random.Random(f"demonstrator-{env.task.seed}-{variant}")
+        script = _script(env.task, rng, messages[1]["content"], retries)
+        turn = next(script)
+        while True:
+            before = len(messages)
+            if (yield from turn_steps(env, messages, turn)):
+                return
+            try:
+                turn = script.send([m["content"] for m in messages[before:] if m["role"] == "tool"])
+            except StopIteration:
+                env._finish(None)
+                return
+
+    running = [episode(env, messages) for env, messages in played]
+    answers: dict[int, str | None] = dict.fromkeys(range(len(running)))
+    while answers:
+        waiting: dict[int, VoiceRequest] = {}
+        for i, answer in answers.items():
+            try:
+                waiting[i] = running[i].send(answer)
+            except StopIteration:
+                continue
+        answers = dict(zip(waiting, voice(list(waiting.values())), strict=True)) if waiting else {}
+    return played

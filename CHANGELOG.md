@@ -9,6 +9,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Demonstrator (`demonstrator.py`): a scripted agent that plays every task through the episode runner using only what it has been told, for SFT data; grounding check (`grounding.py`) that finds tool-call values the agent had not seen. Scores 1.0 and is grounded on 2,000 train tasks × 3 phrasings.
 - SFT pipeline: `sft.py` (conversations in the evaluation's exact chat format, loss on the agent's turns only, checked against the generation prompt), `make_dataset.py` (3,000 demonstrator conversations from train seeds, statistics in `docs/results/stage4/`), `train_sft.py` (LoRA in fp16 with logits only at trained positions, 5.2 GiB at 3,300 tokens), `merge_adapter.py` (adapter folded into the base checkpoint for vLLM, verified against base + adapter). `run_eval.py` evaluates merged models and records the adapter.
 - ADR-0021 (SFT data and training) and EXP-014: SFT of Qwen3.5-2B on 3,000 demonstrator conversations passes 98.2 % of dev tasks (zero-shot 16.6 %) and 72.8 % by voice. `scripts/sft/gate_report.py` compares an SFT run with the zero-shot run task by task and sorts voice-only failures by cause. Stage 4 gate met.
+- Demonstrator by ear (`run_by_ear`, `voice/listen.py`): identifies the caller from transcripts only, restores the format of customer numbers, asks again, and falls back to the meter number; `make_dataset.py --voice` builds voice training data with it (ADR-0022). `scripts/voice/voice_ceiling.py` and EXP-015: 90.2 % of quick dev is reachable by voice under v0.1.
+
+### Fixed
+
+- EXP-014: the split of failed identity checks (20 with only the letter wrong, 14 misheard; published as 12 / 22) and a wrong statement that a repeated answer is transcribed the same way.
 
 ## [v0.1] - 2026-12-14
 

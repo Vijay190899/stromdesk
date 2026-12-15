@@ -10,6 +10,11 @@ the file's sha256 are committed:
 
     uv run python scripts/sft/make_dataset.py --n 3000 \
         --out ~/data/sft/demo-v1.jsonl --stats docs/results/stage4/sft-data-demo-v1.json
+
+With `--voice`, the demonstrator hears the caller over the voice channel and identifies them
+from the transcripts, asking again up to `--retries` times (EXP-015). Episodes in which a value
+of the request was lost on the line are dropped, because a model trained on them would learn to
+invent it; seeds are played until `--n` conversations are kept.
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ from pathlib import Path
 
 MODEL = "Qwen/Qwen3.5-2B"
 REVISION = "15852e8c16360a2fea060d615a32b45270f8a8fc"
+CHUNK = 250  # voice: tasks played in step
 
 
 def main() -> None:
@@ -31,6 +37,9 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=3000, help="number of train tasks")
     parser.add_argument("--skip", type=int, default=0, help="start after this many train seeds")
     parser.add_argument("--variant", type=int, default=0, help="demonstrator phrasing variant")
+    parser.add_argument("--voice", action="store_true", help="play over the voice channel")
+    parser.add_argument("--retries", type=int, default=2, help="voice: how often to ask again")
+    parser.add_argument("--voice-cache", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--stats", type=Path, required=True)
     args = parser.parse_args()
@@ -38,9 +47,46 @@ def main() -> None:
     from transformers import AutoTokenizer
 
     from stromdesk import splits
-    from stromdesk.demonstrator import run_demonstrator
+    from stromdesk.demonstrator import run_by_ear, run_demonstrator
     from stromdesk.grounding import ungrounded
     from stromdesk.sft import encode, openai_chat, tool_schemas
+    from stromdesk.voice.channel import VoiceChannel
+    from stromdesk.voice.listen import misheard_request
+
+    played = Counter()
+    repaired: Counter = Counter()  # values that differ from the transcript's spelling
+
+    def by_text():
+        for seed in splits.train_seeds(args.skip + args.n)[args.skip :]:
+            env, messages = run_demonstrator(seed, args.variant)
+            if env.result.reward != 1.0 or ungrounded(messages):
+                raise SystemExit(f"demonstrator failed on train seed {seed}")
+            played["tasks"] += 1
+            yield seed, env, messages
+
+    def by_voice():
+        worker = Path(__file__).resolve().parents[1] / "voice" / "worker.py"
+        seeds = splits.train_seeds(args.skip + 2 * args.n)[args.skip :]
+        kept = 0
+        with VoiceChannel.local(worker, cache=args.voice_cache) as channel:
+            for start in range(0, len(seeds), CHUNK):
+                chunk = seeds[start : start + CHUNK]
+                for seed, (env, messages) in zip(
+                    chunk, run_by_ear(chunk, channel, args.retries, args.variant), strict=True
+                ):
+                    played["tasks"] += 1
+                    if misheard_request(env.task, messages[1]["content"]):
+                        played["dropped: request misheard"] += 1
+                    elif env.result.reward != 1.0:
+                        played["dropped: caller not identified"] += 1
+                    else:
+                        repaired.update(key for _, key, _ in ungrounded(messages))
+                        yield seed, env, messages
+                        kept += 1
+                        if kept == args.n:
+                            return
+                print(dict(played), flush=True)
+        raise SystemExit("not enough usable voice episodes")
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     tools = tool_schemas()
@@ -52,10 +98,7 @@ def main() -> None:
     }
     tokens, trained, turns = [], [], []
     with args.out.open("w", encoding="utf-8") as f:
-        for seed in splits.train_seeds(args.skip + args.n)[args.skip :]:
-            env, messages = run_demonstrator(seed, args.variant)
-            if env.result.reward != 1.0 or ungrounded(messages):
-                raise SystemExit(f"demonstrator failed on train seed {seed}")
+        for seed, env, messages in by_voice() if args.voice else by_text():
             chat = openai_chat(messages)
             enc = encode(tokenizer, chat, tools)
             t = env.task
@@ -77,13 +120,22 @@ def main() -> None:
         }
 
     stats = {
-        "dataset": "demonstrator trajectories, scripted customer, text",
+        "dataset": "demonstrator trajectories, scripted customer, "
+        + ("voice" if args.voice else "text"),
         "date": date.today().isoformat(),
         "split": "train",
-        "seeds": f"train seeds {args.skip} to {args.skip + args.n - 1} (splits.train_seeds order)",
+        "seeds": f"train seeds {args.skip} to {args.skip + played['tasks'] - 1} "
+        "(splits.train_seeds order)",
         "variant": args.variant,
         "n_conversations": args.n,
         "all_reward_1_and_grounded": True,
+        "voice": {
+            "retries": args.retries,
+            "played": dict(played),
+            "values_not_spelled_as_heard": dict(repaired),
+        }
+        if args.voice
+        else None,
         "tokenizer": f"{MODEL}@{REVISION}",
         "tokens_per_conversation": summary(tokens),
         "trained_tokens_per_conversation": summary(trained),

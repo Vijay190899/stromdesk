@@ -71,8 +71,8 @@ The intervals do not overlap: **the gate is passed.** By intent the SFT model sc
 
 | Cause | Tasks |
 |---|---|
-| Identity check failed and the model ended the call after one try: ID or birth date misheard | 22 |
-| Same, ID heard without its letter (`6034714` for `K-6034714`) | 12 |
+| Identity check failed and the model ended the call after one try: all digits and the birth date readable, only the letter wrong or missing (`A9462643`, `6034714` for `K-6034714`) | 20 |
+| Same, a digit of the ID or the birth date misheard | 14 |
 | Wrong name searched (C6, the customer gives name and postcode instead of an ID) | 21 |
 | Wrong postcode searched | 7 |
 | Wrong value written: address of the new home (street, house number, postcode, city) | 28 |
@@ -82,7 +82,9 @@ The intervals do not overlap: **the gate is passed.** By intent the SFT model sc
 
 The text–voice gap report agrees: on the 84 tasks where a measured value (ID, date, number, IBAN, postcode) was misheard, voice pass@1 is 29.8 % against 95.2 % as text; on the other 416 it is 81.5 % against 98.6 %, because names, streets, cities and account holders are not in the entity metric but are misheard too. English is hit hardest (−38.5 points), where an English recogniser hears German names and street names.
 
-Two behaviours explain most of it. First, in the demonstrations every value arrives correct, so the model copies what it hears and never checks it. Second, the only failed identity check in the training data is C1, where the caller really cannot verify and the correct move is to end the call; the model learned "one failed check, end the call" and applies it to misheard IDs too. Whether a repair could work under v0.1 is not yet known: the scripted customer confirms any read-back ("Yes, that's right") and, when asked again, may repeat itself in the same words, which the cached voice channel transcribes the same way.
+Two behaviours explain most of it. First, in the demonstrations every value arrives correct, so the model copies what it hears and never checks it. Second, the only failed identity check in the training data is C1, where the caller really cannot verify and the correct move is to end the call; the model learned "one failed check, end the call" and applies it to misheard IDs too. Whether a repair can work under v0.1 is measured in [EXP-015](EXP-015-voice-ceiling.md).
+
+*Corrected on 2026-12-15 (EXP-015).* The first version of this page split the failed identity checks 22 / 12, counting only IDs that began with a digit as "letter missing"; `A9462643` was counted as misheard although all its digits are right. The split above was recounted from the transcripts. It also said that a repeated answer is transcribed the same way. That is wrong: the line noise is seeded by the position in the conversation, so asking again gives a new transcript.
 
 **Training was stable and cheap.** The validation loss follows the training loss to the end (0.018 vs 0.017), so one epoch over 3,000 conversations did not overfit in loss terms. The loss tells nothing about the arithmetic failures: 7.9 % of tokens are trained and the end dates are a handful of them.
 
