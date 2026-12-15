@@ -7,7 +7,7 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-2E7D5B"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB">
   <img alt="Status: building in public" src="https://img.shields.io/badge/status-building%20in%20public-F08A34">
-  <img alt="Stage 3 of 6: voice" src="https://img.shields.io/badge/stage-3%20of%206%20·%20voice-173A5C">
+  <img alt="Stage 4 of 6: SFT" src="https://img.shields.io/badge/stage-4%20of%206%20·%20SFT-173A5C">
   <img alt="Languages: German, English" src="https://img.shields.io/badge/languages-DE%20·%20EN-555">
   <img alt="Modalities: text, voice" src="https://img.shields.io/badge/modalities-text%20·%20voice-555">
   <a href="https://github.com/Vijay190899/stromdesk/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Vijay190899/stromdesk"></a>
@@ -20,7 +20,7 @@
 **stromdesk** is an open reinforcement-learning environment, a benchmark, and a small trained model for one job: serving the customers of a fictional German electricity supplier, by chat or by phone, in German or English, while following the rules a real supplier has to follow.
 
 > [!NOTE]
-> **Building in public.** The environment (stage 1), benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) with its first baselines (stage 2) and the voice track with its baselines (stage 3) are done. No model has been trained yet; supervised fine-tuning (stage 4) is next. Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
+> **Building in public.** The environment (stage 1), benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) with its first baselines (stage 2) and the voice track with its baselines (stage 3) are done. Supervised fine-tuning (stage 4) has met its gate: a LoRA-trained Qwen3.5-2B passes 98.2 % of dev tasks as text, against 16.6 % untrained, and 72.8 % by voice. Training on misheard values (the rest of stage 4) is next, then multi-turn RL (stage 5). Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
 
 ## Why
 
@@ -36,7 +36,7 @@
 | Environment | `stromdesk-gym` | Simulated supplier back office: customers, contracts, meters, readings, instalments; tools; numbered policy clauses; seeded task generator; oracle solver; scorer | Built: spec v0.1 implemented, oracle solves every task ([spec](docs/ENVIRONMENT_SPEC.md), [reward audit](docs/REWARD_AUDIT.md)) |
 | Benchmark | `stromdesk-bench` | Versioned task splits, floors (do-nothing, refuse-all, random), a leaderboard of open models, text and voice tracks | Splits frozen, harness and floors built, four zero-shot baselines measured ([results](docs/results/README.md)); v0.1 tagged with the scripted customer, LLM customer planned for v0.2 ([ADR-0020](docs/adr/0020-v0-1-with-scripted-customer.md)) |
 | Voice track | — | Customer turns rendered with licence-clean TTS voices, passed through a simulated phone line, transcribed by ASR | Built and measured ([voice](docs/VOICE.md), [ADR-0018](docs/adr/0018-voice-channel.md), [EXP-013](docs/experiments/EXP-013-voice-baselines.md)): entity accuracy 95 % German, 87 % English; no measurable text–voice gap for the zero-shot baselines |
-| Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | Next: SFT in stage 4 |
+| Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | SFT gate met (stage 4); voice robustness next, then GRPO |
 
 ## How it works
 
@@ -69,7 +69,7 @@ Details: [architecture](docs/ARCHITECTURE.md) · [environment specification](doc
 | 1 · Environment | Database, tools, policies, task generator, oracle, scorer, floors | Oracle scores 1.0 on every task; refuse-all scores ≤ 25% | ✅ done |
 | 2 · Benchmark v0.1 | Frozen splits, evaluation harness, open-model leaderboard (text) | Variance across seeds measured; v0.1 tagged | ✅ done |
 | 3 · Voice | TTS → phone line → ASR pipeline, ASR-noisy transcripts, voice track | Voice-track baselines with entity accuracy | ✅ done |
-| 4 · SFT | Supervised fine-tuning on oracle and filtered teacher trajectories | Beats zero-shot on dev with non-overlapping 95% CIs | ⚪ |
+| 4 · SFT | LoRA fine-tuning on grounded demonstrations, then the model's own filtered trajectories ([ADR-0021](docs/adr/0021-sft-data-and-training.md)) | Beats zero-shot on dev with non-overlapping 95% CIs | 🔄 gate met (98.2 % vs 16.6 %); voice data next |
 | 5 · GRPO | Multi-turn RL with code-checked rewards, ablations | Improvement over SFT, or a documented null result | ⚪ |
 | 6 · Release | Analysis, quantised serving, cost and latency, model and dataset cards | Artefacts on Hugging Face; write-up | ⚪ |
 
@@ -77,7 +77,18 @@ The full plan, with schedule, cut lines and budget, is in [docs/PLAN.md](docs/PL
 
 ## Results
 
-Zero-shot open models on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks, scripted customer, greedy decoding. Pass@1 with 95 % bootstrap intervals. Nothing is trained yet.
+Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap intervals.
+
+**Stage 4: supervised fine-tuning** ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)). Qwen3.5-2B with a LoRA adapter trained on 3,000 conversations of a grounded demonstrator ([ADR-0021](docs/adr/0021-sft-data-and-training.md)), one epoch, 3.6 h on the RTX 2070. Text on full dev (1,000 tasks), voice on quick dev (500 tasks):
+
+| System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
+|---|---|---|---|---|---|
+| Qwen3.5-2B + SFT (demo-v1) | 98.3 % | 97.9 % | **98.2 %** [97.3, 99.0] | 72.8 % [69.0, 76.6] | 1.0 % |
+| Qwen3.5-2B, zero-shot | 18.5 % | 12.0 % | 16.6 % [14.3, 18.9] | 16.0 % [12.8, 19.2] | 24.6 % |
+
+The trained model gains 81.6 points over the same model untrained (paired, [79.2, 84.0]). Its text failures are all arithmetic: earliest cancellation dates and instalment limits. By voice it loses 25 points against text on the same tasks, because it acts on whatever it hears and never asks again. With the scripted customer the text track is close to saturated; the model-played customer of v0.2 is the harder test.
+
+**Stages 2 and 3: zero-shot baselines** on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks:
 
 | System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
 |---|---|---|---|---|---|
@@ -111,14 +122,14 @@ No zero-shot model beats doing nothing: they act without verifying, and the Qwen
 ```text
 stromdesk/
 ├── src/stromdesk/        # environment package (stromdesk-gym), evaluation, voice track
-├── scripts/              # evaluation, benchmark, voice worker, stage checks
+├── scripts/              # evaluation, benchmark, voice worker, SFT, stage checks
 ├── tests/                # unit and property tests
 ├── docs/                 # plan, architecture, specs, ADRs, experiments, failures, results
 ├── assets/               # images used by the documentation
 └── .github/              # CI, issue and pull-request templates
 ```
 
-Training code is added in stages 4 and 5, with its own ADRs.
+SFT code (data, training loop, adapter merge) is in `scripts/sft/` ([ADR-0021](docs/adr/0021-sft-data-and-training.md)); GRPO follows in stage 5.
 
 ## Development
 

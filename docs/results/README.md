@@ -4,6 +4,10 @@ Machine-readable result files (`*.json`) written by the evaluation harness, and 
 
 ## Summary
 
+**Stage 4 (SFT).** Qwen3.5-2B + LoRA trained on 3,000 demonstrator conversations ([EXP-014](../experiments/EXP-014-sft-demonstrator.md)). Full dev, text: **98.2 %** [97.3, 99.0] against 16.6 % [14.3, 18.9] for the same model zero-shot, +81.6 points paired [79.2, 84.0] ([gate-demo-v1.json](stage4/gate-demo-v1.json)); critical violations 1.0 % against 24.6 %. Quick dev, voice: 72.8 % [69.0, 76.6], −25.2 points against text on the same tasks ([text-voice-gap-sft.json](stage4/text-voice-gap-sft.json)). Run files: [dev-sft-demo-v1.json](stage4/dev-sft-demo-v1.json), [dev1000-qwen3.5-2b.json](stage4/dev1000-qwen3.5-2b.json), [voice-dev-sft-demo-v1.json](stage4/voice-dev-sft-demo-v1.json); training [sft-train-demo-v1.json](stage4/sft-train-demo-v1.json); merge check [merge-demo-v1.json](stage4/merge-demo-v1.json).
+
+**Stages 2 and 3 (zero-shot).**
+
 pass@1 on quick dev (the first 500 dev tasks, EXP-011), zero-shot, scripted customer. On full dev (1,000 tasks) doing nothing scores 17.9 % ([floors-dev.json](stage2/floors-dev.json)). Overall pass@1 with 95 % bootstrap intervals and the paired comparison with doing nothing are in [EXP-008](../experiments/EXP-008-zero-shot-qwen35-2b-dev.md) and [EXP-009](../experiments/EXP-009-zero-shot-baselines-dev.md). Voice: the same 500 tasks heard over a simulated phone line ([EXP-013](../experiments/EXP-013-voice-baselines.md), paired text–voice comparison in [text-voice-gap.json](stage3/text-voice-gap.json)); the voice pipeline check is [EXP-012](../experiments/EXP-012-voice-pipeline-check.md). Critical violations are shown text / voice; on the voice track they fall partly because misheard IDs and names make lookups fail, so read them with pass@1 (EXP-013).
 
 | Model | Benchmark version | Split | Text all | Text DE | Text EN | Voice DE | Voice EN | Critical violations | File |

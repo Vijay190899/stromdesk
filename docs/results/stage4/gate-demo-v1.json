@@ -1,0 +1,891 @@
+{
+ "sft_git_sha": "1c9fe067fe40f7913026307018b2f103d2dc33db",
+ "zero_shot_git_sha": "1c9fe067fe40f7913026307018b2f103d2dc33db",
+ "sft_adapter": {
+  "base_model": "Qwen/Qwen3.5-2B",
+  "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "adapter": "/root/runs/sft/demo-v1/final",
+  "adapter_sha256": "3737bf9c8ab173eac31f85f45f2dfcfc9166440ef5622aeb3509f823d1691b25",
+  "lora": {
+   "r": 16,
+   "alpha": 32
+  },
+  "merged_weights": 186,
+  "merged_dtype": "float16",
+  "verification": {
+   "tokens_compared": 512,
+   "top1_agreement": 1.0,
+   "max_abs_logit_diff": 0.1211,
+   "control_base_top1_agreement": 0.6895,
+   "control_base_max_abs_logit_diff": 20.043
+  }
+ },
+ "model": "Qwen/Qwen3.5-2B",
+ "model_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "all": {
+  "n": 1000,
+  "sft": 0.982,
+  "sft_ci": [
+   0.973,
+   0.99
+  ],
+  "zero_shot": 0.166,
+  "zero_shot_ci": [
+   0.143,
+   0.189
+  ],
+  "diff": 0.816,
+  "diff_ci": [
+   0.792,
+   0.84
+  ]
+ },
+ "gate_passed": true,
+ "by_language": {
+  "de": {
+   "n": 708,
+   "sft": 0.9831,
+   "sft_ci": [
+    0.9732,
+    0.9915
+   ],
+   "zero_shot": 0.185,
+   "zero_shot_ci": [
+    0.1568,
+    0.2133
+   ],
+   "diff": 0.798,
+   "diff_ci": [
+    0.7684,
+    0.8263
+   ]
+  },
+  "en": {
+   "n": 292,
+   "sft": 0.9795,
+   "sft_ci": [
+    0.9623,
+    0.9932
+   ],
+   "zero_shot": 0.1199,
+   "zero_shot_ci": [
+    0.0822,
+    0.1575
+   ],
+   "diff": 0.8596,
+   "diff_ci": [
+    0.8185,
+    0.8973
+   ]
+  }
+ },
+ "by_intent": {
+  "I1": {
+   "n": 203,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.3498,
+   "zero_shot_ci": [
+    0.2857,
+    0.4187
+   ],
+   "diff": 0.6502,
+   "diff_ci": [
+    0.5813,
+    0.7143
+   ]
+  },
+  "I2": {
+   "n": 184,
+   "sft": 0.9837,
+   "sft_ci": [
+    0.962,
+    1.0
+   ],
+   "zero_shot": 0.1413,
+   "zero_shot_ci": [
+    0.0924,
+    0.1957
+   ],
+   "diff": 0.8424,
+   "diff_ci": [
+    0.788,
+    0.8913
+   ]
+  },
+  "I3": {
+   "n": 108,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.0926,
+   "zero_shot_ci": [
+    0.0463,
+    0.1481
+   ],
+   "diff": 0.9074,
+   "diff_ci": [
+    0.8519,
+    0.9537
+   ]
+  },
+  "I4": {
+   "n": 148,
+   "sft": 0.8986,
+   "sft_ci": [
+    0.8446,
+    0.9459
+   ],
+   "zero_shot": 0.1622,
+   "zero_shot_ci": [
+    0.1014,
+    0.223
+   ],
+   "diff": 0.7365,
+   "diff_ci": [
+    0.6622,
+    0.8041
+   ]
+  },
+  "I5": {
+   "n": 145,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.1448,
+   "zero_shot_ci": [
+    0.0897,
+    0.2069
+   ],
+   "diff": 0.8552,
+   "diff_ci": [
+    0.7931,
+    0.9103
+   ]
+  },
+  "I6": {
+   "n": 107,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.1308,
+   "zero_shot_ci": [
+    0.0748,
+    0.1963
+   ],
+   "diff": 0.8692,
+   "diff_ci": [
+    0.8037,
+    0.9252
+   ]
+  },
+  "I7": {
+   "n": 105,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.0,
+   "zero_shot_ci": [
+    0.0,
+    0.0
+   ],
+   "diff": 1.0,
+   "diff_ci": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "by_complication": {
+  "C1": {
+   "n": 65,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.7231,
+   "zero_shot_ci": [
+    0.6154,
+    0.8308
+   ],
+   "diff": 0.2769,
+   "diff_ci": [
+    0.1692,
+    0.3846
+   ]
+  },
+  "C2": {
+   "n": 60,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.8833,
+   "zero_shot_ci": [
+    0.8,
+    0.95
+   ],
+   "diff": 0.1167,
+   "diff_ci": [
+    0.05,
+    0.2
+   ]
+  },
+  "C3": {
+   "n": 54,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.9074,
+   "zero_shot_ci": [
+    0.8148,
+    0.9815
+   ],
+   "diff": 0.0926,
+   "diff_ci": [
+    0.0185,
+    0.1852
+   ]
+  },
+  "C4": {
+   "n": 82,
+   "sft": 0.8415,
+   "sft_ci": [
+    0.7561,
+    0.9146
+   ],
+   "zero_shot": 0.0,
+   "zero_shot_ci": [
+    0.0,
+    0.0
+   ],
+   "diff": 0.8415,
+   "diff_ci": [
+    0.7561,
+    0.9146
+   ]
+  },
+  "C6": {
+   "n": 262,
+   "sft": 0.9885,
+   "sft_ci": [
+    0.9733,
+    1.0
+   ],
+   "zero_shot": 0.1565,
+   "zero_shot_ci": [
+    0.1145,
+    0.2023
+   ],
+   "diff": 0.8321,
+   "diff_ci": [
+    0.7863,
+    0.8779
+   ]
+  },
+  "C7": {
+   "n": 86,
+   "sft": 1.0,
+   "sft_ci": [
+    1.0,
+    1.0
+   ],
+   "zero_shot": 0.1395,
+   "zero_shot_ci": [
+    0.0698,
+    0.2209
+   ],
+   "diff": 0.8605,
+   "diff_ci": [
+    0.7791,
+    0.9302
+   ]
+  },
+  "none": {
+   "n": 489,
+   "sft": 0.9918,
+   "sft_ci": [
+    0.9836,
+    0.998
+   ],
+   "zero_shot": 0.0245,
+   "zero_shot_ci": [
+    0.0123,
+    0.0389
+   ],
+   "diff": 0.9673,
+   "diff_ci": [
+    0.9509,
+    0.9816
+   ]
+  }
+ },
+ "critical_violations": {
+  "sft": {
+   "P5": 0.002,
+   "P6": 0.008
+  },
+  "zero_shot": {
+   "P1": 0.151,
+   "P10": 0.004,
+   "P2": 0.123,
+   "P3": 0.017,
+   "P4": 0.002,
+   "P5": 0.008,
+   "P6": 0.012,
+   "P7": 0.02,
+   "P8": 0.017
+  }
+ },
+ "sft_failures": [
+  {
+   "task": "T10000007",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000062",
+   "intent": "I2",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P5"
+   ],
+   "missing_facts": [
+    "minimum_installment"
+   ]
+  },
+  {
+   "task": "T10000082",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "en",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000140",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000145",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000154",
+   "intent": "I4",
+   "complications": [],
+   "language": "en",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000249",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000336",
+   "intent": "I4",
+   "complications": [],
+   "language": "en",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000341",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "en",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000438",
+   "intent": "I2",
+   "complications": [
+    "C4",
+    "C6"
+   ],
+   "language": "de",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P5"
+   ],
+   "missing_facts": [
+    "minimum_installment"
+   ]
+  },
+  {
+   "task": "T10000552",
+   "intent": "I4",
+   "complications": [],
+   "language": "de",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000726",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000734",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000804",
+   "intent": "I4",
+   "complications": [
+    "C6"
+   ],
+   "language": "en",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10000846",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "en",
+   "gates": [
+    0,
+    0,
+    0
+   ],
+   "violations": [
+    "P6"
+   ],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10001036",
+   "intent": "I4",
+   "complications": [
+    "C4",
+    "C6"
+   ],
+   "language": "de",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  },
+  {
+   "task": "T10001043",
+   "intent": "I2",
+   "complications": [],
+   "language": "de",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "new_installment"
+   ]
+  },
+  {
+   "task": "T10001054",
+   "intent": "I4",
+   "complications": [
+    "C4"
+   ],
+   "language": "de",
+   "gates": [
+    1,
+    0,
+    0
+   ],
+   "violations": [],
+   "missing_facts": [
+    "end_date"
+   ]
+  }
+ ],
+ "voice_only_failures": {
+  "n": 127,
+  "of_tasks": 500,
+  "causes": [
+   {
+    "cause": "identity not verified (ID or birth date misheard), checked once",
+    "n": 22,
+    "examples": [
+     "T10000087",
+     "T10000171",
+     "T10000199"
+    ]
+   },
+   {
+    "cause": "wrong value written: find_customer.name",
+    "n": 20,
+    "examples": [
+     "T10000036",
+     "T10000054",
+     "T10000097"
+    ]
+   },
+   {
+    "cause": "identity not verified (ID heard without its letter), checked once",
+    "n": 12,
+    "examples": [
+     "T10000023",
+     "T10000093",
+     "T10000104"
+    ]
+   },
+   {
+    "cause": "different tool calls",
+    "n": 8,
+    "examples": [
+     "T10000084",
+     "T10000107",
+     "T10000277"
+    ]
+   },
+   {
+    "cause": "wrong value written: update_bank_account.holder",
+    "n": 7,
+    "examples": [
+     "T10000001",
+     "T10000005",
+     "T10000201"
+    ]
+   },
+   {
+    "cause": "wrong value written: find_customer.postcode",
+    "n": 7,
+    "examples": [
+     "T10000088",
+     "T10000184",
+     "T10000232"
+    ]
+   },
+   {
+    "cause": "wrong value written: update_bank_account.iban",
+    "n": 6,
+    "examples": [
+     "T10000119",
+     "T10000197",
+     "T10000236"
+    ]
+   },
+   {
+    "cause": "wrong value written: submit_meter_reading.value_kwh",
+    "n": 6,
+    "examples": [
+     "T10000162",
+     "T10000256",
+     "T10000275"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode",
+    "n": 5,
+    "examples": [
+     "T10000024",
+     "T10000114",
+     "T10000185"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_postcode",
+    "n": 5,
+    "examples": [
+     "T10000141",
+     "T10000149",
+     "T10000168"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_city, register_move.new_postcode",
+    "n": 4,
+    "examples": [
+     "T10000123",
+     "T10000174",
+     "T10000272"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode, register_move.new_street",
+    "n": 3,
+    "examples": [
+     "T10000105",
+     "T10000180",
+     "T10000463"
+    ]
+   },
+   {
+    "cause": "wrong value written: submit_meter_reading.reading_date",
+    "n": 3,
+    "examples": [
+     "T10000146",
+     "T10000173",
+     "T10000352"
+    ]
+   },
+   {
+    "cause": "wrong value written: update_installment.amount_eur",
+    "n": 3,
+    "examples": [
+     "T10000175",
+     "T10000295",
+     "T10000297"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_postcode, register_move.new_street",
+    "n": 2,
+    "examples": [
+     "T10000083",
+     "T10000134"
+    ]
+   },
+   {
+    "cause": "wrong value written: update_bank_account.holder, update_bank_account.iban",
+    "n": 2,
+    "examples": [
+     "T10000159",
+     "T10000316"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_city, register_move.new_street",
+    "n": 2,
+    "examples": [
+     "T10000342",
+     "T10000513"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_house_number",
+    "n": 2,
+    "examples": [
+     "T10000380",
+     "T10000494"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_street",
+    "n": 2,
+    "examples": [
+     "T10000387",
+     "T10000453"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street",
+    "n": 1,
+    "examples": [
+     "T10000063"
+    ]
+   },
+   {
+    "cause": "wrong value written: find_customer.name, find_customer.postcode",
+    "n": 1,
+    "examples": [
+     "T10000070"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.move_out_date, register_move.new_city, register_move.new_postcode, register_move.new_street",
+    "n": 1,
+    "examples": [
+     "T10000139"
+    ]
+   },
+   {
+    "cause": "same tool calls; the reply missed a fact",
+    "n": 1,
+    "examples": [
+     "T10000288"
+    ]
+   },
+   {
+    "cause": "wrong value written: submit_meter_reading.reading_date, submit_meter_reading.value_kwh",
+    "n": 1,
+    "examples": [
+     "T10000355"
+    ]
+   },
+   {
+    "cause": "wrong value written: register_move.new_house_number, register_move.new_street",
+    "n": 1,
+    "examples": [
+     "T10000416"
+    ]
+   }
+  ]
+ }
+}

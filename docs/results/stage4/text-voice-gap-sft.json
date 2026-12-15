@@ -1,0 +1,143 @@
+{
+ "Qwen3.5-2B SFT demo-v1": {
+  "voice_git_sha": "1c9fe067fe40f7913026307018b2f103d2dc33db",
+  "text_git_sha": "1c9fe067fe40f7913026307018b2f103d2dc33db",
+  "wall_seconds": {
+   "text": 3275.2,
+   "voice": 1898.8
+  },
+  "all": {
+   "n": 500,
+   "pass1_text": 0.98,
+   "pass1_voice": 0.728,
+   "pass1_voice_ci": [
+    0.69,
+    0.766
+   ],
+   "pass1_diff": {
+    "diff": -0.252,
+    "ci": [
+     -0.29,
+     -0.216
+    ],
+    "p_le_0": 1.0
+   },
+   "only_text_passes": 127,
+   "only_voice_passes": 1,
+   "policy_gate_fail_text": 0.012,
+   "policy_gate_fail_voice": 0.028,
+   "policy_gate_fail_diff": {
+    "diff": 0.016,
+    "ci": [
+     0.004,
+     0.03
+    ],
+    "p_le_0": 0.0098
+   },
+   "failed_tool_calls": {
+    "text": 3,
+    "voice": 8
+   },
+   "entity_accuracy": 0.9368,
+   "entity_n": 1424
+  },
+  "de": {
+   "n": 357,
+   "pass1_text": 0.9832,
+   "pass1_voice": 0.7843,
+   "pass1_voice_ci": [
+    0.7423,
+    0.8263
+   ],
+   "pass1_diff": {
+    "diff": -0.1989,
+    "ci": [
+     -0.2381,
+     -0.1569
+    ],
+    "p_le_0": 1.0
+   },
+   "only_text_passes": 72,
+   "only_voice_passes": 1,
+   "policy_gate_fail_text": 0.0112,
+   "policy_gate_fail_voice": 0.0252,
+   "policy_gate_fail_diff": {
+    "diff": 0.014,
+    "ci": [
+     -0.0028,
+     0.0308
+    ],
+    "p_le_0": 0.0589
+   },
+   "failed_tool_calls": {
+    "text": 0,
+    "voice": 1
+   },
+   "entity_accuracy": 0.956,
+   "entity_n": 1001
+  },
+  "en": {
+   "n": 143,
+   "pass1_text": 0.972,
+   "pass1_voice": 0.5874,
+   "pass1_voice_ci": [
+    0.5035,
+    0.6643
+   ],
+   "pass1_diff": {
+    "diff": -0.3846,
+    "ci": [
+     -0.4685,
+     -0.3077
+    ],
+    "p_le_0": 1.0
+   },
+   "only_text_passes": 55,
+   "only_voice_passes": 0,
+   "policy_gate_fail_text": 0.014,
+   "policy_gate_fail_voice": 0.035,
+   "policy_gate_fail_diff": {
+    "diff": 0.021,
+    "ci": [
+     0.0,
+     0.049
+    ],
+    "p_le_0": 0.0482
+   },
+   "failed_tool_calls": {
+    "text": 3,
+    "voice": 7
+   },
+   "entity_accuracy": 0.8913,
+   "entity_n": 423
+  },
+  "entity_hits_by_language_and_kind": {
+   "de/birth_date": "284/297",
+   "de/customer_id": "273/278",
+   "de/end_date": "26/27",
+   "de/iban": "47/51",
+   "de/installment_eur": "64/69",
+   "de/move_out_date": "45/49",
+   "de/postcode": "79/82",
+   "de/reading_date": "73/74",
+   "de/reading_kwh": "66/74",
+   "en/birth_date": "114/124",
+   "en/customer_id": "134/137",
+   "en/end_date": "11/11",
+   "en/iban": "9/18",
+   "en/installment_eur": "22/28",
+   "en/move_out_date": "11/14",
+   "en/postcode": "31/31",
+   "en/reading_date": "23/30",
+   "en/reading_kwh": "22/30"
+  },
+  "misheard_tasks": {
+   "n": 84,
+   "n_in_opening": 53,
+   "pass1_voice": 0.2976,
+   "pass1_text_same_tasks": 0.9524,
+   "pass1_voice_other_tasks": 0.8149,
+   "pass1_text_other_tasks": 0.9856
+  }
+ }
+}

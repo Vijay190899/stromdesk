@@ -2,6 +2,15 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-15 · SFT: 16.6 % → 98.2 % on dev, and a 25-point voice gap (stage 4, issues #28–#31)
+
+- Training data comes from a new grounded demonstrator, not the oracle: the oracle reads hidden facts (it verifies a birth date before the caller has said it), and a model trained on it would learn to invent values. A grounding check confirms that every ID, date and number in a tool call appeared earlier in the conversation; 6,000 practice episodes all score 1.0 and are grounded ([ADR-0021](adr/0021-sft-data-and-training.md)).
+- 3,000 conversations, rendered exactly as the evaluation renders them, with the loss on the agent's turns only (7.9 % of tokens). LoRA r = 16 on Qwen3.5-2B in a plain PyTorch loop that computes logits only where the agent writes: 5.23 GiB peak on the 8 GB card, 3.6 h for one epoch. The default fp16 loss scale overflowed on every step in the smoke run, so nothing was learned; the scaler now starts at 2^10, and no step of the full run was skipped.
+- The adapter is folded into the base checkpoint for vLLM and checked against base + adapter: the same next token at all 512 positions compared; the untrained base agrees at 69 %.
+- Full dev, text: **98.2 % [97.3, 99.0] against 16.6 % [14.3, 18.9]** zero-shot on the same 1,000 tasks, +81.6 points paired. Gate met. The 18 failures are all arithmetic: cancellation end dates (15) and instalment limits (3). See [EXP-014](experiments/EXP-014-sft-demonstrator.md).
+- Voice, quick dev: 72.8 %, 25 points below text on the same tasks (English −38.5). The model copies what it hears and never checks it, and it learned from the C1 demonstrations to end the call after one failed identity check, which it now does when an ID is misheard. 34 of the 127 voice-only failures are that; most of the rest are misheard names, addresses and IBANs written as heard.
+- With the scripted customer the text track is close to saturated. Next: measure the voice ceiling with the demonstrator, then train robustness to misheard values (#32); the model-played customer (#19) becomes the harder test.
+
 ## 2026-12-14 · Benchmark v0.1 tagged (stage 2, issue #22)
 
 - Benchmark v0.1 is tagged with the scripted customer. The LLM-simulated customer moves to v0.2, because the only model that fits on the workstation failed as the caller and a larger one needs a rented GPU ([ADR-0020](adr/0020-v0-1-with-scripted-customer.md), [EXP-010](experiments/EXP-010-llm-customer-validation.md)).
