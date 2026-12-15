@@ -25,3 +25,4 @@ File name: `EXP-NNN-short-slug.md`, numbered in order of creation. Template: [TE
 | [EXP-015](EXP-015-voice-ceiling.md) | The voice ceiling under benchmark v0.1 | 4 | done | An agent that reads the transcript carefully reaches 80.4 %, 90.2 % [87.6, 92.6] when it asks again up to twice (SFT demo-v1: 72.8 %); 29 of 72 "lost" requests were only numbers written oddly; v0.1's customer cannot repeat a request |
 | [EXP-016](EXP-016-sft-voice-data.md) | SFT on text and voice conversations | 4 | done | Criterion missed: voice 82.8 % (+10.0 [7.0, 13.2]), text 96.4 % (−1.8 [−2.9, −0.8], limit −2.0); recoverable voice failures 92 → 43; 15 of 117 allowed instalments refused although the named minimum is right |
 | [EXP-017](EXP-017-sft-training-variance.md) | Run-to-run variance of SFT training | 4 | running | |
+| [EXP-018](EXP-018-model-customer.md) | A larger model as the customer, and the agents measured with it | 4 | planned | |

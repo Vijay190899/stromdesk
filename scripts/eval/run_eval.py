@@ -8,7 +8,8 @@ editable and without dependencies, so vLLM keeps its own pinned versions:
         --model Qwen/Qwen3.5-2B --split dev --out docs/results/stage2/dev-qwen3.5-2b.json
 
 Decoding follows EVAL_PROTOCOL: greedy for pass^1, thinking off, a fixed token cap per
-turn and a turn cap per episode. The scripted customer plays the caller. `--temperature`,
+turn and a turn cap per episode. The scripted customer plays the caller, or with
+`--customer-url` a model behind an OpenAI-compatible server (issue #19). `--temperature`,
 `--top-p` and `--sample-seed` are for variance measurements (issue #22), not for reported
 pass^1 numbers.
 """
@@ -72,8 +73,15 @@ def main() -> None:
     parser.add_argument("--voice-python", default=str(Path.home() / ".venvs/voice/bin/python"))
     parser.add_argument("--voices-dir", default=str(Path.home() / "voices"))
     parser.add_argument("--voice-cache", type=Path, help="transcript cache (JSON lines)")
+    parser.add_argument("--customer-url", help="a model plays the caller: server URL, .../v1")
+    parser.add_argument("--customer-model", help="model name at --customer-url")
+    parser.add_argument("--customer-revision", help="recorded in the report")
+    parser.add_argument("--sim-seed", type=int, default=0, help="seed of the model customer")
+    parser.add_argument("--cost-eur", type=float, default=0, help="rented GPU cost of this run")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.customer_url and not (args.customer_model and args.customer_revision):
+        parser.error("--customer-url needs --customer-model and --customer-revision")
 
     import torch
     import vllm
@@ -90,6 +98,13 @@ def main() -> None:
         args.limit = splits.DEV_QUICK
     if args.limit:
         seeds = seeds[: args.limit]
+    customer = None
+    if args.customer_url:
+        from stromdesk.customer_client import HTTPCustomer
+        from stromdesk.llm_customer import LLMCustomer, audit
+
+        customer = HTTPCustomer(args.customer_url, args.customer_model)
+        customer.check()  # before the agent is loaded
     channel = None
     if args.voice:  # started first, so the ASR model is on the GPU before vLLM takes its share
         from stromdesk.voice.channel import VoiceChannel
@@ -148,8 +163,32 @@ def main() -> None:
         return [next(outs).outputs[0].text if f else "" for f in ok]
 
     start = time.perf_counter()
-    envs = run_batch(seeds, generate, max_turns=args.max_turns, voice=channel)
+    envs = run_batch(
+        seeds,
+        generate,
+        max_turns=args.max_turns,
+        customer_factory=(lambda t: LLMCustomer(t, args.sim_seed)) if customer else None,
+        customer_generate=customer,
+        voice=channel,
+    )
     wall = time.perf_counter() - start
+
+    customer_info = None
+    if customer:
+        audits = [
+            audit(e.task, [(m.role, m.text) for m in e.episode.messages if m.role != "system"])
+            for e in envs
+        ]
+        customer_info = {
+            "model": args.customer_model,
+            "revision": args.customer_revision,
+            "sim_seed": args.sim_seed,
+            "temperature": customer.temperature,
+            "max_tokens": customer.max_tokens,
+            "stats": customer.stats,
+            "episodes_with_leak": sum(bool(a["leaked"]) for a in audits),
+            "episodes_with_invention": sum(bool(a["invented"]) for a in audits),
+        }
 
     report = {
         "git_sha": git_sha(),
@@ -168,7 +207,8 @@ def main() -> None:
             "engine": f"vllm {vllm.__version__}",
             "dtype": "float16",
         },
-        "customer_simulator": "scripted",
+        "customer_simulator": args.customer_model if customer else "scripted",
+        "customer": customer_info,
         "split": args.split,
         "language": "all",
         "modality": "voice" if channel else "text",
@@ -177,7 +217,7 @@ def main() -> None:
         "seeds": f"first {len(seeds)} of the split" if args.limit else "all",
         "hardware": f"{torch.cuda.get_device_name(0)}, {platform.system()}",
         "date": date.today().isoformat(),
-        "cost_eur": 0,
+        "cost_eur": args.cost_eur,
         "wall_seconds": round(wall, 1),
         "generate_calls": stats["generate_calls"],
         "episodes_over_length_budget": stats["too_long"],

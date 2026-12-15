@@ -17,7 +17,7 @@ Status: **v0.1, 2026-12-13.** Decision: [ADR-0010](adr/0010-compute-split.md).
 - fp16 is set explicitly everywhere (`fp16=True`, `dtype=torch.float16`, `compute_type="int8_float16"`); library defaults are never trusted on precision.
 - Dependencies are pinned in `uv.lock`; the rented machines use the same lockfile.
 - Rented runs checkpoint at least every 30 minutes and push LoRA adapters to a private Hugging Face repository.
-- Instances are stopped by a script at the end of each job; no instance runs unattended without an automatic shutdown.
+- Instances are stopped by a script at the end of each job; no instance runs unattended without an automatic shutdown. Procedure: [RENTED_GPU](RENTED_GPU.md).
 
 ## Budget
 

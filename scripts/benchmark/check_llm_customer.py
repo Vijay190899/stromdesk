@@ -15,6 +15,9 @@ environment (ADR-0015):
 
     VLLM_WSL2_ENABLE_PIN_MEMORY=1 ~/.venvs/vllm/bin/python scripts/benchmark/check_llm_customer.py \
         --tasks 100 --out docs/results/stage2/llm-customer-check.json
+
+With `--url` the model runs in an OpenAI-compatible server instead, as in benchmark runs. The
+report ends with the acceptance checks of ADR-0017 (`accepted`).
 """
 
 from __future__ import annotations
@@ -151,29 +154,21 @@ def summarise(envs) -> dict:
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="Qwen/Qwen3.5-2B")
-    parser.add_argument("--tasks", type=int, default=100, help="number of dev tasks")
-    parser.add_argument("--start", type=int, default=0, help="index of the first dev task")
-    parser.add_argument("--sim-seeds", type=int, nargs="+", default=[0, 1, 2])
-    parser.add_argument("--temperature", type=float, default=0.7)
-    parser.add_argument("--max-tokens", type=int, default=160)
-    parser.add_argument("--examples", type=int, default=12, help="conversations kept per seed")
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
+def served(args):
+    from stromdesk.customer_client import HTTPCustomer
 
+    client = HTTPCustomer(args.url, args.model, args.temperature, args.max_tokens)
+    client.check()
+    return client
+
+
+def in_process(args, revision: str):
     from vllm import LLM, SamplingParams
 
-    from stromdesk import splits
-    from stromdesk.customer import ScriptedCustomer
-    from stromdesk.llm_customer import LLMCustomer
-
-    seeds = splits.dev_seeds()[args.start : args.start + args.tasks]
     extra = {"language_model_only": True} if args.model.startswith(MULTIMODAL_PREFIX) else {}
     llm = LLM(
         model=args.model,
-        revision=REVISIONS[args.model],
+        revision=revision,
         dtype="float16",
         max_model_len=8192,
         gpu_memory_utilization=0.8,
@@ -181,11 +176,8 @@ def main() -> None:
         seed=0,
         **extra,
     )
-    calls = Counter()
 
-    def resolve(requests) -> list[str]:
-        calls["generate"] += 1
-        calls["requests"] += len(requests)
+    def generate(requests) -> list[str]:
         params = [
             SamplingParams(temperature=args.temperature, max_tokens=args.max_tokens, seed=r.seed)
             for r in requests
@@ -198,13 +190,72 @@ def main() -> None:
         )
         return [o.outputs[0].text for o in outs]
 
+    return generate
+
+
+def acceptance(scripted: dict, seeds: list[dict], n_tasks: int) -> dict:
+    """The thresholds of ADR-0017, applied to all simulator seeds together."""
+    checks = {}
+    for key, reference in scripted["answer_rate"].items():
+        asked_n = sum(s["asked"][key] for s in seeds)
+        if reference is None or not asked_n:
+            continue
+        rate = sum((s["answer_rate"][key] or 0) * s["asked"][key] for s in seeds) / asked_n
+        checks[f"answers {key}"] = {
+            "value": round(rate, 4),
+            "at_least": round(reference - 0.05, 4),
+            "ok": rate >= reference - 0.05,
+        }
+    language = min((s["language_ok"] or 0) for s in seeds)
+    leaks = sum(s["episodes_with_leak"] for s in seeds)
+    invented = sum(s["episodes_with_invention"] for s in seeds) / (n_tasks * len(seeds))
+    passed = min(s["oracle_pass1"] for s in seeds)
+    checks["language"] = {"value": language, "at_least": 0.98, "ok": language >= 0.98}
+    checks["episodes with a leak"] = {"value": leaks, "at_most": 0, "ok": leaks == 0}
+    checks["episodes with an invention"] = {
+        "value": round(invented, 4),
+        "at_most": 0.01,
+        "ok": invented <= 0.01,
+    }
+    checks["oracle pass@1"] = {"value": passed, "at_least": 1.0, "ok": passed == 1.0}
+    return {"accepted": all(c["ok"] for c in checks.values()), "checks": checks}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default="Qwen/Qwen3.5-2B")
+    parser.add_argument("--tasks", type=int, default=100, help="number of dev tasks")
+    parser.add_argument("--start", type=int, default=0, help="index of the first dev task")
+    parser.add_argument("--sim-seeds", type=int, nargs="+", default=[0, 1, 2])
+    parser.add_argument("--temperature", type=float, default=0.7)
+    parser.add_argument("--max-tokens", type=int, default=160)
+    parser.add_argument("--examples", type=int, default=12, help="conversations kept per seed")
+    parser.add_argument("--url", help="OpenAI-compatible server that serves --model, .../v1")
+    parser.add_argument("--revision", help="model revision (default: the pinned one)")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    revision = args.revision or REVISIONS[args.model]
+
+    from stromdesk import splits
+    from stromdesk.customer import ScriptedCustomer
+    from stromdesk.llm_customer import LLMCustomer
+
+    seeds = splits.dev_seeds()[args.start : args.start + args.tasks]
+    calls = Counter()
+    generate = served(args) if args.url else in_process(args, revision)
+
+    def resolve(requests) -> list[str]:
+        calls["generate"] += 1
+        calls["requests"] += len(requests)
+        return generate(requests)
+
     report = {
         "check": "llm-customer",
         "git_sha": subprocess.run(
             ["git", "rev-parse", "HEAD"], capture_output=True, text=True
         ).stdout.strip(),
         "customer_model": args.model,
-        "customer_revision": REVISIONS[args.model],
+        "customer_revision": revision,
         "decoding": {
             "temperature": args.temperature,
             "max_tokens": args.max_tokens,
@@ -235,9 +286,13 @@ def main() -> None:
         ]
         print(sim, json.dumps(report["llm"][str(sim)]), flush=True)
     report["generate_calls"] = dict(calls)
+    report |= acceptance(report["scripted"], list(report["llm"].values()), len(seeds))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("scripted", json.dumps(report["scripted"]))
+    for name, check in report["checks"].items():
+        print("ok  " if check["ok"] else "FAIL", name, check)
+    print("accepted:", report["accepted"])
 
 
 if __name__ == "__main__":
