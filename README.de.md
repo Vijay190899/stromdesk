@@ -34,11 +34,11 @@
 | 1 · Umgebung | Datenbank, Werkzeuge, Regeln, Aufgabengenerator, Orakel, Bewertung | ✅ fertig |
 | 2 · Benchmark v0.1 | Feste Aufgabensätze, Auswertung, Rangliste offener Modelle (Text) | ✅ fertig |
 | 3 · Sprache | TTS → Telefonleitung → Spracherkennung, Sprachspur | ✅ fertig |
-| 4 · SFT | Überwachtes Feintuning | 🔄 Ziel erreicht, Sprachdaten folgen |
+| 4 · SFT | Überwachtes Feintuning | 🔄 Ziel erreicht; Wiederholungsläufe zu den Sprachdaten laufen |
 | 5 · GRPO | Multi-Turn-RL mit per Code geprüfter Belohnung | ⚪ |
 | 6 · Veröffentlichung | Analyse, Modell- und Datensatzkarten | ⚪ |
 
-Nach dem Feintuning (LoRA, 3.000 Gespräche, 3,6 Stunden auf der RTX 2070) löst Qwen3.5-2B 98,2 % der Dev-Aufgaben im Text, untrainiert 16,6 %; über die Telefonleitung 72,8 %, weil das Modell falsch Verstandenes übernimmt und nicht nachfragt ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)).
+Nach dem Feintuning (LoRA, 3.000 Gespräche, 3,6 Stunden auf der RTX 2070) löst Qwen3.5-2B 98,2 % der Dev-Aufgaben im Text, untrainiert 16,6 %; über die Telefonleitung 72,8 %, weil das Modell falsch Verstandenes übernimmt und nicht nachfragt ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)). Ein zweites Modell, zu zwei Dritteln mit Telefongesprächen trainiert, fragt nach und löst am Telefon 82,8 %, verliert im Text aber 1,8 Punkte (96,4 %) und damit mehr als vorab erlaubt ([EXP-016](docs/experiments/EXP-016-sft-voice-data.md)). Wiederholungsläufe prüfen, ob das an den Daten liegt.
 
 Vor dem Training schlug kein untrainiertes offenes Modell die Strategie „nichts tun“ (18,4 % auf den ersten 500 Dev-Aufgaben; Qwen3.5-2B: 15,8 %). Über die Telefonleitung ändert sich daran nichts Messbares (Qwen3.5-2B: 16,0 %); Werte wie Kundennummern werden auf Deutsch zu 95 %, auf Englisch zu 87 % richtig verstanden. Zahlen: [Ergebnisse](docs/results/README.md).
 

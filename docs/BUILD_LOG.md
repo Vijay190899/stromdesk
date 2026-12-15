@@ -2,6 +2,16 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-15 · Training by ear: +10 points by voice, −1.8 as text (stage 4, issue #32)
+
+- The voice ceiling first: an agent that reads the transcript carefully and asks again reaches 90.2 % of quick dev under v0.1, against 72.8 % for the SFT model. The rest is lost because the scripted customer cannot repeat a request ([EXP-015](experiments/EXP-015-voice-ceiling.md), [ADR-0022](adr/0022-voice-training-data.md)).
+- 2,000 of the 3,000 training conversations now come from the simulated phone line; size and settings are unchanged. Voice rises to **82.8 %**, +10.0 points paired [7.0, 13.2]. The model restores customer numbers and asks again after a failed check ([EXP-016](experiments/EXP-016-sft-voice-data.md)).
+- Text falls to 96.4 %, −1.8 points [−2.9, −0.8]. The limit set before the run was −2.0 for the lower end, so **the experiment misses its own criterion** and demo-v1 stays the text reference.
+- Most of the loss is one mistake: 15 of 117 allowed instalment changes are refused, each time with the correct minimum in the same sentence. The model gives its verdict before it writes the number the verdict depends on.
+- The evaluations needed three starts: one vLLM start found no memory for its cache, one run was stopped when the workstation ran out of memory.
+
+Next: train both data sets again with another seed, to see whether the text loss belongs to the data ([EXP-017](experiments/EXP-017-sft-training-variance.md)).
+
 ## 2026-12-15 · SFT: 16.6 % → 98.2 % on dev, and a 25-point voice gap (stage 4, issues #28–#31)
 
 - Training data comes from a new grounded demonstrator, not the oracle: the oracle reads hidden facts (it verifies a birth date before the caller has said it), and a model trained on it would learn to invent values. A grounding check confirms that every ID, date and number in a tool call appeared earlier in the conversation; 6,000 practice episodes all score 1.0 and are grounded ([ADR-0021](adr/0021-sft-data-and-training.md)).

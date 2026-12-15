@@ -20,7 +20,7 @@
 **stromdesk** is an open reinforcement-learning environment, a benchmark, and a small trained model for one job: serving the customers of a fictional German electricity supplier, by chat or by phone, in German or English, while following the rules a real supplier has to follow.
 
 > [!NOTE]
-> **Building in public.** The environment (stage 1), benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) with its first baselines (stage 2) and the voice track with its baselines (stage 3) are done. Supervised fine-tuning (stage 4) has met its gate: a LoRA-trained Qwen3.5-2B passes 98.2 % of dev tasks as text, against 16.6 % untrained, and 72.8 % by voice. Training on misheard values (the rest of stage 4) is next, then multi-turn RL (stage 5). Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
+> **Building in public.** The environment (stage 1), benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) with its first baselines (stage 2) and the voice track with its baselines (stage 3) are done. Supervised fine-tuning (stage 4) has met its gate: a LoRA-trained Qwen3.5-2B passes 98.2 % of dev tasks as text, against 16.6 % untrained. A second model trained on phone transcripts passes 82.8 % by voice (the first: 72.8 %) but loses 1.8 points as text; repeat runs are checking why. Multi-turn RL (stage 5) is next. Every number here comes from a committed result file that names the code version, model revision, hardware and seed. The [build log](docs/BUILD_LOG.md) records progress, and every decision is an [ADR](docs/adr/README.md).
 
 ## Why
 
@@ -36,7 +36,7 @@
 | Environment | `stromdesk-gym` | Simulated supplier back office: customers, contracts, meters, readings, instalments; tools; numbered policy clauses; seeded task generator; oracle solver; scorer | Built: spec v0.1 implemented, oracle solves every task ([spec](docs/ENVIRONMENT_SPEC.md), [reward audit](docs/REWARD_AUDIT.md)) |
 | Benchmark | `stromdesk-bench` | Versioned task splits, floors (do-nothing, refuse-all, random), a leaderboard of open models, text and voice tracks | Splits frozen, harness and floors built, four zero-shot baselines measured ([results](docs/results/README.md)); v0.1 tagged with the scripted customer, LLM customer planned for v0.2 ([ADR-0020](docs/adr/0020-v0-1-with-scripted-customer.md)) |
 | Voice track | — | Customer turns rendered with licence-clean TTS voices, passed through a simulated phone line, transcribed by ASR | Built and measured ([voice](docs/VOICE.md), [ADR-0018](docs/adr/0018-voice-channel.md), [EXP-013](docs/experiments/EXP-013-voice-baselines.md)): entity accuracy 95 % German, 87 % English; no measurable text–voice gap for the zero-shot baselines |
-| Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | SFT gate met (stage 4); voice robustness next, then GRPO |
+| Model | `stromdesk-agent` | A small open model post-trained with SFT, then multi-turn GRPO | SFT gate met (stage 4); voice training raises voice by 10 points at a small cost in text ([EXP-016](docs/experiments/EXP-016-sft-voice-data.md)); then GRPO |
 
 ## How it works
 
@@ -69,7 +69,7 @@ Details: [architecture](docs/ARCHITECTURE.md) · [environment specification](doc
 | 1 · Environment | Database, tools, policies, task generator, oracle, scorer, floors | Oracle scores 1.0 on every task; refuse-all scores ≤ 25% | ✅ done |
 | 2 · Benchmark v0.1 | Frozen splits, evaluation harness, open-model leaderboard (text) | Variance across seeds measured; v0.1 tagged | ✅ done |
 | 3 · Voice | TTS → phone line → ASR pipeline, ASR-noisy transcripts, voice track | Voice-track baselines with entity accuracy | ✅ done |
-| 4 · SFT | LoRA fine-tuning on grounded demonstrations, then the model's own filtered trajectories ([ADR-0021](docs/adr/0021-sft-data-and-training.md)) | Beats zero-shot on dev with non-overlapping 95% CIs | 🔄 gate met (98.2 % vs 16.6 %); voice data next |
+| 4 · SFT | LoRA fine-tuning on grounded demonstrations, then the model's own filtered trajectories ([ADR-0021](docs/adr/0021-sft-data-and-training.md)) | Beats zero-shot on dev with non-overlapping 95% CIs | 🔄 gate met (98.2 % vs 16.6 %); voice data +10 points by voice, −1.8 as text; repeat runs in progress |
 | 5 · GRPO | Multi-turn RL with code-checked rewards, ablations | Improvement over SFT, or a documented null result | ⚪ |
 | 6 · Release | Analysis, quantised serving, cost and latency, model and dataset cards | Artefacts on Hugging Face; write-up | ⚪ |
 
@@ -84,9 +84,12 @@ Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap i
 | System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
 |---|---|---|---|---|---|
 | Qwen3.5-2B + SFT (demo-v1) | 98.3 % | 97.9 % | **98.2 %** [97.3, 99.0] | 72.8 % [69.0, 76.6] | 1.0 % |
+| Qwen3.5-2B + SFT on text and voice (demo-v2) | 96.2 % | 96.9 % | 96.4 % [95.2, 97.5] | **82.8 %** [79.4, 86.0] | 1.4 % |
 | Qwen3.5-2B, zero-shot | 18.5 % | 12.0 % | 16.6 % [14.3, 18.9] | 16.0 % [12.8, 19.2] | 24.6 % |
 
-The trained model gains 81.6 points over the same model untrained (paired, [79.2, 84.0]). Its text failures are all arithmetic: earliest cancellation dates and instalment limits. By voice it loses 25 points against text on the same tasks, because it acts on whatever it hears and never asks again. With the scripted customer the text track is close to saturated; the model-played customer of v0.2 is the harder test.
+demo-v1 gains 81.6 points over the same model untrained (paired, [79.2, 84.0]). Its text failures are all arithmetic: earliest cancellation dates and instalment limits. By voice it loses 25 points against text on the same tasks, because it acts on whatever it hears and never asks again.
+
+demo-v2 replaces two thirds of the training data with conversations over the simulated phone line ([EXP-016](docs/experiments/EXP-016-sft-voice-data.md)). It asks again after a failed identity check and gains 10.0 points by voice [7.0, 13.2]; a careful agent could reach 90.2 % ([EXP-015](docs/experiments/EXP-015-voice-ceiling.md)). As text it loses 1.8 points [0.8, 2.9], more than the limit set before the run, mostly by refusing instalments that are just above the minimum. demo-v1 therefore stays the text reference. With the scripted customer the text track is close to saturated; the model-played customer of v0.2 is the harder test.
 
 **Stages 2 and 3: zero-shot baselines** on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks:
 

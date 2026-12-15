@@ -31,3 +31,5 @@ The SFT model of EXP-014 was trained on clean text. By voice it copies what it h
 ## Confirmation
 
 EXP-016: voice pass@1 on quick dev rises (paired 95 % interval above zero), and text pass@1 on full dev does not fall by more than 2 points (lower end of the paired interval).
+
+**Outcome (2026-12-15):** voice +10.0 points [+7.0, +13.2], met; text −1.8 points [−2.9, −0.8], not met. The method of this ADR stays; the text loss is examined in [EXP-017](../experiments/EXP-017-sft-training-variance.md).

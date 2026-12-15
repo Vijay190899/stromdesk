@@ -10,6 +10,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - SFT pipeline: `sft.py` (conversations in the evaluation's exact chat format, loss on the agent's turns only, checked against the generation prompt), `make_dataset.py` (3,000 demonstrator conversations from train seeds, statistics in `docs/results/stage4/`), `train_sft.py` (LoRA in fp16 with logits only at trained positions, 5.2 GiB at 3,300 tokens), `merge_adapter.py` (adapter folded into the base checkpoint for vLLM, verified against base + adapter). `run_eval.py` evaluates merged models and records the adapter.
 - ADR-0021 (SFT data and training) and EXP-014: SFT of Qwen3.5-2B on 3,000 demonstrator conversations passes 98.2 % of dev tasks (zero-shot 16.6 %) and 72.8 % by voice. `scripts/sft/gate_report.py` compares an SFT run with the zero-shot run task by task and sorts voice-only failures by cause. Stage 4 gate met.
 - Demonstrator by ear (`run_by_ear`, `voice/listen.py`): identifies the caller from transcripts only, restores the format of customer numbers, asks again, and falls back to the meter number; `make_dataset.py --voice` builds voice training data with it (ADR-0022). `scripts/voice/voice_ceiling.py` and EXP-015: 90.2 % of quick dev is reachable by voice under v0.1.
+- EXP-016: SFT on text and voice conversations (demo-v2). Voice 82.8 % (+10.0 points), text 96.4 % (−1.8 points, beyond the limit set in ADR-0022). `scripts/sft/compare_runs.py` compares two SFT models task by task. EXP-017 (training variance) planned.
 
 ### Fixed
 
