@@ -53,6 +53,7 @@ SFT demo-v1 scores 72.8 % on the same tasks. Of its 136 failures, 91 are reachab
 - **What stays lost** is mostly spelling: account holders (Novak → "Novick", Meyer → "Meier"), streets and cities in English calls (Mainz → "mints"), and postcodes that run into the house number. A real agent would ask the caller to spell the name.
 - **v0.1 does not let the agent do that.** The scripted customer answers "I don't understand" when asked to repeat an IBAN or an address, and says "yes" to any read-back. For v0.2 the customer should repeat and correct the values of the request.
 - **The ceiling is an estimate, not a strict bound.** It leaves out lucky or well-guessed values (the model passes 4 such tasks; "Göttestraße" can be guessed), and the repair patterns were found in these same dev transcripts.
+- **On fresh tasks it is a little lower.** When the voice training data was generated with the same agent and two repeats, 2,000 of 2,291 train tasks were reachable: 87.3 % (275 lost a request value, 16 callers were not identified; [sft-data-voice-v2.json](../results/stage4/sft-data-voice-v2.json)). Part of the difference to 90.2 % can be odd number formats that did not occur in the dev transcripts and so are not repaired.
 - **A gap in the entity metric:** `entity_accuracy` never measures the postcode of a new address. The house number before it ("38, 30131") is joined to it when digits are normalised, so it is not found even in what the caller said. The numbers published so far are right for the values they list, but do not cover it.
 
 ## Decision

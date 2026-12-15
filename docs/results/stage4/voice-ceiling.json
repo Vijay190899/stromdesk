@@ -1,5 +1,5 @@
 {
- "git_sha": "8920a16980484a18325aaf11232b2fff67b8d555",
+ "git_sha": "abe0532f9a8674a3cca7d8062dc70eecab60570f",
  "benchmark_version": "0.1",
  "split": "dev, first 500",
  "customer_simulator": "scripted",
