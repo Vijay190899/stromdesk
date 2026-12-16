@@ -1,0 +1,53 @@
+{
+  "dataset": "demonstrator trajectories, scripted customer, text",
+  "date": "2026-12-16",
+  "split": "train",
+  "seeds": "train seeds 0 to 999 (splits.train_seeds order)",
+  "variant": 0,
+  "working_notes": true,
+  "n_conversations": 1000,
+  "all_reward_1_and_grounded": true,
+  "voice": null,
+  "tokenizer": "Qwen/Qwen3.5-2B@15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "tokens_per_conversation": {
+    "min": 2372,
+    "mean": 2977.4,
+    "max": 3405,
+    "total": 2977420
+  },
+  "trained_tokens_per_conversation": {
+    "min": 37,
+    "mean": 271.1,
+    "max": 443,
+    "total": 271130
+  },
+  "agent_turns_per_conversation": {
+    "min": 1,
+    "mean": 4.8,
+    "max": 8,
+    "total": 4837
+  },
+  "by_intent": {
+    "I1": 207,
+    "I2": 151,
+    "I3": 120,
+    "I4": 138,
+    "I5": 164,
+    "I6": 105,
+    "I7": 115
+  },
+  "by_complication": {
+    "C1": 60,
+    "C2": 45,
+    "C3": 46,
+    "C4": 80,
+    "C6": 237,
+    "C7": 84,
+    "none": 538
+  },
+  "by_language": {
+    "de": 687,
+    "en": 313
+  },
+  "sha256": "d779b29c682d6aec747881460e83b94f0e372ab5490f9d5b751c50f979c421f3"
+}

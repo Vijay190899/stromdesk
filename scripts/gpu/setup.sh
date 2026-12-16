@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$REPO"
 mkdir -p "$OUT" "$MODELS" "$ADAPTERS" "$HF_HOME"
-export UV_CACHE_DIR=$WORK/uv-cache UV_PYTHON_INSTALL_DIR=$WORK/uv-python UV_LINK_MODE=copy
+export UV_CACHE_DIR=${UV_CACHE_DIR:-$WORK/uv-cache} UV_PYTHON_INSTALL_DIR=$WORK/uv-python UV_LINK_MODE=copy
 command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH=$HOME/.local/bin:$PATH; }
 VENV=$(dirname "$(dirname "$PY")")
 [ -x "$PY" ] || uv venv --python 3.12 "$VENV"

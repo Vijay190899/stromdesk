@@ -26,4 +26,4 @@ File name: `EXP-NNN-short-slug.md`, numbered in order of creation. Template: [TE
 | [EXP-016](EXP-016-sft-voice-data.md) | SFT on text and voice conversations | 4 | done | Criterion missed: voice 82.8 % (+10.0 [7.0, 13.2]), text 96.4 % (−1.8 [−2.9, −0.8], limit −2.0); recoverable voice failures 92 → 43; 15 of 117 allowed instalments refused although the named minimum is right |
 | [EXP-017](EXP-017-sft-training-variance.md) | Run-to-run variance of SFT training | 4 | done | The seed alone moves text by 2.1 points (demo-v1: 98.2 and 96.1 %); the text loss of EXP-016 does not repeat (mean of two runs −0.5 [−1.4, 0.4]), the voice gain does (+11.3 [8.6, 14.2]); cause of the refused instalments undecided; all 123 text failures are calculations |
 | [EXP-018](EXP-018-model-customer.md) | A larger model as the customer, and the agents measured with it | 4 | planned | |
-| [EXP-019](EXP-019-calculate-before-deciding.md) | SFT with the calculation written before the decision | 4 | planned | |
+| [EXP-019](EXP-019-calculate-before-deciding.md) | SFT with the calculation written before the decision | 4 | running | |

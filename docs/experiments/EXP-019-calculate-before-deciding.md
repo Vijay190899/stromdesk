@@ -1,8 +1,8 @@
 # EXP-019: SFT with the calculation written before the decision
 
-- **Status:** planned
+- **Status:** running
 - **Stage:** 4
-- **Date planned / run:** 2026-12-16 / –
+- **Date planned / run:** 2026-12-16 / 2026-12-16
 - **Related:** issue #32, ADR-0023, EXP-014, EXP-016, EXP-017
 
 ## Question
@@ -31,7 +31,8 @@ If notes appear but end in wrong numbers, the failures are counted separately as
 
 | Item | Value |
 |---|---|
-| Data | demo-v3: the same tasks and mix as demo-v2 (1,000 text, 2,000 voice), rebuilt with `--notes` |
+| Data | demo-v3: the same tasks and mix as demo-v2 (1,000 text, 2,000 voice), rebuilt with `--notes`; sha256 `a99dd134…` ([text](../results/stage4/sft-data-text-v3.json), [voice](../results/stage4/sft-data-voice-v3.json)). 1,403 of 3,000 conversations contain a note: 547 meter readings, 431 instalments, 425 cancellations |
+| Validation | 50 text and 50 voice conversations, the tasks of demo-v2's validation set; sha256 `737b7115…` |
 | Training | As EXP-014 and EXP-016 |
 | Seeds | 0, 1 and 2, as the [evaluation protocol](../EVAL_PROTOCOL.md#statistics) asks for a claimed result |
 | Comparison | demo-v2, seeds 0 and 1 (EXP-016, EXP-017) |

@@ -38,7 +38,7 @@ evaluate() { # name, then run_eval arguments
     "$PY" scripts/eval/run_eval.py "$@" --out "$OUT/$name.json" >"$OUT/$name.log" 2>&1 && break
     sleep 10
   done
-  [ -s "$OUT/$name.json" ] && say "done $name" || { say "FAILED $name"; return 1; }
+  [ -s "$OUT/$name.json" ] && say "done $name" || { say "FAILED $name"; why "$OUT/$name.log"; return 1; }
 }
 
 # 1. Does this machine reproduce the workstation? Same agent, scripted customer.
@@ -55,7 +55,7 @@ while IFS='|' read -r name model revision share; do
       { unchecked=$((unchecked + 1)); continue; }
     "$PY" scripts/benchmark/check_llm_customer.py --url "$CUSTOMER_URL" --model "$model" \
       --revision "$revision" $CHECK_ARGS --out "$check" >"$OUT/customer-check-$name.log" 2>&1 \
-      </dev/null || { say "check of $name failed"; unchecked=$((unchecked + 1)); continue; }
+      </dev/null || { say "check of $name failed"; why "$OUT/customer-check-$name.log"; unchecked=$((unchecked + 1)); continue; }
   fi
   if grep -q '"accepted": true' "$check"; then
     say "accepted: $name"; chosen="$name|$model|$revision|$share"; break

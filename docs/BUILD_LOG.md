@@ -9,6 +9,7 @@ Dated, newest first. Decisions link to their ADRs; experiments to their records.
 - By the rule written before the run, the cause of the refused instalments stays undecided.
 - All 123 text failures of the four runs are calculations. End dates fail at a steady rate, comparisons with a limit swing between 3 and 27 per run.
 - The demonstrations gave the verdict before the numbers. The demonstrator can now write the calculation next to the tool call, unheard by the customer ([ADR-0023](adr/0023-calculate-before-deciding.md)).
+- The rented-GPU scripts ran with real models for the first time. The first pass looked fine in the result table, but the customer model had answered no request: the small untrained agent ended every contact at once. The second pass used an SFT agent (53 customer answers, no retries). On 8 GB the 2B agent and a vLLM customer do not fit together, so this pass served the customer from the CPU.
 
 Next: train on these notes with three seeds ([EXP-019](experiments/EXP-019-calculate-before-deciding.md)).
 

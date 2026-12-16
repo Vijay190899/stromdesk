@@ -10,3 +10,7 @@ export MODELS=${MODELS:-$WORK/models}
 export PORT=${PORT:-8001}
 export CUSTOMER_URL=http://127.0.0.1:$PORT/v1
 say() { echo "$(date -u +%H:%M:%S) $*"; }
+why() { # the cause is far above the end of a vLLM log
+  grep -E '(Error|Exception): ' "$1" | awk '!seen[$0]++' | cut -c1-500 | tail -n 6
+  echo "full log: $1"
+}
