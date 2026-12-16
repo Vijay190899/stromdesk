@@ -30,6 +30,8 @@ class Episode:
     db_before: Database
     desk: Desk
     messages: list[Message] = field(default_factory=list)
+    # Working notes (ADR-0023): tool calls made before the note, and its text. Never scored.
+    notes: list[tuple[int, str]] = field(default_factory=list)
 
     @property
     def calls(self) -> list[ToolCall]:

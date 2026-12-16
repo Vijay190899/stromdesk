@@ -100,3 +100,8 @@ def test_reading_note_covers_the_three_outcomes():
     )
     assert reading_note(500, 9000, 900, True).endswith("far above, ask first")
     assert reading_note(500, 900, 900, False).endswith("plausible")
+
+
+def test_the_episode_keeps_the_notes_in_order(noted):
+    for env, messages in noted:
+        assert [text for _, text in env.episode.notes] == [m["content"] for m in notes_of(messages)]

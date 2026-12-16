@@ -247,6 +247,7 @@ def main() -> None:
                     for m in e.episode.messages
                 ],
                 "calls": [[c.name, c.args, c.result] for c in e.episode.calls],
+                "notes": e.episode.notes,
             }
             for e in envs
         ]

@@ -304,6 +304,8 @@ def turn_steps(
         env._finish(turn.get("content"))
         return True
     messages.append({"role": "assistant", "content": turn.get("content", ""), "tool_calls": calls})
+    if turn.get("content"):
+        env.episode.notes.append((len(env.episode.calls), turn["content"]))
     for c in calls:
         name, args = c["name"], c.get("arguments", {})
         out = None
