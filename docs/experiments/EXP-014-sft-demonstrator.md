@@ -88,6 +88,8 @@ Two behaviours explain most of it. First, in the demonstrations every value arri
 
 **Training was stable and cheap.** The validation loss follows the training loss to the end (0.018 vs 0.017), so one epoch over 3,000 conversations did not overfit in loss terms. The loss tells nothing about the arithmetic failures: 7.9 % of tokens are trained and the end dates are a handful of them.
 
+**Added 2026-12-16:** a second training run on the same data reaches 96.1 % as text and 71.2 % by voice ([EXP-017](EXP-017-sft-training-variance.md)). The result above is the better of the two; the gate is met by both.
+
 ## Decision
 
 - **Stage 4 gate passed** (issue #31): SFT demo-v1 beats zero-shot Qwen3.5-2B on dev by 81.6 points with non-overlapping intervals. ADR-0021 stands.

@@ -28,5 +28,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0020](0020-v0-1-with-scripted-customer.md) | Benchmark v0.1 ships with the scripted customer; the model customer moves to v0.2 | Accepted | 2026-12-14 |
 | [0021](0021-sft-data-and-training.md) | SFT data from a grounded demonstrator, trained with a plain PyTorch loop | Accepted | 2026-12-14 |
 | [0022](0022-voice-training-data.md) | Voice training data from a demonstrator that only hears the transcript | Accepted | 2026-12-15 |
+| [0023](0023-calculate-before-deciding.md) | The agent writes its calculation down before it acts on the result | Accepted | 2026-12-16 |
 
 New ADR: copy [0000-template.md](0000-template.md).

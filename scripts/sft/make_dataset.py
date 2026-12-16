@@ -40,6 +40,7 @@ def main() -> None:
     parser.add_argument("--voice", action="store_true", help="play over the voice channel")
     parser.add_argument("--retries", type=int, default=2, help="voice: how often to ask again")
     parser.add_argument("--voice-cache", type=Path)
+    parser.add_argument("--notes", action="store_true", help="calculations first (ADR-0023)")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--stats", type=Path, required=True)
     args = parser.parse_args()
@@ -58,7 +59,7 @@ def main() -> None:
 
     def by_text():
         for seed in splits.train_seeds(args.skip + args.n)[args.skip :]:
-            env, messages = run_demonstrator(seed, args.variant)
+            env, messages = run_demonstrator(seed, args.variant, args.notes)
             if env.result.reward != 1.0 or ungrounded(messages):
                 raise SystemExit(f"demonstrator failed on train seed {seed}")
             played["tasks"] += 1
@@ -72,7 +73,9 @@ def main() -> None:
             for start in range(0, len(seeds), CHUNK):
                 chunk = seeds[start : start + CHUNK]
                 for seed, (env, messages) in zip(
-                    chunk, run_by_ear(chunk, channel, args.retries, args.variant), strict=True
+                    chunk,
+                    run_by_ear(chunk, channel, args.retries, args.variant, args.notes),
+                    strict=True,
                 ):
                     played["tasks"] += 1
                     if misheard_request(env.task, messages[1]["content"]):
@@ -127,6 +130,7 @@ def main() -> None:
         "seeds": f"train seeds {args.skip} to {args.skip + played['tasks'] - 1} "
         "(splits.train_seeds order)",
         "variant": args.variant,
+        "working_notes": args.notes,
         "n_conversations": args.n,
         "all_reward_1_and_grounded": True,
         "voice": {

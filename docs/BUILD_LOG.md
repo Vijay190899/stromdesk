@@ -2,6 +2,16 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-16 · A second seed corrects the first results (stage 4, issue #32)
+
+- Both data sets were trained again with another seed ([EXP-017](experiments/EXP-017-sft-training-variance.md)). demo-v1 falls from 98.2 to **96.1 %** as text: the published number was the better of two runs. README and results now show the mean of both.
+- The text loss of demo-v2 does not repeat (−0.5 points over two runs [−1.4, 0.4]). The voice gain does: **+11.3 points** [8.6, 14.2].
+- By the rule written before the run, the cause of the refused instalments stays undecided.
+- All 123 text failures of the four runs are calculations. End dates fail at a steady rate, comparisons with a limit swing between 3 and 27 per run.
+- The demonstrations gave the verdict before the numbers. The demonstrator can now write the calculation next to the tool call, unheard by the customer ([ADR-0023](adr/0023-calculate-before-deciding.md)).
+
+Next: train on these notes with three seeds ([EXP-019](experiments/EXP-019-calculate-before-deciding.md)).
+
 ## 2026-12-15 · Training by ear: +10 points by voice, −1.8 as text (stage 4, issue #32)
 
 - The voice ceiling first: an agent that reads the transcript carefully and asks again reaches 90.2 % of quick dev under v0.1, against 72.8 % for the SFT model. The rest is lost because the scripted customer cannot repeat a request ([EXP-015](experiments/EXP-015-voice-ceiling.md), [ADR-0022](adr/0022-voice-training-data.md)).

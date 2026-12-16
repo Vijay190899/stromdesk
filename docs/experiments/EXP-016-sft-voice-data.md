@@ -75,6 +75,8 @@ The demonstrations explain why this mistake is possible. The agent's turn starts
 
 **Why demo-v2 makes this mistake more often is not known.** The amount of practice did not change: instalment tasks reach the policy decision in 431 conversations (131 refusals) against 425 (138 refusals) in demo-v1. Differences in the voice data, or chance in a single training run, could both be the cause. The intervals above cover the choice of tasks, not the randomness of training, and there is one training run per data set.
 
+**Added 2026-12-16:** [EXP-017](EXP-017-sft-training-variance.md) trained both data sets a second time. The voice gain repeats, the text loss does not.
+
 ## Decision
 
 - **demo-v2 does not replace demo-v1.** demo-v1 stays the text reference. demo-v2 is the voice reference. The criterion is not relaxed after the fact.

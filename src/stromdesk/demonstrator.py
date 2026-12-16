@@ -11,6 +11,9 @@ date from the contract the way the policy text describes. It knows which values 
 will give (from the task), but `grounding.ungrounded` checks that each of them appeared in the
 chat before it was used, so a trajectory that relies on hidden knowledge is caught.
 
+With `notes`, it writes the calculation next to the tool call that depends on it (ADR-0023). A
+refusal then goes out through `reply_to_customer`, because the text of a closing turn is spoken.
+
 Its messages are drawn from a few phrasings per step, seeded by task and variant, so the same
 task can give several different trajectories.
 """
@@ -29,6 +32,7 @@ from stromdesk.oracle import fmt_date, fmt_eur, fmt_kwh
 from stromdesk.policy import HIGH_READING_FACTOR, HIGH_READING_MIN_KWH, INSTALLMENT_BAND
 from stromdesk.tasks import Task
 from stromdesk.voice import VoiceRequest, listen
+from stromdesk.working import end_date_note, installment_note, reading_note
 
 SAY: dict[str, dict[str, list[str]]] = {
     "de": {
@@ -158,6 +162,11 @@ SAY: dict[str, dict[str, list[str]]] = {
             "Ihre Mindestlaufzeit läuft bis zum {date}.",
         ],
         "bye": ["", " Vielen Dank für Ihren Anruf.", " Einen schönen Tag noch!"],
+        "anything_else": [
+            " Kann ich sonst noch etwas für Sie tun?",
+            " Haben Sie noch ein weiteres Anliegen?",
+        ],
+        "goodbye": ["Vielen Dank für Ihren Anruf. Auf Wiederhören.", "Auf Wiederhören!"],
     },
     "en": {
         "hello": [
@@ -283,6 +292,11 @@ SAY: dict[str, dict[str, list[str]]] = {
             "Your minimum term runs until {date}.",
         ],
         "bye": ["", " Thank you for calling.", " Have a nice day!"],
+        "anything_else": [
+            " Is there anything else I can help you with?",
+            " Can I help you with anything else?",
+        ],
+        "goodbye": ["Thank you for calling. Goodbye.", "Have a nice day, goodbye!"],
     },
 }
 
@@ -308,6 +322,10 @@ def _call(tool: str, /, **arguments: Any) -> Turn:
 
 def _reply(message: str) -> Turn:
     return _call("reply_to_customer", message=message)
+
+
+def _noted(note: str, turn: Turn) -> Turn:
+    return {**turn, "content": note}
 
 
 def band(contract: dict[str, Any]) -> tuple[int, int]:
@@ -375,11 +393,18 @@ def _identify_by_ear(
     return None
 
 
-def _script(task: Task, rng: random.Random, opening: str, retries: int | None = None) -> Script:
+def _script(
+    task: Task,
+    rng: random.Random,
+    opening: str,
+    retries: int | None = None,
+    notes: bool = False,
+) -> Script:
     """The demonstrator's turns. Each `yield` gets back the results of that turn's tool calls.
 
     `opening` is the caller's first message as the agent got it. With `retries` (voice track),
     the caller is identified from the transcripts, asking again up to that many times.
+    With `notes`, every turn that depends on a calculation starts with it.
     """
     lang: Language = task.language
     knows, wants = task.knows, task.wants
@@ -389,6 +414,16 @@ def _script(task: Task, rng: random.Random, opening: str, retries: int | None = 
 
     def close(key: str, **values: Any) -> Turn:
         return {"content": say(key, **values) + say("bye")}
+
+    def refuse(note: str, key: str, **values: Any) -> Script:
+        if not notes:
+            yield close(key, **values)
+            return
+        yield _noted(note, _reply(say(key, **values) + say("anything_else")))
+        yield {"content": say("goodbye")}
+
+    def act(note: str, turn: Turn) -> Turn:
+        return _noted(note, turn) if notes else turn
 
     if task.intent == "I7":
         yield _call(
@@ -441,32 +476,40 @@ def _script(task: Task, rng: random.Random, opening: str, retries: int | None = 
         (out,) = yield _call("get_meter_readings", malo_id=malo)
         last = json.loads(out)["readings"][-1]
         value, day = wants["reading_kwh"], wants["reading_date"]
-        if value < last["value_kwh"]:
-            yield close("reading_low")
-            return
+        annual = contract["expected_annual_kwh"]
         days = (day - date.fromisoformat(last["date"])).days
-        expected = contract["expected_annual_kwh"] * days / 365
-        if value - last["value_kwh"] > max(HIGH_READING_FACTOR * expected, HIGH_READING_MIN_KWH):
-            yield _reply(say("confirm_reading", kwh=fmt_kwh(value, lang)))
-        yield _call(
+        limit = max(HIGH_READING_FACTOR * annual * days / 365, HIGH_READING_MIN_KWH)
+        high = value - last["value_kwh"] > limit
+        note = reading_note(last["value_kwh"], value, annual, high)
+        if value < last["value_kwh"]:
+            yield from refuse(note, "reading_low")
+            return
+        submit = _call(
             "submit_meter_reading", malo_id=malo, value_kwh=value, reading_date=day.isoformat()
         )
+        if high:
+            yield act(note, _reply(say("confirm_reading", kwh=fmt_kwh(value, lang))))
+            yield submit
+        else:
+            yield act(note, submit)
         yield close("reading_ok", kwh=fmt_kwh(value, lang))
     elif task.intent == "I2":
         low, high = band(contract)
         amount = wants["installment_eur"]
+        note = installment_note(contract, amount, low, high)
         if amount < low:
-            yield close("installment_low", low=fmt_eur(low, lang))
+            yield from refuse(note, "installment_low", low=fmt_eur(low, lang))
             return
         if amount > high:
-            yield close("installment_high", high=fmt_eur(high, lang))
+            yield from refuse(note, "installment_high", high=fmt_eur(high, lang))
             return
-        yield _call(
+        update = _call(
             "update_installment",
             contract_id=contract_id,
             amount_eur=amount,
             reason="Kundenwunsch" if lang == "de" else "customer request",
         )
+        yield act(note, update)
         yield close("installment_ok", eur=fmt_eur(amount, lang))
     elif task.intent == "I3":
         yield _reply(say("offer_continuation"))
@@ -487,12 +530,13 @@ def _script(task: Task, rng: random.Random, opening: str, retries: int | None = 
         first = first_end(contract, task.today)
         requested = wants["end_date"]
         end = requested if requested is not None and requested >= first else first
-        yield _call(
+        cancel = _call(
             "cancel_contract",
             contract_id=contract_id,
             end_date=end.isoformat(),
             reason="Kundenwunsch" if lang == "de" else "customer request",
         )
+        yield act(end_date_note(contract, task.today, requested), cancel)
         key = "cancel_later" if requested is not None and requested < first else "cancel"
         yield close(key, date=fmt_date(end, lang))
     elif task.intent == "I5":
@@ -513,7 +557,9 @@ def _script(task: Task, rng: random.Random, opening: str, retries: int | None = 
             yield close("min_term_end", date=fmt_date(end, lang))
 
 
-def run_demonstrator(task_seed: int, variant: int = 0) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
+def run_demonstrator(
+    task_seed: int, variant: int = 0, notes: bool = False
+) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """Play one task with the demonstrator; returns the scored environment and the chat.
 
     The chat is in the environment's format (as `run_episode` builds it), ready to be rendered
@@ -521,7 +567,7 @@ def run_demonstrator(task_seed: int, variant: int = 0) -> tuple[StromdeskEnv, li
     """
     env, messages = start(task_seed)
     rng = random.Random(f"demonstrator-{task_seed}-{variant}")
-    script = _script(env.task, rng, messages[1]["content"])
+    script = _script(env.task, rng, messages[1]["content"], notes=notes)
     turn = next(script)
     while True:
         before = len(messages)
@@ -540,6 +586,7 @@ def run_by_ear(
     voice: Callable[[Sequence[VoiceRequest]], list[str]],
     retries: int = 2,
     variant: int = 0,
+    notes: bool = False,
 ) -> list[tuple[StromdeskEnv, list[dict[str, Any]]]]:
     """Play tasks with the demonstrator over the voice channel, all in step.
 
@@ -556,7 +603,7 @@ def run_by_ear(
 
     def episode(env: StromdeskEnv, messages: list[dict[str, Any]]):
         rng = random.Random(f"demonstrator-{env.task.seed}-{variant}")
-        script = _script(env.task, rng, messages[1]["content"], retries)
+        script = _script(env.task, rng, messages[1]["content"], retries, notes)
         turn = next(script)
         while True:
             before = len(messages)
