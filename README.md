@@ -98,7 +98,9 @@ Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap i
 
 **What it has learned** ([EXP-020](docs/experiments/EXP-020-memorisation-audit.md)): the never-used test split gives 99.8 %, the same as dev. Unseen names and prices cost nothing; new caller sentences cost 3.9 points and notice periods longer than in training 6.5 points.
 
-**What this does not show:** the agent was trained with the same scripted customer that plays the caller in this benchmark. Text is therefore saturated, and the customer played by a larger model ([EXP-018](docs/experiments/EXP-018-model-customer.md), v0.2) is the harder test.
+**With a customer played by a larger model** (Qwen3.5-9B, accepted by the checks of ADR-0017), demo-v3 solves **96.8 %** [96.1, 97.4], 2.9 points below the scripted customer ([EXP-018](docs/experiments/EXP-018-model-customer.md)). Its failures are wrong identifications and moves entered as cancellations.
+
+**What this does not show:** v0.1 has fixed rules, smooth contacts and no attacks, so text is saturated. [Benchmark v0.2](docs/benchmark/SPEC-v0.2.md) varies the rules, lets contacts go wrong and attacks the agent; demo-v3 solves about a quarter of it.
 
 **Stages 2 and 3: zero-shot baselines** on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks:
 
