@@ -2,6 +2,17 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-17 · Checking the 99.7 %: a model as customer, a memorisation audit, the baseline (stage 4)
+
+- **A model as the customer** ([EXP-018](experiments/EXP-018-model-customer.md)). Qwen3.5-9B passes the acceptance checks of ADR-0017 and plays the caller in all dev tasks: demo-v3 solves **96.8 %** [96.1, 97.4] (scripted: 99.7 %). All 97 failures of one run were read: wrong identifications, moves entered as cancellations, a few calls where the caller made something up.
+- **The audit of that caller had a hole** ([FAIL-001](failures/FAIL-001-customer-audit-excused-inventions.md)): a value the agent repeated was excused even if the caller had invented it. Fixed and recounted; no leak was hidden.
+- **What the model learned** ([EXP-020](experiments/EXP-020-memorisation-audit.md)). The private test split, used once: **99.8 %**, the same as dev; held-out combinations 96.9 %. Unseen names and prices cost nothing, other instalment limits 1.8 points. New caller sentences cost **3.9 points**, notice periods longer than in training **6.5** (90 days: 68.5 %). Without the policy text the score halves: it reads the rules.
+- **Is the baseline fair?** ([EXP-022](experiments/EXP-022-plain-answers.md)) In v0.1 a plain answer ends the contact, and untrained models often end it with a question. Letting the caller answer does not help any of them: Qwen3.5-2B falls to 11.3 % and breaks a critical rule in 57 % of contacts, in 128 of them by "verifying" the caller with a date of birth it looked up itself. 16.6 % stays.
+- Two crashed audit runs had been logged as successful ([FAIL-002](failures/FAIL-002-failed-runs-logged-as-ok.md)); found because the report requires every run.
+- Benchmark v0.2: specification written, the caller answers every message ([ADR-0026](adr/0026-the-caller-ends-the-contact.md)), training sentences from a larger model proposed ([ADR-0025](adr/0025-wording-from-a-model-decisions-from-the-script.md)). The first runs are being read for faults of the benchmark ([EXP-021](experiments/EXP-021-v02-first-contact.md)).
+
+Next: v0.2 second round and release; new training data with varied wording and long notice periods.
+
 ## 2026-12-17 · The calculation before the decision: 99.7 % as text, 87 % by voice (stage 4, issue #32)
 
 - Three trainings on demonstrations with calculation notes, both criteria met ([EXP-019](experiments/EXP-019-calculate-before-deciding.md)). Text **99.7 %** (+3.0 points [2.0, 4.0]), voice **87.0 %** (+3.7 [2.0, 5.5]) against demo-v2.
