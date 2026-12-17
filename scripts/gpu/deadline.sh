@@ -8,10 +8,11 @@ stop_machine() {
   say "stopping the machine"
   if [ -z "${RUNPOD_POD_ID:-}" ]; then say "not a RunPod machine: nothing to stop"; return 0; fi
   for _ in 1 2 3 4 5; do
-    runpodctl pod stop "$RUNPOD_POD_ID" && return 0
     curl -fsS -X POST "https://api.runpod.io/v2/pods/$RUNPOD_POD_ID/action" \
       -H "Authorization: Bearer ${RUNPOD_API_KEY:-}" -H 'Content-Type: application/json' \
       -d '{"action":"stop"}' && return 0
+    runpodctl pod stop "$RUNPOD_POD_ID" && return 0 # runpodctl 2
+    runpodctl stop pod "$RUNPOD_POD_ID" && return 0 # runpodctl 1, still in some templates
     sleep 30
   done
   say "COULD NOT STOP THE MACHINE: stop it in the console"

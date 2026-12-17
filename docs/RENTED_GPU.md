@@ -7,7 +7,7 @@ How a job runs on a rented machine, with RunPod as the example. Rules and budget
 A machine left running overnight costs more than most experiments. Three independent limits apply to every job:
 
 1. **Prepaid credit.** Automatic top-up stays off, so the balance is the most that can be lost.
-2. **Stop time in the console** (Edit Pod → Lifecycle → "Stop automatically"). It works even if the machine hangs.
+2. **Stop time in the console** (Edit Pod → Lifecycle → "Stop automatically"). It works even if the machine hangs. The option is not offered for every Pod; then only the other two limits apply.
 3. **The scripts.** `model_customer.sh` stops the machine when it finishes or fails, and `deadline.sh HOURS` stops it at a fixed time.
 
 A stopped machine still costs its storage ($0.20 per GB and month). It is deleted once the results have been copied.
@@ -19,7 +19,7 @@ A stopped machine still costs its storage ($0.20 per GB and month). It is delete
 | GPU | 1 × L40S 48 GB, Secure Cloud |
 | Template | Runpod PyTorch (has SSH) |
 | Volume disk (`/workspace`) | 150 GB; keeps its data when the machine stops |
-| Container disk | 20 GB |
+| Container disk | 50 GB (the template's minimum) |
 | Ports | TCP 22 (needed for copying files) |
 | Stop time | 9 hours after the start |
 
@@ -44,8 +44,11 @@ On the machine again:
 
 ```bash
 cd /workspace/stromdesk
+export PY=/root/venvs/vllm/bin/python UV_CACHE_DIR=/root/uv-cache   # see below
 bash scripts/gpu/setup.sh
 nohup bash scripts/gpu/model_customer.sh > /workspace/results/run.log 2>&1 &
 ```
+
+`/workspace` can be a network disk, which is slow with the many small files of a Python environment, so the environment goes to the container disk. After a stop, `setup.sh` has to run again; models and results are kept.
 
 The job skips finished steps, so the last command can be repeated after an interruption. Copy `/workspace/results` to the workstation while the job runs and once more after it ends. Enter the cost in [COMPUTE](COMPUTE.md#cost-log) and delete the machine.

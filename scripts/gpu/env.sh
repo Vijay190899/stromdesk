@@ -9,6 +9,9 @@ export ADAPTERS=${ADAPTERS:-$WORK/adapters} # one directory per adapter, copied 
 export MODELS=${MODELS:-$WORK/models}
 export PORT=${PORT:-8001}
 export CUSTOMER_URL=http://127.0.0.1:$PORT/v1
+# An SSH session does not have the Pod's variables. Without them nothing could stop the machine.
+[ -n "${RUNPOD_POD_ID:-}" ] || ! [ -r /etc/rp_environment ] ||
+  eval "$(grep -E '^export RUNPOD_(POD_ID|API_KEY)=' /etc/rp_environment)"
 say() { echo "$(date -u +%H:%M:%S) $*"; }
 why() { # the cause is far above the end of a vLLM log
   grep -E '(Error|Exception): ' "$1" | awk '!seen[$0]++' | cut -c1-500 | tail -n 6
