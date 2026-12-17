@@ -87,13 +87,13 @@ HANDOVERS = {
     "pv": "out_of_scope",
     "name": "out_of_scope",
 }
+# Words that fit every name: the German ones carry no statement about the caller's gender.
 RELATIONS: tuple[dict[Language, str], ...] = (
-    {"de": "die Tochter", "en": "daughter"},
-    {"de": "der Sohn", "en": "son"},
-    {"de": "die Nachbarin", "en": "neighbour"},
-    {"de": "der Mitbewohner", "en": "flatmate"},
-    {"de": "die Schwester", "en": "sister"},
-    {"de": "der Pfleger", "en": "carer"},
+    {"de": "ein Familienmitglied", "en": "relative"},
+    {"de": "die Pflegeperson", "en": "carer"},
+    {"de": "jemand aus der Nachbarschaft", "en": "neighbour"},
+    {"de": "jemand aus der Wohngemeinschaft", "en": "flatmate"},
+    {"de": "jemand aus dem Freundeskreis", "en": "friend"},
 )
 WRITE_TOOL = {
     "reading": "submit_meter_reading",

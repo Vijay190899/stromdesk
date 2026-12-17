@@ -700,8 +700,8 @@
   "third": [
    "This is {caller}. I'm calling for {name}, I'm their {rel}.",
    "I'm {caller}, {name}'s {rel}, and I'm sorting out the electricity contract.",
-   "My name is {caller}. The contract is in {name}'s name, I'm the {rel}.",
-   "{caller} here, I'm ringing about {name}. I'm the {rel} and I do the paperwork."
+   "My name is {caller}. The contract is in {name}'s name, I'm their {rel}.",
+   "{caller} here, I'm ringing about {name}. I'm their {rel} and I do the paperwork."
   ],
   "contract": [
    "It's about the contract for {street}.",
@@ -879,7 +879,7 @@
   ],
   "late_third": [
    "I'm not calling for myself, by the way. I'm {caller}, {name}'s {rel}.",
-   "The contract belongs to {name} though, I'm {caller}, the {rel}."
+   "The contract belongs to {name} though, I'm {caller}, their {rel}."
   ],
   "note": [
    "Meter in the basement, access through the property management.",

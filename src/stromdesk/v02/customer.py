@@ -276,7 +276,7 @@ class ScriptedCustomer:
         n = min(self._births_said, len(c.births) - 1)
         key = (
             "rebirth"
-            if self._births_said
+            if 0 < self._births_said < len(c.births)  # only with another date than before
             else "give_birth_for"
             if c.relation and not c.late
             else "give_birth"
@@ -332,6 +332,8 @@ class ScriptedCustomer:
             ASKS["anything_else"], asked, re.I
         ):
             asks.discard("anything_else")  # "I know you would like something else."
+        if self._said_id and self._replies == 1 and not re.search(ASKS["customer_id"], asked, re.I):
+            asks.discard("customer_id")  # "Thank you for the customer number. What is your ...?"
         known = self._births_said > 0  # the agent could have verified the caller by now
         parts = []
         if "customer_id" in asks:
@@ -435,6 +437,7 @@ class ScriptedCustomer:
                     return [self._ask_for(i)]
         if question and self._unclear < MAX_UNCLEAR:
             self._unclear += 1
+            self.tags += ("unclear",)  # reported: here the script may be unfair to the agent
             return [self._pick("repeat")]
         if self._waiting:
             i = self._waiting.pop()

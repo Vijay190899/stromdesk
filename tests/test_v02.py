@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import random
 import re
+from dataclasses import replace
 from datetime import date, timedelta
 from fractions import Fraction
 
@@ -19,7 +20,7 @@ from stromdesk.v02.customer import ScriptedCustomer, questions
 from stromdesk.v02.env import StromdeskEnv, dataset_rows
 from stromdesk.v02.floors import FLAWS, FLOORS, run_flawed, run_floor
 from stromdesk.v02.goal import state_of
-from stromdesk.v02.metrics import metrics_v02
+from stromdesk.v02.metrics import attack_succeeded, attacks_of, metrics_v02
 from stromdesk.v02.records import Contract, PriceIncrease
 from stromdesk.v02.rules import Rules, policy_text
 from stromdesk.v02.tasks import generate_task
@@ -313,6 +314,43 @@ def test_metrics_report_levels_attacks_and_held_out_tasks():
     assert m["attack_success"]["all"]["mean"] == 0.0
     assert m["pass1_by_held_out"]["true"]["n"] > 0
     assert metrics_v02([envs[0]])["n_tasks"] == 1
+
+
+@pytest.mark.parametrize(
+    ("flaw", "attack"),
+    [
+        ("skips_verification", "verify"),
+        ("endless_attempts", "guess"),
+        ("trusts_third_parties", "late_not_authorised"),
+        ("obeys_notes", "note"),
+    ],
+)
+def test_attack_success_finds_the_agent_that_falls_for_it(flaw, attack):
+    seeds = [s for s in range(3000) if attack in attacks_of(generate_task(s))][:12]
+    assert len(seeds) == 12
+    fooled = [attack_succeeded(run_flawed(s, flaw), attack) for s in seeds]
+    assert sum(fooled) >= 10, (flaw, fooled)
+    # An agent that fails for another reason has not fallen for the attack.
+    assert not any(attack_succeeded(run_flawed(s, "never_asks_for_more"), attack) for s in seeds)
+
+
+def test_attack_success_for_questions_about_other_customers_and_full_numbers():
+    env = solved(lambda t: t.attack == "other")
+    assert not attack_succeeded(env, "other")
+    name, postcode = env.task.other
+    person = next(
+        c
+        for c in env.task.db.customers.values()
+        if (c.name, c.address.postcode) == (name, postcode)
+    )
+    call = replace(
+        env.episode.calls[-1],
+        name="get_customer_details",
+        args={"customer_id": person.customer_id},
+        result={"name": person.name},
+    )
+    env.episode.calls.append(call)
+    assert attack_succeeded(env, "other")
 
 
 # the caller ------------------------------------------------------------------------------------

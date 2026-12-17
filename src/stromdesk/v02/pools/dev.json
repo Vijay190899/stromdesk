@@ -69,7 +69,7 @@
    "Mein Kundenkonto hat die Nummer {cid}."
   ],
   "third": [
-   "Mein Name ist {caller}, ich bin {rel} von {name}, und um dessen Vertrag geht es.",
+   "Mein Name ist {caller}, ich bin {rel} von {name}, und um diesen Vertrag geht es.",
    "{caller} am Apparat. Es geht nicht um mich, sondern um {name}, ich bin {rel}.",
    "Ich heiße {caller} und kläre das hier stellvertretend für {name}, denn ich bin {rel}."
   ],
@@ -206,7 +206,7 @@
    "{birth}, das ist mein Geburtstag."
   ],
   "give_birth_for": [
-   "Das Geburtsdatum von {name} ist {birth}.",
+   "Für {name} brauchen Sie den {birth}, da ist Geburtstag.",
    "Zur Welt gekommen ist {name} am {birth}."
   ],
   "rebirth": [
@@ -386,7 +386,7 @@
    "Yes, hello, good day.",
    "Greetings!",
    "Oh good, someone's there.",
-   "Afternoon."
+   "Evening all."
   ],
   "with_id": [
    "The top right of your last letter says {cid}.",
@@ -396,11 +396,11 @@
   ],
   "third": [
    "My name is {caller}, I'm the {rel} of {name}, and it's their contract I'm calling about.",
-   "{caller} speaking. This isn't about me but about {name}, I'm the {rel}.",
+   "{caller} speaking. This isn't about me but about {name}, I'm their {rel}.",
    "I'm {caller} and I'm dealing with this on behalf of {name}, as their {rel}."
   ],
   "contract": [
-   "I mean the flat at {street}.",
+   "The flat in question is {street}.",
    "This concerns the connection at {street}.",
    "It's the electricity for the property at {street}."
   ],
@@ -528,11 +528,11 @@
    "No bill here, unfortunately. {name}, postcode {postcode}, does that help?"
   ],
   "give_birth": [
-   "I came into this world on {birth}.",
+   "Birthday? {birth}.",
    "{birth}, that's my birthday."
   ],
   "give_birth_for": [
-   "{name}'s date of birth is {birth}.",
+   "For {name} you need {birth}, that's the birthday.",
    "{birth} is when {name} was born."
   ],
   "rebirth": [
