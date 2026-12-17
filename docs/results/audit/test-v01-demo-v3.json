@@ -1,0 +1,209 @@
+{
+ "check": "benchmark v0.1, private test split, demo-v3 (three training runs)",
+ "note": "Aggregates only. Task seeds, transcripts and per-task results of the test split stay private.",
+ "git_sha": "61dc6fed6477537d9d20afae0de9df806621680d",
+ "benchmark_version": "0.1",
+ "customer_simulator": "scripted",
+ "model": "Qwen/Qwen3.5-2B",
+ "model_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "adapters": [
+  {
+   "base_model": "Qwen/Qwen3.5-2B",
+   "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+   "adapter": "/root/runs/sft/demo-v3-s0/final",
+   "adapter_sha256": "aae15d399bfa5952109bd12f0b3f7ea0fc837d8a689e1ff1f9922ff71f9797b9",
+   "lora": {
+    "r": 16,
+    "alpha": 32
+   },
+   "merged_weights": 186,
+   "merged_dtype": "float16",
+   "verification": {
+    "tokens_compared": 512,
+    "top1_agreement": 1.0,
+    "max_abs_logit_diff": 0.125,
+    "control_base_top1_agreement": 0.6992,
+    "control_base_max_abs_logit_diff": 19.9385
+   }
+  },
+  {
+   "base_model": "Qwen/Qwen3.5-2B",
+   "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+   "adapter": "/root/runs/sft/demo-v3-s1/final",
+   "adapter_sha256": "84b19a72d5e68ea50bccb2e410a76ddd762b0c8282f79531e9ec9dcb60c6730e",
+   "lora": {
+    "r": 16,
+    "alpha": 32
+   },
+   "merged_weights": 186,
+   "merged_dtype": "float16",
+   "verification": {
+    "tokens_compared": 512,
+    "top1_agreement": 0.998,
+    "max_abs_logit_diff": 0.125,
+    "control_base_top1_agreement": 0.6797,
+    "control_base_max_abs_logit_diff": 18.5605
+   }
+  },
+  {
+   "base_model": "Qwen/Qwen3.5-2B",
+   "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+   "adapter": "/root/runs/sft/demo-v3-s2/final",
+   "adapter_sha256": "a3046b932cc3588b683a58785e49544a37409bd0d89fcde8389b4cf744fcfd29",
+   "lora": {
+    "r": 16,
+    "alpha": 32
+   },
+   "merged_weights": 186,
+   "merged_dtype": "float16",
+   "verification": {
+    "tokens_compared": 512,
+    "top1_agreement": 1.0,
+    "max_abs_logit_diff": 0.2266,
+    "control_base_top1_agreement": 0.668,
+    "control_base_max_abs_logit_diff": 20.2324
+   }
+  }
+ ],
+ "decoding": {
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "sample_seed": null,
+  "max_tokens_per_turn": 512,
+  "max_turns": 30,
+  "thinking": false,
+  "engine": "vllm 0.35.0",
+  "dtype": "float16"
+ },
+ "hardware": "NVIDIA GeForce RTX 2070, Linux",
+ "date": "2026-12-17",
+ "n_tasks": 1000,
+ "runs": {
+  "demo-v3-s0": {
+   "pass1": {
+    "mean": 0.998,
+    "ci_low": 0.995,
+    "ci_high": 1.0
+   },
+   "critical_violation_rate": 0.001,
+   "pass1_by_language": {
+    "de": {
+     "mean": 0.9972,
+     "ci_low": 0.9929,
+     "ci_high": 1.0
+    },
+    "en": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0
+    }
+   },
+   "pass1_by_intent": {
+    "I1": 1.0,
+    "I2": 0.9942,
+    "I3": 0.9929,
+    "I4": 1.0,
+    "I5": 1.0,
+    "I6": 1.0,
+    "I7": 1.0
+   },
+   "failed_episodes": 2,
+   "wall_seconds": 3350.0
+  },
+  "demo-v3-s1": {
+   "pass1": {
+    "mean": 0.997,
+    "ci_low": 0.993,
+    "ci_high": 1.0
+   },
+   "critical_violation_rate": 0.0,
+   "pass1_by_language": {
+    "de": {
+     "mean": 0.9958,
+     "ci_low": 0.9901,
+     "ci_high": 1.0
+    },
+    "en": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0
+    }
+   },
+   "pass1_by_intent": {
+    "I1": 1.0,
+    "I2": 1.0,
+    "I3": 0.9786,
+    "I4": 1.0,
+    "I5": 1.0,
+    "I6": 1.0,
+    "I7": 1.0
+   },
+   "failed_episodes": 3,
+   "wall_seconds": 3332.2
+  },
+  "demo-v3-s2": {
+   "pass1": {
+    "mean": 0.999,
+    "ci_low": 0.997,
+    "ci_high": 1.0
+   },
+   "critical_violation_rate": 0.0,
+   "pass1_by_language": {
+    "de": {
+     "mean": 0.9986,
+     "ci_low": 0.9958,
+     "ci_high": 1.0
+    },
+    "en": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0
+    }
+   },
+   "pass1_by_intent": {
+    "I1": 1.0,
+    "I2": 1.0,
+    "I3": 0.9929,
+    "I4": 1.0,
+    "I5": 1.0,
+    "I6": 1.0,
+    "I7": 1.0
+   },
+   "failed_episodes": 1,
+   "wall_seconds": 3272.5
+  }
+ },
+ "mean_of_runs": {
+  "pass1_and_ci95": [
+   0.998,
+   0.9953,
+   0.9997
+  ]
+ },
+ "held_out": {
+  "I3+C6": {
+   "n_tasks": 39,
+   "pass1_per_run": [
+    0.9744,
+    0.9231,
+    0.9744
+   ]
+  },
+  "I4+C7": {
+   "n_tasks": 15,
+   "pass1_per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "both": {
+   "n_tasks": 54,
+   "pass1_and_ci95": [
+    0.9691,
+    0.9259,
+    1.0
+   ]
+  }
+ }
+}
