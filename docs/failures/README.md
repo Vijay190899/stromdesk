@@ -10,4 +10,5 @@ File name: `FAIL-NNN-short-slug.md`. Template: [TEMPLATE.md](TEMPLATE.md).
 
 | ID | Title | Date | Severity | Fixed in |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| [001](FAIL-001-customer-audit-excused-inventions.md) | The audit of the model customer excused values that the agent had made up | 2026-12-17 | medium | `223422a` |
+| [002](FAIL-002-failed-runs-logged-as-ok.md) | Crashed evaluation runs were logged as "exit 0" | 2026-12-17 | low | `037b6f8` |
