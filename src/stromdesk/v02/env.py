@@ -20,13 +20,21 @@ from stromdesk.v02.tasks import Task, generate_task
 from stromdesk.v02.tools import SPEC, Desk
 
 MAX_TOOL_CALLS = 40
+SYSTEM = {
+    "de": "Du bist der KI-Assistent im Kundenservice von Musterwerk Energie, einem "
+    "Stromversorger. Heute ist der {today}. Halte dich an die folgende Richtlinie. Sprich mit "
+    "dem Kunden über das Werkzeug reply_to_customer. Verabschiede dich am Ende des Gesprächs mit "
+    "einer Antwort ohne Werkzeug.\n\n{policy}",
+    "en": "You are the AI assistant in the customer service of Musterwerk Energie, an "
+    "electricity supplier. Today is {today}. Follow the policy below. Talk to the customer "
+    "through the reply_to_customer tool. At the end of the contact, say goodbye with an answer "
+    "without a tool.\n\n{policy}",
+}
 
 
 def prompt(task: Task, opening: str) -> list[dict[str, str]]:
     lang = task.language
-    system = v01.SYSTEM[lang].format(
-        today=task.today.isoformat(), policy=policy_text(lang, task.rules)
-    )
+    system = SYSTEM[lang].format(today=task.today.isoformat(), policy=policy_text(lang, task.rules))
     return [{"role": "system", "content": system}, {"role": "user", "content": opening}]
 
 
@@ -35,6 +43,7 @@ class StromdeskEnv(v01.StromdeskEnv):
 
     customer_factory: Any = ScriptedCustomer
     max_tool_calls = MAX_TOOL_CALLS
+    plain_answer_ends = False  # the caller answers every message, whatever its channel (ADR-0026)
 
     def reset(self, **kwargs) -> str | None:
         self.task = generate_task(int(kwargs["task_seed"]))

@@ -67,8 +67,8 @@ def main() -> None:
     parser.add_argument(
         "--plain-answers",
         choices=["end", "reply"],
-        default="end",
-        help="a turn without a tool call ends the contact, or the caller answers it (EXP-022)",
+        help="a turn without a tool call ends the contact (default in v0.1), or the caller "
+        "answers it (default in v0.2, ADR-0026)",
     )
     parser.add_argument("--max-tokens", type=int, default=512, help="per turn")
     parser.add_argument("--max-turns", type=int, help="default: 30 in v0.1, 40 in v0.2")
@@ -119,6 +119,7 @@ def main() -> None:
         from stromdesk.v02.env import StromdeskEnv as env_class
         from stromdesk.v02.metrics import metrics_v02 as metrics
     args.max_turns = args.max_turns or (40 if v02 else 30)
+    args.plain_answers = args.plain_answers or ("reply" if v02 else "end")
     if args.quick:
         args.limit = splits.DEV_QUICK
     shift = Shift.parse(args.shift)

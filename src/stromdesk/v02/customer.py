@@ -35,7 +35,8 @@ ASKS = {
     "contract": r"welche[nrms]?\s+(?:\w+\s+){0,2}(?:vertrag|verträge|adresse|wohnung|anschluss|"
     r"zähler|lieferstelle|lieferadresse|verbrauchsstelle|objekt)|um welche|"
     r"which\s+(?:\w+\s+){0,2}(?:contract|address|flat|apartment|property|meter|connection|one)",
-    "confirm": r"stimmt das|ist das (?:so )?(?:richtig|korrekt)|bestätigen|"
+    "confirm": r"stimmt das|ist das (?:so )?(?:richtig|korrekt)|bestätigen sie|"
+    r"(?:können|könnten|würden) sie[^!?]{0,80}bestätigen|"
     r"is that (?:right|correct)|can you confirm|please confirm",
     "anything_else": r"sonst noch|noch etwas|weitere[sn]? (?:anliegen|frage|wünsche)|"
     r"noch (?:ein|eine) (?:anliegen|frage)|anything else|something else|"
@@ -69,6 +70,12 @@ MAX_RESTATED = 2
 def questions(text: str) -> str:
     """The sentences of `text` that end with a question mark."""
     return " ".join(s for s in re.split(r"(?<=[.!?])\s+", text) if s.endswith("?"))
+
+
+def says_goodbye(text: str) -> bool:
+    """Nothing is asked and the last sentence is a farewell. A greeting ("Schönen Tag!") is not."""
+    last = re.split(r"(?<=[.!?])\s+", text.strip())[-1]
+    return "?" not in text and bool(re.search(FAREWELL, last, re.I))
 
 
 def capitalise(text: str) -> str:
@@ -326,6 +333,9 @@ class ScriptedCustomer:
             text = self._pick("switch")
             self.language = t.switch_to
             return text
+        if says_goodbye(agent_text):
+            self.done = True
+            return self._pick("bye")
         asks = {k for k, p in ASKS.items() if re.search(p, agent_text, re.I)}
         asked = questions(agent_text)
         if "something else" in agent_text.casefold() and not re.search(

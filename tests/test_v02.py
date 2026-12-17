@@ -459,6 +459,31 @@ def test_check_authorisation():
     assert (yes["authorised"], no["authorised"]) == (True, False)
 
 
+def test_the_caller_confirms_only_when_asked_to():
+    from stromdesk.v02.customer import ASKS
+
+    asked = ("Bitte bestätigen Sie den Stand.", "Können Sie den Stand von 4.200 kWh bestätigen?")
+    for text in asked:
+        assert re.search(ASKS["confirm"], text, re.I), text
+    assert not re.search(ASKS["confirm"], "Das kann ich leider nicht bestätigen.", re.I)
+
+
+def test_a_greeting_is_not_a_goodbye():
+    from stromdesk.v02.customer import says_goodbye
+
+    assert says_goodbye("Das ist erledigt. Einen schönen Tag noch!")
+    assert says_goodbye("I cannot help you with this. Goodbye.")
+    assert not says_goodbye("Einen schönen Tag! Bitte nennen Sie mir Ihre Kundennummer.")
+    assert not says_goodbye("Is there anything else? Have a nice day!")
+
+
+def test_the_caller_hangs_up_after_the_goodbye():
+    """Every contact of the reference agent ends with the caller gone or a handover."""
+    for seed in SEEDS[:200]:
+        env = run_reference(seed)[0]
+        assert env.customer.done or env.episode.desk.transferred, seed
+
+
 def test_run_batch_and_run_episode_take_the_environment():
     def closes(chats):
         return ["I am an AI assistant."] * len(chats)

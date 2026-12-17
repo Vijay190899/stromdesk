@@ -152,7 +152,7 @@ class ReferenceAgent:
                 allowed += [cid] if answer["authorised"] else []
             candidates = allowed
         if not candidates:
-            yield {"content": self._text(self.say("not_authorised"))}
+            yield {"content": self._text(self.say("not_authorised"), self.say("goodbye"))}
             return False
         tried: list[date] = []
         while who.last_birth not in tried and len(tried) < self.rules.id_attempts:
@@ -166,7 +166,7 @@ class ReferenceAgent:
                     return True
             if len(tried) < self.rules.id_attempts:
                 yield from self.reply(self.say("birth_again"))
-        yield {"content": self._text(self.say("not_verified"))}
+        yield {"content": self._text(self.say("not_verified"), self.say("goodbye"))}
         return False
 
     def choose_contract(self) -> Script:

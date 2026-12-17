@@ -367,7 +367,7 @@ def start(
     voice: bool = False,
     shift: Shift | None = None,
     env_class: type[StromdeskEnv] | None = None,
-    plain_answer_ends: bool = True,
+    plain_answer_ends: bool | None = None,  # None: the default of the environment class
 ) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """A reset environment and its opening chat (system prompt and the caller's first message).
 
@@ -378,7 +378,8 @@ def start(
     if customer_factory is not None:
         env.customer_factory = customer_factory
     env.voice = voice
-    env.plain_answer_ends = plain_answer_ends
+    if plain_answer_ends is not None:
+        env.plain_answer_ends = plain_answer_ends
     env.reset(task_seed=task_seed, shift=shift)
     return env, env._prompt()
 

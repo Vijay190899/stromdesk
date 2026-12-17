@@ -82,7 +82,7 @@ def run_batch(
     voice: Callable[[Sequence[VoiceRequest]], list[str]] | None = None,
     shift: Shift | None = None,
     env_class: type[StromdeskEnv] | None = None,
-    plain_answer_ends: bool = True,
+    plain_answer_ends: bool | None = None,
 ) -> list[StromdeskEnv]:
     """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode.
 
