@@ -233,6 +233,14 @@ def test_audit_finds_a_customer_id_the_caller_does_not_know():
     assert not audit(task, agent_said)["leaked"]
 
 
+def test_audit_is_not_fooled_by_an_agent_that_repeats_the_invention():
+    task = next(t for t in map(generate_task, range(2000)) if t.intent == "I1")
+    number = task.wants["reading_kwh"] + 12345
+    said, repeated = ("customer", f"It is {number} kWh."), ("agent", f"{number} kWh is saved.")
+    assert audit(task, [("agent", "?"), said, repeated])["invented"]
+    assert not audit(task, [repeated, said])["invented"], "the agent may bring up a number first"
+
+
 def test_audit_accepts_the_fact_sheet_and_flags_inventions():
     task = generate_task(seed_with(intent="I2"))
     k = task.knows

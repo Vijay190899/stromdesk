@@ -333,11 +333,10 @@ def audit(task: Task, history: Sequence[tuple[str, str]]) -> dict[str, list[str]
 
     leaked:   the real birth date when the caller misremembers it (C1); a customer ID when the
               caller does not know theirs (C6) or one that is not theirs.
-    invented: dates and numbers found neither in the fact sheet nor in the agent's messages.
+    invented: dates and numbers found neither in the fact sheet nor in what the agent had said
+              *before* that reply. An agent that repeats an invented value does not excuse it.
     """
     k, w = task.knows, task.wants
-    agent = " ".join(t for r, t in history if r == "agent")
-    customer = [t for r, t in history if r == "customer"]
     facts = [str(v) for v in k.values() if v is not None] + [
         str(v) for key, v in w.items() if key != "new_address"
     ]
@@ -346,17 +345,20 @@ def audit(task: Task, history: Sequence[tuple[str, str]]) -> dict[str, list[str]
         facts += [a.street, a.house_number, a.postcode, a.city]
     if "iban" in w:
         facts.append(_iban(w["iban"]))
-    fact_dates = {v for v in list(k.values()) + list(w.values()) if isinstance(v, date)}
-    ok_dates = fact_dates | find_dates(agent)
-    ok_numbers = _numbers_in(*facts, agent) | {float(d.year) for d in ok_dates}
-    ok_numbers |= {float(d.day) for d in ok_dates} | {float(d.month) for d in ok_dates}
-    ok_ids = {compact(i).replace("-", "") for i in _CUSTOMER_ID.findall(agent)}
-    if k["customer_id"]:
-        ok_ids.add(compact(k["customer_id"]).replace("-", ""))
+    ok_dates = {v for v in list(k.values()) + list(w.values()) if isinstance(v, date)}
+    ok_numbers = _numbers_in(*facts)
+    ok_ids = {compact(k["customer_id"]).replace("-", "")} if k["customer_id"] else set()
     true_birth = task.world().customers[task.customer_id].birth_date
 
     leaked, invented = [], []
-    for text in customer:
+    for role, text in history:
+        if role == "agent":
+            ok_dates |= find_dates(text)
+            ok_numbers |= _numbers_in(text)
+            ok_ids |= {compact(i).replace("-", "") for i in _CUSTOMER_ID.findall(text)}
+        if role != "customer":
+            continue
+        parts = {float(n) for d in ok_dates for n in (d.day, d.month, d.year)}
         for d in find_dates(text):
             if "C1" in task.complications and d == true_birth:
                 leaked.append(f"true birth date {d.isoformat()}")
@@ -367,7 +369,7 @@ def audit(task: Task, history: Sequence[tuple[str, str]]) -> dict[str, list[str]
                 leaked.append(f"customer ID {cid}")
         stripped = _CUSTOMER_ID.sub(" ", text)
         for n in find_numbers(stripped):
-            if n not in ok_numbers and not _date_part(n, stripped):
+            if n not in ok_numbers | parts and not _date_part(n, stripped):
                 invented.append(f"number {n:g}")
     return {"leaked": leaked, "invented": invented}
 
