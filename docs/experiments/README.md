@@ -28,3 +28,4 @@ File name: `EXP-NNN-short-slug.md`, numbered in order of creation. Template: [TE
 | [EXP-018](EXP-018-model-customer.md) | A larger model as the customer, and the agents measured with it | 4 | planned | |
 | [EXP-019](EXP-019-calculate-before-deciding.md) | SFT with the calculation written before the decision | 4 | done | Both criteria met, three runs: text 99.7 % [99.5, 99.9] (+3.0 [2.0, 4.0]), voice 87.0 % [84.2, 89.7] (+3.7 [2.0, 5.5], ceiling 90.2 %); calculation failures 36 and 30 per run → 1, 3, 1; 98.7 % of the notes fully correct; text with the scripted customer is saturated |
 | [EXP-020](EXP-020-memorisation-audit.md) | What has the model learned, and what does it remember? | 4 | running | |
+| [EXP-021](EXP-021-v02-first-contact.md) | First models on benchmark v0.2 | 4 | running | |
