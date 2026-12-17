@@ -18,6 +18,7 @@ import re
 from datetime import date
 
 from stromdesk.domain import Language
+from stromdesk.shift import SAY as SHIFTED_SAY
 from stromdesk.tasks import Task
 from stromdesk.text import offers_continuation
 
@@ -231,6 +232,7 @@ class ScriptedCustomer:
     def __init__(self, task: Task) -> None:
         self.task = task
         self.rng = random.Random(f"customer-{task.seed}")
+        self._say = SHIFTED_SAY if task.shift and task.shift.wording else SAY
         self.language: Language = task.language
         self.done = False
         self._replies = 0
@@ -241,7 +243,7 @@ class ScriptedCustomer:
     # phrasing -------------------------------------------------------------------
 
     def _pick(self, key: str, **values) -> str:
-        return self.rng.choice(SAY[self.language][key]).format(**values)
+        return self.rng.choice(self._say[self.language][key]).format(**values)
 
     def _date(self, d: date) -> str:
         return spoken_date(d, self.language, self._date_style)

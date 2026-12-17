@@ -60,6 +60,12 @@ def dev_seeds(n: int = DEV_SIZE) -> list[int]:
     return [next(it) for _ in range(n)]
 
 
+def seeds_with(intents: set[str], n: int, start: int = DEV_START) -> list[int]:
+    """The first `n` tasks of these intents from `start` on: more cases of one calculation."""
+    it = _scan(start, lambda t: t.intent in intents and not is_held_out(t))
+    return [next(it) for _ in range(n)]
+
+
 def test_secret() -> bytes:
     """The test secret, from the environment variable or the private file (never the repo)."""
     value = os.environ.get(SECRET_ENV)
@@ -85,6 +91,8 @@ def fingerprint(task: Task) -> str:
     Any change to the generator, the world, the tools or the oracle changes it.
     """
     data = asdict(task)
+    if data.pop("shift") is not None:
+        raise ValueError("a shifted task is not part of the benchmark")
     data["oracle_state"] = run_oracle(task).db_after.state_hash()
     text = json.dumps(data, sort_keys=True, default=str, ensure_ascii=False)
     return hashlib.sha256(text.encode()).hexdigest()

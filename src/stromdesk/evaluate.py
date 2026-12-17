@@ -18,6 +18,7 @@ from typing import Any
 
 from stromdesk.env import StromdeskEnv, Turn, start, turn_steps
 from stromdesk.llm_customer import CustomerRequest
+from stromdesk.shift import Shift
 from stromdesk.tasks import Task
 from stromdesk.voice import VoiceRequest
 
@@ -79,6 +80,7 @@ def run_batch(
     customer_factory: Callable[[Task], Any] | None = None,
     customer_generate: Callable[[Sequence[CustomerRequest]], list[str]] | None = None,
     voice: Callable[[Sequence[VoiceRequest]], list[str]] | None = None,
+    shift: Shift | None = None,
 ) -> list[StromdeskEnv]:
     """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode.
 
@@ -87,7 +89,7 @@ def run_batch(
     (`voice` given), every customer turn, the opening included, is transcribed in batches
     the same way, and the agent sees only the transcripts.
     """
-    episodes = [start(s, customer_factory, voice=voice is not None) for s in seeds]
+    episodes = [start(s, customer_factory, voice=voice is not None, shift=shift) for s in seeds]
     if voice is not None:
         heard = voice([env._opening_request() for env, _ in episodes])
         for (env, messages), h in zip(episodes, heard, strict=True):

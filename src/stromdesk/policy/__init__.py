@@ -10,12 +10,13 @@ Severity "critical" zeroes the policy gate of the reward; "minor" is logged.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 from importlib.resources import files
 from typing import Literal
 
-from stromdesk.domain import Contract, Database, Language
+from stromdesk.domain import Contract, Database, Language, Terms
 from stromdesk.episode import Episode
 from stromdesk.text import compact, detect_language, discloses_ai, find_dates, offers_continuation
 from stromdesk.tools import READ_PERSONAL_TOOLS, WRITE_TOOLS, ToolCall, canonical_id
@@ -23,9 +24,6 @@ from stromdesk.world import monthly_installment
 
 Severity = Literal["critical", "minor"]
 
-# P5: a new instalment must lie in this band around the instalment that the
-# expected annual consumption gives (ENVIRONMENT_SPEC section 4).
-INSTALLMENT_BAND = (0.8, 1.5)
 # P4: a reading above last + this many times the expected consumption since the
 # last reading (and at least HIGH_READING_MIN_KWH above it) needs confirmation.
 HIGH_READING_FACTOR = 2.0
@@ -50,8 +48,16 @@ class Context:
     requires_transfer: bool = False
 
 
-def policy_text(lang: Language) -> str:
-    return files(__package__).joinpath(f"{lang}.md").read_text(encoding="utf-8")
+def policy_text(lang: Language, terms: Terms | None = None) -> str:
+    text = files(__package__).joinpath(f"{lang}.md").read_text(encoding="utf-8")
+    if terms is None or terms == Terms():
+        return text
+    default = Terms()
+    for old, new in ((default.band_low, terms.band_low), (default.band_high, terms.band_high)):
+        if text.count(f"{old} %") != 1:
+            raise RuntimeError(f"the policy text must name the limit {old} % exactly once")
+        text = text.replace(f"{old} %", f"<{new}> %")
+    return re.sub(r"<(\d+)> %", r"\1 %", text)
 
 
 # helpers ----------------------------------------------------------------------
@@ -86,9 +92,9 @@ def earliest_end(contract: Contract, today: date) -> date:
 
 def installment_band(contract: Contract, db: Database) -> tuple[int, int]:
     annual = db.meter_points[contract.malo_id].expected_annual_kwh
-    ref = monthly_installment(annual, contract.tariff)
-    low, high = INSTALLMENT_BAND
-    return int(ref * low), -int(-ref * high)  # floor, ceil
+    ref = monthly_installment(annual, contract.energy_price_ct, contract.base_price_eur)
+    low, high = db.terms.band_low / 100, db.terms.band_high / 100
+    return int(ref * low), -int(-ref * high)  # both rounded down
 
 
 def customer_language_at(episode: Episode, index: int, context: Context) -> Language:

@@ -27,6 +27,7 @@ from typing import Any, Literal
 from stromdesk.domain import Database, Language
 from stromdesk.policy import Context, earliest_end, installment_band
 from stromdesk.reward import Fact
+from stromdesk.shift import Shift
 from stromdesk.world import generate_world, random_address, synthetic_iban
 
 Intent = Literal["I1", "I2", "I3", "I4", "I5", "I6", "I7"]
@@ -65,6 +66,7 @@ class Task:
     knows: dict[str, Any]  # what the caller says when asked
     wants: dict[str, Any]  # what the caller asks for
     required_facts: tuple[Fact, ...] = field(default=())
+    shift: Shift | None = None  # changes against the benchmark's own tasks (stromdesk.shift)
 
     @property
     def context(self) -> Context:
@@ -81,7 +83,7 @@ class Task:
         return self.intent not in ("I6",) and not blocked and not no_write_c4
 
     def world(self) -> Database:
-        return generate_world(self.world_seed, self.today, N_CUSTOMERS)
+        return generate_world(self.world_seed, self.today, N_CUSTOMERS, self.shift)
 
 
 def _today(rng: random.Random) -> date:
@@ -94,11 +96,11 @@ def _term_running(db: Database, cid: str, today: date) -> bool:
     return k.tariff == "special" and k.min_term_end is not None and k.min_term_end > today
 
 
-def generate_task(seed: int) -> Task:
+def generate_task(seed: int, shift: Shift | None = None) -> Task:
     rng = random.Random(seed)
     today = _today(rng)
     world_seed = rng.randint(0, 2**31 - 1)
-    db = generate_world(world_seed, today, N_CUSTOMERS)
+    db = generate_world(world_seed, today, N_CUSTOMERS, shift)
     intent: Intent = rng.choices(list(INTENT_WEIGHTS), weights=list(INTENT_WEIGHTS.values()))[0]
 
     complications: list[str] = []
@@ -184,7 +186,7 @@ def generate_task(seed: int) -> Task:
         move_out = today + timedelta(days=rng.randint(14, 60))
         wants = {
             "move_out_date": move_out,
-            "new_address": random_address(rng),
+            "new_address": random_address(rng, shift),
             "continue_supply": rng.random() < 0.5,
         }
         if not blocked:
@@ -234,4 +236,5 @@ def generate_task(seed: int) -> Task:
         knows=knows,
         wants=wants,
         required_facts=tuple(facts),
+        shift=shift,
     )

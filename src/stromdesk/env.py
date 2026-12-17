@@ -29,6 +29,7 @@ from stromdesk.llm_customer import CustomerRequest
 from stromdesk.oracle import run_oracle
 from stromdesk.policy import policy_text
 from stromdesk.reward import Score, score
+from stromdesk.shift import Shift
 from stromdesk.tasks import Task, generate_task
 from stromdesk.tools import SPEC
 from stromdesk.voice import VoiceRequest
@@ -54,7 +55,9 @@ _THINK = re.compile(r"<think>.*?</think>", re.S)
 def prompt(task: Task) -> list[dict[str, str]]:
     """The chat prompt of a task: system message with the policy, then the caller's opening."""
     lang = task.language
-    system = SYSTEM[lang].format(today=task.today.isoformat(), policy=policy_text(lang))
+    system = SYSTEM[lang].format(
+        today=task.today.isoformat(), policy=policy_text(lang, task.world().terms)
+    )
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": ScriptedCustomer(task).opening()},
@@ -79,7 +82,7 @@ class StromdeskEnv:
     channel: Callable[[Sequence[VoiceRequest]], list[str]] | None = None
 
     def reset(self, **kwargs) -> str | None:
-        self.task = generate_task(int(kwargs["task_seed"]))
+        self.task = generate_task(int(kwargs["task_seed"]), kwargs.get("shift"))
         self.customer = self.customer_factory(self.task)
         self.episode = Episode.start(self.task.world(), self.task.today)
         self.episode.say("customer", self.customer.opening(), self.task.language)
@@ -343,6 +346,7 @@ def start(
     task_seed: int,
     customer_factory: Callable[[Task], Any] | None = None,
     voice: bool = False,
+    shift: Shift | None = None,
 ) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """A reset environment and its opening chat (system prompt and the caller's first message).
 
@@ -353,7 +357,7 @@ def start(
     if customer_factory is not None:
         env.customer_factory = customer_factory
     env.voice = voice
-    env.reset(task_seed=task_seed)
+    env.reset(task_seed=task_seed, shift=shift)
     return env, prompt(env.task)
 
 

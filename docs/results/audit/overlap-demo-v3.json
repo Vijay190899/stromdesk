@@ -1,0 +1,57 @@
+{
+ "train_sha256": "a99dd1344144e8d3baf2cfd047c73571ce803cda1a160fd08a65d10dc6231a3e",
+ "train_tasks": 3000,
+ "dev_tasks": 1000,
+ "seeds_in_both": {
+  "train_dev": 0,
+  "val_dev": 0,
+  "train_val": 0
+ },
+ "world_seeds_in_both": 0,
+ "held_out_combinations_in_train": 0,
+ "identical_tasks": 0,
+ "values": {
+  "customer_id": {
+   "dev_values": 1000,
+   "tasks_with_a_value_seen_in_training": 0.0
+  },
+  "name": {
+   "dev_values": 517,
+   "tasks_with_a_value_seen_in_training": 0.962
+  },
+  "name_and_birth_date": {
+   "dev_values": 1000,
+   "tasks_with_a_value_seen_in_training": 0.0
+  },
+  "prices": {
+   "dev_values": 2,
+   "tasks_with_a_value_seen_in_training": 1.0
+  },
+  "prices_and_consumption": {
+   "dev_values": 158,
+   "tasks_with_a_value_seen_in_training": 1.0
+  },
+  "notice_days": {
+   "dev_values": 2,
+   "tasks_with_a_value_seen_in_training": 1.0
+  }
+ },
+ "openings": {
+  "identical_text": 100,
+  "patterns_in_train": 712,
+  "patterns_in_dev": 423,
+  "dev_tasks_with_a_pattern_seen_in_training": 0.899,
+  "patterns_not_in_training": [
+   "Good morning, I'm a customer of yours, customer number <v> I'd like to cancel my electricity contract as soon as possible.",
+   "Good morning, I'm a customer of yours, customer number <v> I'd like to give you my meter reading: <v> kWh, read on <v>.",
+   "Good morning, I'm a customer of yours, customer number <v> Until when am I tied to my contract?",
+   "Good morning, I'm calling for <name>, I'm their daughter. I'm moving out on <v>. My new address is <street> <v> <v> <city>.",
+   "Good morning, I'm calling for <name>, I'm their son. I have new bank details. IBAN <v>, account holder <name>.",
+   "Good morning, my customer number is <v> Could you tell me how much I pay each month?",
+   "Good morning, my customer number is <v> I'd like to cancel my electricity contract as soon as possible.",
+   "Guten Tag, Kundennummer <v> Bitte kündigen Sie meinen Vertrag zum <v>",
+   "Guten Tag, Kundennummer <v> Welcher Zählerstand ist bei Ihnen zuletzt erfasst?",
+   "Guten Tag, hier spricht der Nachbar von <name>. Ich kümmere mich um den Stromvertrag. Ich möchte meinen Stromvertrag zum nächstmöglichen Termin kündigen."
+  ]
+ }
+}

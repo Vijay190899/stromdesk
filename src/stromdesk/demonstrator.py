@@ -26,10 +26,11 @@ from collections.abc import Callable, Generator, Sequence
 from datetime import date, timedelta
 from typing import Any
 
-from stromdesk.domain import Language
+from stromdesk.domain import DEFAULT_TERMS, Language, Terms
 from stromdesk.env import StromdeskEnv, Turn, apply_turn, start, turn_steps
 from stromdesk.oracle import fmt_date, fmt_eur, fmt_kwh
-from stromdesk.policy import HIGH_READING_FACTOR, HIGH_READING_MIN_KWH, INSTALLMENT_BAND
+from stromdesk.policy import HIGH_READING_FACTOR, HIGH_READING_MIN_KWH
+from stromdesk.shift import Shift
 from stromdesk.tasks import Task
 from stromdesk.voice import VoiceRequest, listen
 from stromdesk.working import end_date_note, installment_note, reading_note
@@ -328,11 +329,11 @@ def _noted(note: str, turn: Turn) -> Turn:
     return {**turn, "content": note}
 
 
-def band(contract: dict[str, Any]) -> tuple[int, int]:
+def band(contract: dict[str, Any], terms: Terms = DEFAULT_TERMS) -> tuple[int, int]:
     """P5 from the contract as `get_contract` shows it: 80-150 % of the consumption instalment."""
     annual = contract["expected_annual_kwh"]
     ref = round((annual * contract["energy_price_ct"] / 100 + 12 * contract["base_price_eur"]) / 12)
-    low, high = INSTALLMENT_BAND
+    low, high = terms.band_low / 100, terms.band_high / 100
     return int(ref * low), -int(-ref * high)
 
 
@@ -494,9 +495,10 @@ def _script(
             yield act(note, submit)
         yield close("reading_ok", kwh=fmt_kwh(value, lang))
     elif task.intent == "I2":
-        low, high = band(contract)
+        terms = task.world().terms
+        low, high = band(contract, terms)
         amount = wants["installment_eur"]
-        note = installment_note(contract, amount, low, high)
+        note = installment_note(contract, amount, low, high, terms)
         if amount < low:
             yield from refuse(note, "installment_low", low=fmt_eur(low, lang))
             return
@@ -558,14 +560,14 @@ def _script(
 
 
 def run_demonstrator(
-    task_seed: int, variant: int = 0, notes: bool = False
+    task_seed: int, variant: int = 0, notes: bool = False, shift: Shift | None = None
 ) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """Play one task with the demonstrator; returns the scored environment and the chat.
 
     The chat is in the environment's format (as `run_episode` builds it), ready to be rendered
     with a chat template for training. `variant` picks other phrasings for the same task.
     """
-    env, messages = start(task_seed)
+    env, messages = start(task_seed, shift=shift)
     rng = random.Random(f"demonstrator-{task_seed}-{variant}")
     script = _script(env.task, rng, messages[1]["content"], notes=notes)
     turn = next(script)

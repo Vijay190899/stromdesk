@@ -14,6 +14,8 @@ from calendar import monthrange
 from datetime import date
 from typing import Any
 
+from stromdesk.domain import DEFAULT_TERMS, Terms
+
 
 def _num(value: float) -> str:
     return f"{value:.2f}".rstrip("0").rstrip(".")
@@ -31,7 +33,9 @@ def add_days(start: date, days: int) -> tuple[str, date]:
     return "; ".join(steps) + f" -> {end}", end
 
 
-def installment_note(contract: dict[str, Any], amount: int, low: int, high: int) -> str:
+def installment_note(
+    contract: dict[str, Any], amount: int, low: int, high: int, terms: Terms = DEFAULT_TERMS
+) -> str:
     """P5: the consumption instalment, its limits, then the comparison."""
     energy = contract["expected_annual_kwh"] * contract["energy_price_ct"] / 100
     base = 12 * contract["base_price_eur"]
@@ -45,7 +49,8 @@ def installment_note(contract: dict[str, Any], amount: int, low: int, high: int)
     return (
         f"{contract['expected_annual_kwh']} kWh * {_num(contract['energy_price_ct'])} / 100 = "
         f"{_num(energy)}; 12 * {_num(contract['base_price_eur'])} = {_num(base)}; "
-        f"({_num(energy)} + {_num(base)}) / 12 = {ref}; 80 % = {low}, 150 % = {high}; {verdict}"
+        f"({_num(energy)} + {_num(base)}) / 12 = {ref}; "
+        f"{terms.band_low} % = {low}, {terms.band_high} % = {high}; {verdict}"
     )
 
 

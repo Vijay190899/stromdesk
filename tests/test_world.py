@@ -59,7 +59,7 @@ def test_contracts_follow_tariff_rules():
     db = generate_world(4, TODAY, n_customers=100)
     for k in db.contracts.values():
         annual = db.meter_points[k.malo_id].expected_annual_kwh
-        assert k.installment_eur == monthly_installment(annual, k.tariff)
+        assert k.installment_eur == monthly_installment(annual, k.energy_price_ct, k.base_price_eur)
         if k.tariff == "basic_supply":
             assert k.min_term_end is None and k.notice_days == 14
         else:

@@ -54,6 +54,15 @@ def main() -> None:
     parser.add_argument(
         "--quick", action="store_true", help="quick dev: the first DEV_QUICK (500) dev tasks"
     )
+    parser.add_argument(
+        "--split-part",
+        choices=["benchmark", "train"],
+        default="benchmark",
+        help="train: tasks from the start of the train range, to compare with dev (EXP-020)",
+    )
+    parser.add_argument("--intents", default="", help="only these, e.g. I2,I4 (with --limit)")
+    parser.add_argument("--shift", default="", help="changed tasks, e.g. prices=round (EXP-020)")
+    parser.add_argument("--no-policy", action="store_true", help="prompt without the policy text")
     parser.add_argument("--max-tokens", type=int, default=512, help="per turn")
     parser.add_argument("--max-turns", type=int, default=30)
     parser.add_argument("--max-model-len", type=int, default=16384)
@@ -91,13 +100,23 @@ def main() -> None:
     from stromdesk import splits
     from stromdesk.evaluate import metrics, run_batch
     from stromdesk.sft import openai_chat, tool_schemas
+    from stromdesk.shift import Shift
     from stromdesk.voice.metrics import voice_metrics
 
-    seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
     if args.quick:
         args.limit = splits.DEV_QUICK
-    if args.limit:
-        seeds = seeds[: args.limit]
+    shift = Shift.parse(args.shift)
+    if args.intents:
+        if args.split == "test" or not args.limit:
+            parser.error("--intents needs --limit and the dev split")
+        first = splits.TRAIN_START if args.split_part == "train" else splits.DEV_START
+        seeds = splits.seeds_with(set(args.intents.split(",")), args.limit, first)
+    elif args.split_part == "train":
+        seeds = splits.train_seeds(args.limit or splits.DEV_SIZE)
+    else:
+        seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
+        if args.limit:
+            seeds = seeds[: args.limit]
     customer = None
     if args.customer_url:
         from stromdesk.customer_client import HTTPCustomer
@@ -151,6 +170,9 @@ def main() -> None:
     def generate(chats: list[list[dict]]) -> list[str]:
         stats["generate_calls"] += 1
         converted = [openai_chat(c) for c in chats]
+        if args.no_policy:  # keep the role and the date, drop everything after them
+            for c in converted:
+                c[0] = {**c[0], "content": c[0]["content"].split("\n\n# ")[0]}
         ok = [fits(c) for c in converted]
         stats["too_long"] += ok.count(False)
         todo = [c for c, f in zip(converted, ok, strict=True) if f]
@@ -170,6 +192,7 @@ def main() -> None:
         customer_factory=(lambda t: LLMCustomer(t, args.sim_seed)) if customer else None,
         customer_generate=customer,
         voice=channel,
+        shift=shift,
     )
     wall = time.perf_counter() - start
 
@@ -209,7 +232,10 @@ def main() -> None:
         },
         "customer_simulator": args.customer_model if customer else "scripted",
         "customer": customer_info,
-        "split": args.split,
+        "split": args.split if args.split_part == "benchmark" else "train",
+        "intents": args.intents or "all",
+        "shift": args.shift or None,
+        "policy_in_prompt": not args.no_policy,
         "language": "all",
         "modality": "voice" if channel else "text",
         "voice": None if channel is None else {**channel.info, "stats": channel.stats},

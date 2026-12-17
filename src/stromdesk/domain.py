@@ -99,6 +99,17 @@ class Case:
     summary: str
 
 
+@dataclass(frozen=True)
+class Terms:
+    """Numbers in the policy that a supplier may change (P5): limits for instalments, in percent."""
+
+    band_low: int = 80
+    band_high: int = 150
+
+
+DEFAULT_TERMS = Terms()
+
+
 @dataclass
 class Database:
     customers: dict[str, Customer] = field(default_factory=dict)
@@ -108,6 +119,7 @@ class Database:
     bank_accounts: dict[str, BankAccount] = field(default_factory=dict)
     moves: list[Move] = field(default_factory=list)
     cases: list[Case] = field(default_factory=list)
+    terms: Terms = field(default_factory=Terms)  # rules, not records: not part of the state
 
     def copy(self) -> Database:
         return copy.deepcopy(self)

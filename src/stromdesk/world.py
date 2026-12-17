@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 from datetime import date, timedelta
 
+from stromdesk import shift as shifted
 from stromdesk.domain import (
     Address,
     BankAccount,
@@ -83,8 +84,7 @@ def iban_is_valid(iban: str) -> bool:
         return False
 
 
-def monthly_installment(annual_kwh: int, tariff: str) -> int:
-    energy_ct, base_eur, _ = TARIFFS[tariff]
+def monthly_installment(annual_kwh: int, energy_ct: float, base_eur: float) -> int:
     return round((annual_kwh * energy_ct / 100 + base_eur * 12) / 12)
 
 
@@ -96,10 +96,11 @@ def _unique(rng: random.Random, used: set[str], make) -> str:
             return value
 
 
-def random_address(rng: random.Random) -> Address:
-    city, prefix = rng.choice(CITIES)
+def random_address(rng: random.Random, shift: shifted.Shift | None = None) -> Address:
+    new = shift is not None and shift.names
+    city, prefix = rng.choice(shifted.CITIES if new else CITIES)
     return Address(
-        street=rng.choice(STREETS),
+        street=rng.choice(shifted.STREETS if new else STREETS),
         house_number=str(rng.randint(1, 120)),
         postcode=f"{prefix}{rng.randint(0, 99):02d}",
         city=city,
@@ -122,17 +123,28 @@ def _readings(
     return readings
 
 
-def generate_world(seed: int, today: date, n_customers: int = 30) -> Database:
+def generate_world(
+    seed: int, today: date, n_customers: int = 30, shift: shifted.Shift | None = None
+) -> Database:
     rng = random.Random(seed)
     db = Database()
+    extra = random.Random(f"shift-{seed}")  # the draws of `rng` stay the same with a shift
+    if shift is not None:
+        db.terms = shift.terms(extra)
+    names = {"de": (FIRST_DE, LAST_DE), "en": (FIRST_EN, LAST_EN)}
+    if shift is not None and shift.names:
+        names = {
+            "de": (shifted.FIRST_DE, shifted.LAST_DE),
+            "en": (shifted.FIRST_EN, shifted.LAST_EN),
+        }
     used: set[str] = set()
     for _ in range(n_customers):
         language = "de" if rng.random() < 0.7 else "en"
-        first, last = (FIRST_DE, LAST_DE) if language == "de" else (FIRST_EN, LAST_EN)
+        first, last = names[language]
         name = f"{rng.choice(first)} {rng.choice(last)}"
         cid = _unique(rng, used, lambda r: f"K-{r.randint(1_000_000, 9_999_999)}")
         birth = date(rng.randint(1945, 2004), rng.randint(1, 12), rng.randint(1, 28))
-        home = random_address(rng)
+        home = random_address(rng, shift)
         db.customers[cid] = Customer(cid, name, birth, home, language)
 
         malo = _unique(
@@ -154,7 +166,7 @@ def generate_world(seed: int, today: date, n_customers: int = 30) -> Database:
                 min(start.day, 28),
             )
         contract_id = _unique(rng, used, lambda r: f"V-{r.randint(10_000_000, 99_999_999)}")
-        db.contracts[contract_id] = Contract(
+        contract = db.contracts[contract_id] = Contract(
             contract_id=contract_id,
             customer_id=cid,
             malo_id=malo,
@@ -163,9 +175,14 @@ def generate_world(seed: int, today: date, n_customers: int = 30) -> Database:
             min_term_end=min_term_end,
             notice_days=notice,
             status="active",
-            installment_eur=monthly_installment(annual, tariff),
+            installment_eur=0,
             energy_price_ct=energy_ct,
             base_price_eur=base_eur,
+        )
+        if shift is not None:
+            shift.apply_terms(contract, extra)
+        contract.installment_eur = monthly_installment(
+            annual, contract.energy_price_ct, contract.base_price_eur
         )
         db.readings.extend(_readings(rng, malo, annual, start, today))
         if rng.random() < 0.85:
