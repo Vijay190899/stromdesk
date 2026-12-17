@@ -26,6 +26,22 @@ A second contact mode, `--plain-answers reply`: an answer without a tool call re
 - The stage 4 gate (trained above untrained, intervals apart) is judged again with it.
 - Benchmark v0.2 uses the new mode whatever comes out: it is meant to measure service, and an agent should not fail because it answered in the wrong channel.
 
+## Changed after the first result
+
+The first run in the new mode was demo-v3, seed 2: 93.2 % instead of 99.8 %, with 52 of its 68 failures in house moves. Reading them showed a fault of the mode, not of the model. The script of the v0.1 caller has no lines for what comes after a closing message. Told "the move is registered, we continue to supply you", it answers "Yes, please continue to supply me", every time, until the turn limit. After a refusal it says "Yes, that's right", and the agent then hands over where nothing should be handed over.
+
+The mode for v0.1 was therefore narrowed: a plain answer reaches the caller **if it asks for something** (a question mark, "please provide", "ich brauche", "gib mir" and similar, `env._ASKS`). A closing statement ends the contact as before. The list of phrases was extended after reading 25 random messages of the untrained model that it had missed.
+
+Applied to the stored transcripts of the published runs, this means:
+
+| Agent | Contacts that ended on a request nobody answered |
+|---|---|
+| Qwen3.5-2B, zero-shot (full dev) | 864 of 1,000 |
+| Qwen3.5-0.8B / Qwen3-1.7B / Qwen3-0.6B, zero-shot (quick dev) | 342 / 338 / 203 of 500 |
+| demo-v3, three training runs (full dev) | 0 of 3,000 |
+
+So demo-v3 cannot change in this mode, and its three runs were not repeated. Only the untrained models run again. The caller of v0.2 reacts to closing messages and hangs up after a goodbye; there every plain answer reaches it.
+
 ## Expected result
 
 | Agent | Old mode | Prediction |

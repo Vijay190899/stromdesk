@@ -1,0 +1,194 @@
+{
+ "check": "memorisation audit",
+ "runs": [
+  "demo-v3-s0",
+  "demo-v3-s1",
+  "demo-v3-s2"
+ ],
+ "limit": -0.02,
+ "tests": {
+  "train": {
+   "n_tasks": 500,
+   "changed": [
+    0.998,
+    0.996,
+    0.998
+   ],
+   "unchanged": [
+    0.998,
+    0.994,
+    0.998
+   ],
+   "changed_mean": 0.9973,
+   "unchanged_mean": 0.9967
+  },
+  "names": {
+   "n_tasks": 500,
+   "changed": [
+    0.996,
+    0.994,
+    0.994
+   ],
+   "unchanged": [
+    0.998,
+    0.994,
+    0.998
+   ],
+   "changed_mean": 0.9947,
+   "unchanged_mean": 0.9967,
+   "difference": -0.002,
+   "ci95": [
+    -0.006,
+    0.0013
+   ],
+   "depends_on_it": false
+  },
+  "wording": {
+   "n_tasks": 500,
+   "changed": [
+    0.962,
+    0.956,
+    0.954
+   ],
+   "unchanged": [
+    0.998,
+    0.994,
+    0.998
+   ],
+   "changed_mean": 0.9573,
+   "unchanged_mean": 0.9967,
+   "difference": -0.0393,
+   "ci95": [
+    -0.0527,
+    -0.0267
+   ],
+   "depends_on_it": true
+  },
+  "i2-round": {
+   "n_tasks": 400,
+   "changed": [
+    0.9925,
+    0.9925,
+    0.9875
+   ],
+   "unchanged": [
+    0.995,
+    0.99,
+    0.9975
+   ],
+   "changed_mean": 0.9908,
+   "unchanged_mean": 0.9942,
+   "difference": -0.0033,
+   "ci95": [
+    -0.0108,
+    0.0042
+   ],
+   "depends_on_it": false
+  },
+  "i2-cents": {
+   "n_tasks": 400,
+   "changed": [
+    0.995,
+    0.99,
+    0.995
+   ],
+   "unchanged": [
+    0.995,
+    0.99,
+    0.9975
+   ],
+   "changed_mean": 0.9933,
+   "unchanged_mean": 0.9942,
+   "difference": -0.0008,
+   "ci95": [
+    -0.0075,
+    0.0058
+   ],
+   "depends_on_it": false
+  },
+  "i2-band": {
+   "n_tasks": 400,
+   "changed": [
+    0.98,
+    0.9725,
+    0.975
+   ],
+   "unchanged": [
+    0.995,
+    0.99,
+    0.9975
+   ],
+   "changed_mean": 0.9758,
+   "unchanged_mean": 0.9942,
+   "difference": -0.0183,
+   "ci95": [
+    -0.03,
+    -0.0075
+   ],
+   "depends_on_it": false
+  },
+  "i4-notice": {
+   "n_tasks": 400,
+   "changed": [
+    0.925,
+    0.935,
+    0.92
+   ],
+   "unchanged": [
+    0.9925,
+    0.985,
+    0.9975
+   ],
+   "changed_mean": 0.9267,
+   "unchanged_mean": 0.9917,
+   "difference": -0.065,
+   "ci95": [
+    -0.0858,
+    -0.045
+   ],
+   "depends_on_it": true
+  },
+  "all": {
+   "n_tasks": 500,
+   "changed": [
+    0.954,
+    0.944,
+    0.928
+   ],
+   "unchanged": [
+    0.998,
+    0.994,
+    0.998
+   ],
+   "changed_mean": 0.942,
+   "unchanged_mean": 0.9967,
+   "difference": -0.0547,
+   "ci95": [
+    -0.072,
+    -0.038
+   ],
+   "depends_on_it": true
+  },
+  "no-policy": {
+   "n_tasks": 500,
+   "changed": [
+    0.56,
+    0.428,
+    0.488
+   ],
+   "unchanged": [
+    0.998,
+    0.994,
+    0.998
+   ],
+   "changed_mean": 0.492,
+   "unchanged_mean": 0.9967,
+   "difference": -0.5047,
+   "ci95": [
+    -0.54,
+    -0.47
+   ],
+   "depends_on_it": true
+  }
+ }
+}

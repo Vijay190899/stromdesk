@@ -49,6 +49,16 @@ SYSTEM = {
     "{policy}",
 }
 MAX_TOOL_CALLS = 24  # a contact that needs more is cut off and scored as it stands
+# A plain answer that wants something from the caller, with or without a question mark.
+_ASKS = re.compile(
+    r"\?|\b(?:nennen|geben|teilen|sagen|bestätigen|schicken) sie\b"
+    r"|\bich (?:brauche|benötige)\b|\b(?:brauche|benötige) ich\b"
+    r"|\b(?:gib|nenn|nenne|sag) mir\b|\b(?:kannst|könntest|müsstest) du\b"
+    r"|\bbitte\b[^.!?]{0,80}\b(?:nennen|angeben|mitteilen|bestätigen)\b"
+    r"|\b(?:please|could you|can you) (?:\w+ )?(?:tell|give|provide|share|confirm|send)\b"
+    r"|\bi (?:\w+ )?need\b",
+    re.I,
+)
 _THINK = re.compile(r"<think>.*?</think>", re.S)
 
 
@@ -83,7 +93,8 @@ class StromdeskEnv:
     max_tool_calls: int = MAX_TOOL_CALLS
     tool_names: tuple[str, ...] = ()  # set below, from the tool table
     # What a turn without a tool call does. True: it ends the contact (TRL's convention,
-    # ADR-0016). False: the caller gets it as a message and can answer (EXP-022).
+    # ADR-0016). False: the caller gets it as a message and can answer (EXP-022), if it
+    # `_wants_an_answer`.
     plain_answer_ends: bool = True
 
     def reset(self, **kwargs) -> str | None:
@@ -113,6 +124,11 @@ class StromdeskEnv:
             self.closed = True
             self.result = self._score()
         return self.result
+
+    def _wants_an_answer(self, text: str) -> bool:
+        """The caller of v0.1 hears a plain answer only if it asks for something: their script has
+        no lines for what comes after a closing message (EXP-022)."""
+        return bool(_ASKS.search(text))
 
     def _score(self) -> Score:
         return score(self.episode, self.task.context, self.target, self.task.required_facts)
@@ -316,7 +332,8 @@ def turn_steps(
         text = turn.get("content") or ""
         messages.append({"role": "assistant", "content": text})
         over = env.closed or env.customer.done or env.episode.desk.transferred
-        if env.plain_answer_ends or over or not _THINK.sub("", text).strip():
+        said = _THINK.sub("", text).strip()
+        if env.plain_answer_ends or over or not said or not env._wants_an_answer(said):
             env._finish(text)
             return True
         answer = yield from env._reply_steps(text)

@@ -57,6 +57,9 @@ class StromdeskEnv(v01.StromdeskEnv):
         self.result: Score | None = None
         return None
 
+    def _wants_an_answer(self, text: str) -> bool:
+        return True  # this caller reacts to everything, and hangs up after a goodbye
+
     def _score(self) -> Score:
         return score(self.episode, self.task)
 

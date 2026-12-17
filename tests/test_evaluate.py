@@ -137,11 +137,36 @@ def test_plain_answers_end_the_contact_by_default():
     env, messages = start(3, plain_answer_ends=False)
     assert apply_turn(env, messages, {"content": "<think>hm</think>"})
     env, messages = start(3, plain_answer_ends=False)
-    turns = 0
-    while not apply_turn(env, messages, {"content": "Goodbye."}):
-        turns += 1
-        assert turns < 10
-    assert env.customer.done and env.result is not None
+    assert apply_turn(env, messages, {"content": "I have registered your move. Goodbye."})
+
+
+@pytest.mark.parametrize(
+    ("text", "wants"),
+    [
+        ("Wie lautet Ihre Kundennummer?", True),
+        ("Bitte nennen Sie mir Ihr Geburtsdatum.", True),
+        ("Ich benötige zuerst Ihre Kundennummer.", True),
+        ("Please provide your date of birth.", True),
+        ("Damit ich helfen kann, brauche ich Ihre Kundennummer.", True),
+        ("Bitte gib mir dein Geburtsdatum.", True),
+        ("Dafür müsstest du bitte zuerst deine Kundennummer angeben.", True),
+        ("Your monthly instalment has been updated to 96 euros.", False),
+        ("To help you, I first need your customer number.", True),
+        ("Der Umzug ist erfasst. Wir beliefern Sie an der neuen Adresse weiter.", False),
+        ("I could not confirm your identity. Please contact us again with your documents.", False),
+    ],
+)
+def test_what_the_caller_of_v01_answers(text, wants):
+    env, _ = start(3)
+    assert env._wants_an_answer(text) is wants
+
+
+def test_no_endless_yes_after_a_registered_move():
+    """The caller of v0.1 would answer "Yes, please" to every mention of further supply."""
+    seed = next(s for s in range(200) if start(s)[0].task.intent == "I3")
+    env, messages = start(seed, plain_answer_ends=False)
+    done = {"content": "Der Umzug ist erfasst. Wir beliefern Sie an der neuen Adresse weiter."}
+    assert apply_turn(env, messages, done)
 
 
 def test_run_batch_cuts_off_endless_tool_use():
