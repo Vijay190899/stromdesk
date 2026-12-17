@@ -94,6 +94,10 @@ Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap i
 
 **demo-v3** writes its calculation down before it decides, unheard by the customer ([ADR-0023](docs/adr/0023-calculate-before-deciding.md)). All 123 text failures of the four earlier runs were calculations: a number compared wrongly with a limit, or a wrong end date. Now 5 of 3,000 episodes fail that way. Against demo-v2 it gains 3.0 points as text [2.0, 4.0] and 3.7 by voice [2.0, 5.5] ([EXP-019](docs/experiments/EXP-019-calculate-before-deciding.md)).
 
+**How a contact ends.** In v0.1 an answer without a tool call ends the contact, and the untrained models often end it with a question. When the caller is allowed to answer such requests, no untrained model scores higher; Qwen3.5-2B falls to 11.3 %, because it then reads data before checking who is calling ([EXP-022](docs/experiments/EXP-022-plain-answers.md)). 16.6 % is therefore the fair baseline.
+
+**What it has learned** ([EXP-020](docs/experiments/EXP-020-memorisation-audit.md)): the never-used test split gives 99.8 %, the same as dev. Unseen names and prices cost nothing; new caller sentences cost 3.9 points and notice periods longer than in training 6.5 points.
+
 **What this does not show:** the agent was trained with the same scripted customer that plays the caller in this benchmark. Text is therefore saturated, and the customer played by a larger model ([EXP-018](docs/experiments/EXP-018-model-customer.md), v0.2) is the harder test.
 
 **Stages 2 and 3: zero-shot baselines** on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks:

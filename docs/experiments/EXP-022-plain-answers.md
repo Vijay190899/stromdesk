@@ -1,6 +1,6 @@
 # EXP-022: How much of the gain is only the interface?
 
-- **Status:** running
+- **Status:** done
 - **Stage:** 4 (audit of the v0.1 results)
 - **Date planned / run:** 2026-12-17 / 2026-12-17
 - **Related:** [ADR-0016](../adr/0016-customer-turns-as-a-tool.md), EXP-008, EXP-009, EXP-014, EXP-019, EXP-021
@@ -51,16 +51,30 @@ So demo-v3 cannot change in this mode, and its three runs were not repeated. Onl
 
 ## Result
 
-Pending.
+v0.1, text, scripted caller, greedy, the same tasks in both modes. The new runs used `--max-num-seqs 64` instead of 32; greedy reruns of v0.1 give the same score whatever the batch ([EXP-011](EXP-011-dev-variance-and-size.md)).
+
+| Agent | Tasks | Plain answer ends the contact | The caller answers requests | Difference (paired) | Critical breaks, old → new |
+|---|---|---|---|---|---|
+| Qwen3.5-2B | full dev, 1,000 | **16.6 %** | 11.3 % [9.4, 13.3] | −5.3 [−7.3, −3.3] | 24.6 % → 56.8 % |
+| Qwen3.5-0.8B | quick dev, 500 | 15.0 % | 15.2 % [12.2, 18.4] | +0.2 [−0.4, 1.0] | 24.0 % → 26.0 % |
+| Qwen3-1.7B | quick dev, 500 | 0.4 % | 0.2 % [0.0, 0.6] | −0.2 [−0.6, 0.0] | 93.8 % → 94.2 % |
+| Qwen3-0.6B | quick dev, 500 | 1.0 % | 1.0 % [0.2, 2.0] | 0.0 | 96.0 % → 96.4 % |
+| demo-v3, three runs | full dev, 3,000 | 99.7 % | unchanged by construction: none of its closing messages asks for anything | – | – |
+
+Result files: [`docs/results/plain/`](../results/plain/) (transcripts of the failed contacts only).
 
 ## Analysis
 
-Pending.
+- **The prediction was wrong in direction.** No untrained model gains when the caller can answer, and Qwen3.5-2B loses 5.3 points. Ending the contact after one question was a cheap way to break no rule.
+- **Given the chance, the untrained 2B breaks the rules that protect customers.** It reads personal data before checking who is calling (P2 in 37 % of contacts), reads out full bank details or dates of birth (P3, 10 %), and gives an account holder's data to their son (P10, 4 %). In 128 of 1,000 contacts it reads the date of birth from the record and then "verifies" the caller with it. Nine of the 79 contacts it lost were read by hand: all nine were faults of the agent.
+- **The gain of the fine-tuning is not an artefact of the interface.** By the rule fixed before the run, the higher score of each untrained model stays the baseline, which is the published one in every case. The stage 4 gate does not change.
+- **Benchmark v0.2 still uses the new mode** ([ADR-0026](../adr/0026-the-caller-ends-the-contact.md)). Its scores then show the untrained model's real behaviour, including the dangerous parts, instead of rewarding it for leaving early.
 
 ## Decision
 
-Pending.
+- README and results page keep 16.6 % as the baseline and say how the contact ends in v0.1.
+- The fine-tuned models are not run again; their closing messages never reach the caller in either mode.
 
 ## Cost
 
-Pending.
+About 1.3 hours of a rented L40S shared with other runs, plus one run discarded after the change of the mode (demo-v3 seed 2, 10 minutes).
