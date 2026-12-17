@@ -41,13 +41,16 @@ def openai_chat(messages: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def tool_schemas() -> list[dict[str, Any]]:  # pragma: no cover - needs transformers
+def tool_schemas(
+    env_class: Any = None,
+) -> list[dict[str, Any]]:  # pragma: no cover - needs transformers
     """The tool schemas the evaluation passes to the chat template."""
     from transformers.utils import get_json_schema
 
-    from stromdesk.env import TOOL_NAMES, StromdeskEnv
+    from stromdesk.env import StromdeskEnv
 
-    return [get_json_schema(getattr(StromdeskEnv, n)) for n in TOOL_NAMES]
+    env = env_class or StromdeskEnv
+    return [get_json_schema(getattr(env, n)) for n in env.tool_names]
 
 
 def assistant_spans(

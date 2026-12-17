@@ -49,6 +49,7 @@ def git_sha() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--benchmark", choices=["0.1", "0.2"], default="0.1")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--limit", type=int, help="first N tasks of the split (pilot runs)")
     parser.add_argument(
@@ -64,7 +65,7 @@ def main() -> None:
     parser.add_argument("--shift", default="", help="changed tasks, e.g. prices=round (EXP-020)")
     parser.add_argument("--no-policy", action="store_true", help="prompt without the policy text")
     parser.add_argument("--max-tokens", type=int, default=512, help="per turn")
-    parser.add_argument("--max-turns", type=int, default=30)
+    parser.add_argument("--max-turns", type=int, help="default: 30 in v0.1, 40 in v0.2")
     parser.add_argument("--max-model-len", type=int, default=16384)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.8)
     parser.add_argument(
@@ -97,12 +98,21 @@ def main() -> None:
     from vllm import LLM, SamplingParams
 
     import stromdesk
-    from stromdesk import splits
+    from stromdesk import splits as splits_v01
     from stromdesk.evaluate import metrics, run_batch
     from stromdesk.sft import openai_chat, tool_schemas
     from stromdesk.shift import Shift
     from stromdesk.voice.metrics import voice_metrics
 
+    v02 = args.benchmark == "0.2"
+    splits, env_class = splits_v01, None
+    if v02:
+        if args.shift or args.intents or args.voice or args.customer_url:
+            parser.error("--shift, --intents, --voice and --customer-url: v0.1 only so far")
+        from stromdesk.v02 import splits
+        from stromdesk.v02.env import StromdeskEnv as env_class
+        from stromdesk.v02.metrics import metrics_v02 as metrics
+    args.max_turns = args.max_turns or (40 if v02 else 30)
     if args.quick:
         args.limit = splits.DEV_QUICK
     shift = Shift.parse(args.shift)
@@ -151,7 +161,7 @@ def main() -> None:
         seed=args.sample_seed,
         **extra,
     )
-    tools = tool_schemas()
+    tools = tool_schemas(env_class)
     sampling = SamplingParams(
         temperature=args.temperature, top_p=args.top_p, max_tokens=args.max_tokens
     )
@@ -193,6 +203,7 @@ def main() -> None:
         customer_generate=customer,
         voice=channel,
         shift=shift,
+        env_class=env_class,
     )
     wall = time.perf_counter() - start
 
@@ -216,7 +227,7 @@ def main() -> None:
     report = {
         "git_sha": git_sha(),
         "package_version": stromdesk.__version__,
-        "benchmark_version": splits.BENCHMARK_VERSION,
+        "benchmark_version": args.benchmark,
         "model": base,
         "model_revision": revision,
         "adapter": adapter,

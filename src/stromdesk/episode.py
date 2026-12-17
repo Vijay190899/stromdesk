@@ -22,6 +22,7 @@ class Message:
     calls_before: int  # tool calls made before this message, to order messages and calls
     language: Language | None = None  # set for customer messages by the task's customer
     heard: str | None = None  # voice track: the transcript the agent got instead of `text`
+    tags: tuple[str, ...] = ()  # what the caller did here, for the checkers (benchmark v0.2)
 
 
 @dataclass

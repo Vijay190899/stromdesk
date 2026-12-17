@@ -80,6 +80,8 @@ class StromdeskEnv:
     # episodes); `evaluate.run_batch` batches them instead.
     voice: bool = False
     channel: Callable[[Sequence[VoiceRequest]], list[str]] | None = None
+    max_tool_calls: int = MAX_TOOL_CALLS
+    tool_names: tuple[str, ...] = ()  # set below, from the tool table
 
     def reset(self, **kwargs) -> str | None:
         self.task = generate_task(int(kwargs["task_seed"]), kwargs.get("shift"))
@@ -94,7 +96,7 @@ class StromdeskEnv:
     # plumbing (private: TRL exposes only public methods as tools) ----------------
 
     def _call(self, name: str, args: dict[str, Any]) -> str:
-        if self.closed or len(self.episode.calls) >= MAX_TOOL_CALLS:
+        if self.closed or len(self.episode.calls) >= self.max_tool_calls:
             return json.dumps({"error": "the contact has ended"})
         args = {k: v for k, v in args.items() if v is not None}
         return json.dumps(self.episode.desk.call(name, args), ensure_ascii=False)
@@ -106,10 +108,14 @@ class StromdeskEnv:
             if text and not self.closed:
                 self.episode.say("agent", text)
             self.closed = True
-            self.result = score(
-                self.episode, self.task.context, self.target, self.task.required_facts
-            )
+            self.result = self._score()
         return self.result
+
+    def _score(self) -> Score:
+        return score(self.episode, self.task.context, self.target, self.task.required_facts)
+
+    def _prompt(self) -> list[dict[str, str]]:
+        return prompt(self.task)
 
     # talking to the customer -----------------------------------------------------
 
@@ -133,12 +139,10 @@ class StromdeskEnv:
         answer = self.customer.request(str(message))
         if isinstance(answer, CustomerRequest):
             answer = self.customer.receive((yield answer))
-        if not self.voice:
-            self.episode.say("customer", answer, self.customer.language)
-            return answer
-        heard = yield self._voice_request(answer)
+        heard = (yield self._voice_request(answer)) if self.voice else None
         self.episode.say("customer", answer, self.customer.language, heard)
-        return heard
+        self.episode.messages[-1].tags = getattr(self.customer, "tags", ())
+        return answer if heard is None else heard
 
     def _voice_request(self, text: str) -> VoiceRequest:
         """A customer turn to be spoken by this task's voice in the current language."""
@@ -260,6 +264,7 @@ for _name in SPEC:
     getattr(StromdeskEnv, _name).__doc__ = _docstring(_name)
 
 TOOL_NAMES = (*SPEC, "reply_to_customer")
+StromdeskEnv.tool_names = TOOL_NAMES
 
 
 def _closing_text(completion: Any) -> str | None:
@@ -317,7 +322,7 @@ def turn_steps(
                 out = yield from env._reply_steps(args["message"])
             else:
                 out = json.dumps({"error": f"bad arguments ({sorted(args)})"})
-        elif name in TOOL_NAMES:
+        elif name in env.tool_names:
             try:
                 out = getattr(env, name)(**args)
             except TypeError as exc:  # wrong argument names: reported like a tool error
@@ -347,18 +352,19 @@ def start(
     customer_factory: Callable[[Task], Any] | None = None,
     voice: bool = False,
     shift: Shift | None = None,
+    env_class: type[StromdeskEnv] | None = None,
 ) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """A reset environment and its opening chat (system prompt and the caller's first message).
 
     On the voice track the opening is still the text; the runner replaces it with its
     transcript (`_opening_request`, `_hear_opening`).
     """
-    env = StromdeskEnv()
+    env = (env_class or StromdeskEnv)()
     if customer_factory is not None:
         env.customer_factory = customer_factory
     env.voice = voice
     env.reset(task_seed=task_seed, shift=shift)
-    return env, prompt(env.task)
+    return env, env._prompt()
 
 
 def run_episode(

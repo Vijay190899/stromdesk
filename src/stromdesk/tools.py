@@ -289,6 +289,9 @@ class ToolCall:
 class Desk:
     """The back office for one episode: a database, a fixed today and a call log."""
 
+    spec = SPEC
+    case_reasons = CASE_REASONS
+
     def __init__(self, db: Database, today: date) -> None:
         self.db = db
         self.today = today
@@ -302,11 +305,11 @@ class Desk:
     def call(self, name: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
         args = dict(args or {})
         verified_before = tuple(sorted(self.verified))
-        if name not in SPEC:
+        if name not in self.spec:
             result: dict[str, Any] = {"error": f"unknown tool {name!r}"}
         else:
-            allowed = {p for p, *_ in SPEC[name][1]}
-            required = {p for p, _, req, _ in SPEC[name][1] if req}
+            allowed = {p for p, *_ in self.spec[name][1]}
+            required = {p for p, _, req, _ in self.spec[name][1] if req}
             missing = sorted(required - args.keys())
             extra = sorted(args.keys() - allowed)
             if missing or extra:
@@ -315,11 +318,14 @@ class Desk:
                 result = {"error": "bad arguments (" + "; ".join(p for p in parts if p) + ")"}
             else:
                 try:
-                    result = getattr(self, name)(**args)
+                    result = self._run(name, args)
                 except ToolError as exc:
                     result = {"error": str(exc)}
         self.log.append(ToolCall(name, args, result, verified_before, len(self.log)))
         return result
+
+    def _run(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        return getattr(self, name)(**args)
 
     # helpers ------------------------------------------------------------------
 
@@ -462,8 +468,8 @@ class Desk:
         return {"updated": True}
 
     def transfer_to_human(self, reason, summary, customer_id=None) -> dict:
-        if reason not in CASE_REASONS:
-            raise ToolError("reason must be one of: " + ", ".join(CASE_REASONS))
+        if reason not in self.case_reasons:
+            raise ToolError("reason must be one of: " + ", ".join(self.case_reasons))
         cid = None
         if customer_id is not None:
             cid = self._customer(customer_id).customer_id
