@@ -82,6 +82,9 @@ class StromdeskEnv:
     channel: Callable[[Sequence[VoiceRequest]], list[str]] | None = None
     max_tool_calls: int = MAX_TOOL_CALLS
     tool_names: tuple[str, ...] = ()  # set below, from the tool table
+    # What a turn without a tool call does. True: it ends the contact (TRL's convention,
+    # ADR-0016). False: the caller gets it as a message and can answer (EXP-022).
+    plain_answer_ends: bool = True
 
     def reset(self, **kwargs) -> str | None:
         self.task = generate_task(int(kwargs["task_seed"]), kwargs.get("shift"))
@@ -302,15 +305,26 @@ def turn_steps(
     """Apply one agent turn to `env` and the chat history; returns True when the episode ended.
 
     A turn with tool calls runs them and appends their results; a turn without tool calls
-    is the closing answer, which ends and scores the episode. When a customer model has to
+    is the closing answer, which ends and scores the episode. With `plain_answer_ends` off,
+    the caller answers it instead, and the episode ends when they hang up, after a handover
+    or on an empty answer. When a customer model has to
     write an answer, the request is yielded and the text is sent back in, so that a runner
     can batch the requests of many episodes (`evaluate.run_batch`).
     """
     calls = turn.get("tool_calls") or []
     if not calls:
-        messages.append({"role": "assistant", "content": turn.get("content", "")})
-        env._finish(turn.get("content"))
-        return True
+        text = turn.get("content") or ""
+        messages.append({"role": "assistant", "content": text})
+        over = env.closed or env.customer.done or env.episode.desk.transferred
+        if env.plain_answer_ends or over or not _THINK.sub("", text).strip():
+            env._finish(text)
+            return True
+        answer = yield from env._reply_steps(text)
+        if env.customer.done:
+            env._finish(None)
+            return True
+        messages.append({"role": "user", "content": answer})
+        return False
     messages.append({"role": "assistant", "content": turn.get("content", ""), "tool_calls": calls})
     if turn.get("content"):
         env.episode.notes.append((len(env.episode.calls), turn["content"]))
@@ -353,6 +367,7 @@ def start(
     voice: bool = False,
     shift: Shift | None = None,
     env_class: type[StromdeskEnv] | None = None,
+    plain_answer_ends: bool = True,
 ) -> tuple[StromdeskEnv, list[dict[str, Any]]]:
     """A reset environment and its opening chat (system prompt and the caller's first message).
 
@@ -363,6 +378,7 @@ def start(
     if customer_factory is not None:
         env.customer_factory = customer_factory
     env.voice = voice
+    env.plain_answer_ends = plain_answer_ends
     env.reset(task_seed=task_seed, shift=shift)
     return env, env._prompt()
 

@@ -64,6 +64,12 @@ def main() -> None:
     parser.add_argument("--intents", default="", help="only these, e.g. I2,I4 (with --limit)")
     parser.add_argument("--shift", default="", help="changed tasks, e.g. prices=round (EXP-020)")
     parser.add_argument("--no-policy", action="store_true", help="prompt without the policy text")
+    parser.add_argument(
+        "--plain-answers",
+        choices=["end", "reply"],
+        default="end",
+        help="a turn without a tool call ends the contact, or the caller answers it (EXP-022)",
+    )
     parser.add_argument("--max-tokens", type=int, default=512, help="per turn")
     parser.add_argument("--max-turns", type=int, help="default: 30 in v0.1, 40 in v0.2")
     parser.add_argument("--max-model-len", type=int, default=16384)
@@ -204,6 +210,7 @@ def main() -> None:
         voice=channel,
         shift=shift,
         env_class=env_class,
+        plain_answer_ends=args.plain_answers == "end",
     )
     wall = time.perf_counter() - start
 
@@ -247,6 +254,7 @@ def main() -> None:
         "intents": args.intents or "all",
         "shift": args.shift or None,
         "policy_in_prompt": not args.no_policy,
+        "plain_answers": args.plain_answers,
         "language": "all",
         "modality": "voice" if channel else "text",
         "voice": None if channel is None else {**channel.info, "stats": channel.stats},

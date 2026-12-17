@@ -1,5 +1,6 @@
 import pytest
 
+from stromdesk.env import apply_turn, start
 from stromdesk.evaluate import (
     bootstrap_ci,
     metrics,
@@ -84,6 +85,63 @@ def test_run_batch_matches_single_episodes():
 
     single = [run_episode(s, FLOORS["refuse_all"](s)).result.reward for s in seeds]
     assert [e.result.reward for e in envs] == single
+
+
+def spoken_plainly(chat, env):
+    """The demonstrator's and the reference agent's chats, with every reply as plain text."""
+    from stromdesk.env import start
+
+    env2, messages = start(
+        env.task.seed,
+        env_class=type(env) if "v02" in type(env).__module__ else None,
+        plain_answer_ends=False,
+    )
+    ended = False
+    for m in chat:
+        if m["role"] != "assistant" or ended:
+            continue
+        calls = m.get("tool_calls") or []
+        if [c["name"] for c in calls] == ["reply_to_customer"]:
+            turn = {"content": calls[0]["arguments"]["message"]}
+        else:
+            turn = {"content": m.get("content", ""), "tool_calls": calls}
+        ended = apply_turn(env2, messages, turn)
+    return env2, messages
+
+
+@pytest.mark.parametrize("version", ["0.1", "0.2"])
+def test_plain_answers_can_reach_the_caller(version):
+    """An agent that never calls reply_to_customer solves every task if the caller may answer."""
+    from stromdesk.demonstrator import run_demonstrator
+    from stromdesk.v02.agent import run_reference
+
+    run = run_demonstrator if version == "0.1" else run_reference
+    for seed in range(150):
+        env, chat = run(seed)
+        plain, messages = spoken_plainly(chat, env)
+        plain._finish(None)
+        assert plain.result.reward == 1, (seed, plain.result)
+        assert plain.episode.db_after.state_hash() == env.episode.db_after.state_hash()
+        assert not any(
+            c["name"] == "reply_to_customer" for m in messages for c in m.get("tool_calls", [])
+        )
+
+
+def test_plain_answers_end_the_contact_by_default():
+    ask = {"content": "I am an AI. What is your customer number?"}
+    for ends in (True, False):
+        env, messages = start(3, plain_answer_ends=ends)
+        assert apply_turn(env, messages, ask) is ends
+        assert (messages[-1]["role"] == "user") is not ends
+    # An empty answer, a handover and a caller who has hung up end the contact in both cases.
+    env, messages = start(3, plain_answer_ends=False)
+    assert apply_turn(env, messages, {"content": "<think>hm</think>"})
+    env, messages = start(3, plain_answer_ends=False)
+    turns = 0
+    while not apply_turn(env, messages, {"content": "Goodbye."}):
+        turns += 1
+        assert turns < 10
+    assert env.customer.done and env.result is not None
 
 
 def test_run_batch_cuts_off_endless_tool_use():

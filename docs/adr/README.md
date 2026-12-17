@@ -30,5 +30,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0022](0022-voice-training-data.md) | Voice training data from a demonstrator that only hears the transcript | Accepted | 2026-12-15 |
 | [0023](0023-calculate-before-deciding.md) | The agent writes its calculation down before it acts on the result | Accepted | 2026-12-16 |
 | [0024](0024-benchmark-v0-2.md) | Benchmark v0.2: rules that vary, contacts that go wrong, and attacks | Accepted | 2026-12-17 |
+| [0025](0025-wording-from-a-model-decisions-from-the-script.md) | Training wording from a model, decisions from the script | Proposed | 2026-12-17 |
 
 New ADR: copy [0000-template.md](0000-template.md).

@@ -82,6 +82,7 @@ def run_batch(
     voice: Callable[[Sequence[VoiceRequest]], list[str]] | None = None,
     shift: Shift | None = None,
     env_class: type[StromdeskEnv] | None = None,
+    plain_answer_ends: bool = True,
 ) -> list[StromdeskEnv]:
     """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode.
 
@@ -91,7 +92,14 @@ def run_batch(
     the same way, and the agent sees only the transcripts.
     """
     episodes = [
-        start(s, customer_factory, voice=voice is not None, shift=shift, env_class=env_class)
+        start(
+            s,
+            customer_factory,
+            voice=voice is not None,
+            shift=shift,
+            env_class=env_class,
+            plain_answer_ends=plain_answer_ends,
+        )
         for s in seeds
     ]
     if voice is not None:
