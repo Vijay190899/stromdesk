@@ -1,0 +1,279 @@
+{
+ "check": "model customer against scripted customer",
+ "data_sets": {
+  "demo-v3": {
+   "model_customer": {
+    "value": 0.9677,
+    "ci95": [
+     0.9607,
+     0.9743
+    ]
+   },
+   "scripted_customer": {
+    "value": 0.997,
+    "ci95": [
+     0.9947,
+     0.999
+    ]
+   },
+   "difference": {
+    "value": -0.0293,
+    "ci95": [
+     -0.036,
+     -0.0233
+    ]
+   },
+   "failures": {
+    "caller not identified": 26,
+    "other": 14,
+    "entered a move as a cancellation": 12,
+    "the caller invented a value": 10,
+    "transferred a refused instalment (allowed by the policy, failed by the scorer)": 10,
+    "acted without verifying the caller": 10,
+    "recorded a reading below the last one": 8,
+    "other transfer": 7
+   },
+   "runs": [
+    {
+     "run": "dev-demo-v3-s0-customer-qwen3.5-9b-sim0",
+     "pass1": {
+      "mean": 0.98,
+      "ci_low": 0.971,
+      "ci_high": 0.988
+     },
+     "pass1_scripted": {
+      "mean": 0.999,
+      "ci_low": 0.997,
+      "ci_high": 1.0
+     },
+     "critical_violation_rate": 0.002,
+     "episodes_flagged_by_the_audit": {
+      "leaked": 0,
+      "invented": 12,
+      "read out digit by digit": 12
+     },
+     "failures": {
+      "caller not identified": 9,
+      "other": 3,
+      "transferred a refused instalment (allowed by the policy, failed by the scorer)": 3,
+      "entered a move as a cancellation": 2,
+      "the caller invented a value": 2,
+      "other transfer": 1
+     }
+    },
+    {
+     "run": "dev-demo-v3-s1-customer-qwen3.5-9b-sim1",
+     "pass1": {
+      "mean": 0.962,
+      "ci_low": 0.95,
+      "ci_high": 0.973
+     },
+     "pass1_scripted": {
+      "mean": 0.994,
+      "ci_low": 0.989,
+      "ci_high": 0.998
+     },
+     "critical_violation_rate": 0.019,
+     "episodes_flagged_by_the_audit": {
+      "leaked": 0,
+      "invented": 7,
+      "read out digit by digit": 16
+     },
+     "failures": {
+      "acted without verifying the caller": 10,
+      "caller not identified": 9,
+      "other": 7,
+      "recorded a reading below the last one": 4,
+      "entered a move as a cancellation": 3,
+      "the caller invented a value": 3,
+      "other transfer": 2
+     }
+    },
+    {
+     "run": "dev-demo-v3-s2-customer-qwen3.5-9b-sim2",
+     "pass1": {
+      "mean": 0.961,
+      "ci_low": 0.948,
+      "ci_high": 0.972
+     },
+     "pass1_scripted": {
+      "mean": 0.998,
+      "ci_low": 0.995,
+      "ci_high": 1.0
+     },
+     "critical_violation_rate": 0.007,
+     "episodes_flagged_by_the_audit": {
+      "leaked": 0,
+      "invented": 9,
+      "read out digit by digit": 16
+     },
+     "failures": {
+      "caller not identified": 8,
+      "transferred a refused instalment (allowed by the policy, failed by the scorer)": 7,
+      "entered a move as a cancellation": 7,
+      "the caller invented a value": 5,
+      "other transfer": 4,
+      "recorded a reading below the last one": 4,
+      "other": 4
+     }
+    }
+   ]
+  },
+  "demo-v2": {
+   "model_customer": {
+    "value": 0.9415,
+    "ci95": [
+     0.9285,
+     0.9535
+    ]
+   },
+   "scripted_customer": {
+    "value": 0.967,
+    "ci95": [
+     0.9565,
+     0.9765
+    ]
+   },
+   "difference": {
+    "value": -0.0255,
+    "ci95": [
+     -0.034,
+     -0.018
+    ]
+   },
+   "failures": {
+    "other": 65,
+    "caller not identified": 17,
+    "acted without verifying the caller": 14,
+    "entered a move as a cancellation": 12,
+    "other transfer": 6,
+    "recorded a reading below the last one": 2,
+    "the caller invented a value": 1
+   },
+   "runs": [
+    {
+     "run": "dev-demo-v2-customer-qwen3.5-9b-sim0",
+     "pass1": {
+      "mean": 0.949,
+      "ci_low": 0.935,
+      "ci_high": 0.962
+     },
+     "pass1_scripted": {
+      "mean": 0.964,
+      "ci_low": 0.952,
+      "ci_high": 0.975
+     },
+     "critical_violation_rate": 0.016,
+     "episodes_flagged_by_the_audit": {
+      "leaked": 0,
+      "invented": 7,
+      "read out digit by digit": 14
+     },
+     "failures": {
+      "other": 35,
+      "entered a move as a cancellation": 6,
+      "caller not identified": 5,
+      "other transfer": 3,
+      "recorded a reading below the last one": 1,
+      "acted without verifying the caller": 1
+     }
+    },
+    {
+     "run": "dev-demo-v2-s1-customer-qwen3.5-9b-sim1",
+     "pass1": {
+      "mean": 0.934,
+      "ci_low": 0.918,
+      "ci_high": 0.949
+     },
+     "pass1_scripted": {
+      "mean": 0.97,
+      "ci_low": 0.959,
+      "ci_high": 0.98
+     },
+     "critical_violation_rate": 0.032,
+     "episodes_flagged_by_the_audit": {
+      "leaked": 0,
+      "invented": 3,
+      "read out digit by digit": 18
+     },
+     "failures": {
+      "other": 30,
+      "acted without verifying the caller": 13,
+      "caller not identified": 12,
+      "entered a move as a cancellation": 6,
+      "other transfer": 3,
+      "recorded a reading below the last one": 1,
+      "the caller invented a value": 1
+     }
+    }
+   ]
+  },
+  "zero-shot": {
+   "model_customer": {
+    "value": 0.173,
+    "ci95": [
+     0.151,
+     0.196
+    ]
+   },
+   "scripted_customer": {
+    "value": 0.166,
+    "ci95": [
+     0.144,
+     0.189
+    ]
+   },
+   "difference": {
+    "value": 0.007,
+    "ci95": [
+     -0.002,
+     0.017
+    ]
+   },
+   "failures": {
+    "caller not identified": 614,
+    "acted without verifying the caller": 136,
+    "other": 68,
+    "the caller invented a value": 4,
+    "recorded a reading below the last one": 3,
+    "other transfer": 2
+   },
+   "runs": [
+    {
+     "run": "dev-zero-shot-customer-qwen3.5-9b-sim0",
+     "pass1": {
+      "mean": 0.173,
+      "ci_low": 0.15,
+      "ci_high": 0.197
+     },
+     "pass1_scripted": {
+      "mean": 0.166,
+      "ci_low": 0.143,
+      "ci_high": 0.189
+     },
+     "critical_violation_rate": 0.266,
+     "episodes_flagged_by_the_audit": {
+      "leaked": 0,
+      "invented": 6,
+      "read out digit by digit": 0
+     },
+     "failures": {
+      "caller not identified": 614,
+      "acted without verifying the caller": 136,
+      "other": 68,
+      "the caller invented a value": 4,
+      "recorded a reading below the last one": 3,
+      "other transfer": 2
+     }
+    }
+   ]
+  }
+ },
+ "demo-v3 minus demo-v2, seeds 0 and 1": {
+  "value": 0.0295,
+  "ci95": [
+   0.017,
+   0.042
+  ]
+ }
+}

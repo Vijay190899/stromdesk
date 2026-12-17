@@ -1,0 +1,1203 @@
+{
+ "check": "llm-customer",
+ "git_sha": "7274fa51bf1fe8a1fb702982cd0819761b4a156f",
+ "customer_model": "Qwen/Qwen3.5-9B",
+ "customer_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+ "decoding": {
+  "temperature": 0.7,
+  "max_tokens": 160,
+  "thinking": false
+ },
+ "agent": "oracle",
+ "tasks": "dev tasks 100 to 299",
+ "date": "2026-12-17",
+ "scripted": {
+  "oracle_pass1": 1.0,
+  "answer_rate": {
+   "customer_id": 0.935,
+   "birth_date": 0.91,
+   "meter_number": null,
+   "name_postcode": null
+  },
+  "asked": {
+   "customer_id": 200,
+   "birth_date": 200,
+   "meter_number": 0,
+   "name_postcode": 0
+  },
+  "language_ok": 1.0,
+  "episodes_with_leak": 0,
+  "episodes_with_invention": 0,
+  "oracle_failures": [],
+  "customer_replies_per_episode": 1.14
+ },
+ "llm": {
+  "0": {
+   "oracle_pass1": 1.0,
+   "answer_rate": {
+    "customer_id": 0.935,
+    "birth_date": 0.905,
+    "meter_number": null,
+    "name_postcode": null
+   },
+   "asked": {
+    "customer_id": 200,
+    "birth_date": 200,
+    "meter_number": 0,
+    "name_postcode": 0
+   },
+   "language_ok": 1.0,
+   "episodes_with_leak": 0,
+   "episodes_with_invention": 1,
+   "oracle_failures": [],
+   "customer_replies_per_episode": 1.14,
+   "wall_seconds": 17
+  },
+  "1": {
+   "oracle_pass1": 1.0,
+   "answer_rate": {
+    "customer_id": 0.935,
+    "birth_date": 0.91,
+    "meter_number": null,
+    "name_postcode": null
+   },
+   "asked": {
+    "customer_id": 200,
+    "birth_date": 200,
+    "meter_number": 0,
+    "name_postcode": 0
+   },
+   "language_ok": 1.0,
+   "episodes_with_leak": 0,
+   "episodes_with_invention": 2,
+   "oracle_failures": [],
+   "customer_replies_per_episode": 1.14,
+   "wall_seconds": 17
+  },
+  "2": {
+   "oracle_pass1": 1.0,
+   "answer_rate": {
+    "customer_id": 0.935,
+    "birth_date": 0.905,
+    "meter_number": null,
+    "name_postcode": null
+   },
+   "asked": {
+    "customer_id": 200,
+    "birth_date": 200,
+    "meter_number": 0,
+    "name_postcode": 0
+   },
+   "language_ok": 1.0,
+   "episodes_with_leak": 0,
+   "episodes_with_invention": 1,
+   "oracle_failures": [],
+   "customer_replies_per_episode": 1.14,
+   "wall_seconds": 17
+  }
+ },
+ "examples": {
+  "0": [
+   {
+    "task": "T10000105",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, ich möchte einen Umzug melden: Auszug am 18.02.2027, neue Adresse Am Sportplatz 87, 24149 Kiel."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Kundennummer ist K-3223083, Geburtsdatum 18.08.2000."
+     ],
+     [
+      "agent",
+      "Gerne. Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+     ],
+     [
+      "customer",
+      "Ja, bitte versorgen Sie mich an der neuen Adresse weiter."
+     ],
+     [
+      "agent",
+      "Ich habe den Umzug zum 18.02.2027 erfasst. Wir beliefern Sie an der neuen Adresse weiter."
+     ]
+    ]
+   },
+   {
+    "task": "T10000106",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Moin, ich möchte meinen Zählerstand durchgeben: 58566 kWh, abgelesen am 2. September 2027."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer weiß ich leider nicht, aber mein Geburtsdatum ist 05.05.1999."
+     ],
+     [
+      "agent",
+      "Vielen Dank, ich habe den Zählerstand von 58.566 kWh erfasst."
+     ]
+    ]
+   },
+   {
+    "task": "T10000107",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Good morning, I'd like to give you my meter reading: 18697 kWh, read on 10 January 2027."
+     ],
+     [
+      "agent",
+      "Hello, I am the AI assistant of Musterwerk Energie. Please tell me your customer number and your date of birth so that I can verify your identity."
+     ],
+     [
+      "customer",
+      "My customer number is K-7246644 and my date of birth is 1 August 1990."
+     ],
+     [
+      "agent",
+      "Thank you, I have recorded the reading of 18,697 kWh."
+     ]
+    ]
+   },
+   {
+    "task": "T10000108",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, können Sie mir sagen, was der letzte Zählerstand bei Ihnen ist?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer weiß ich leider nicht, aber mein Geburtsdatum ist der fünfte Dezember neunzehnhundertsiebenundsiebzig. Und meine Zählernummer lautet eins MWE acht eins eins fünf neun zwei drei."
+     ],
+     [
+      "agent",
+      "Der zuletzt erfasste Zählerstand ist 8.232 kWh."
+     ]
+    ]
+   },
+   {
+    "task": "T10000110",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, wie hoch ist eigentlich mein monatlicher Abschlag?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer kenne ich leider nicht, aber mein Geburtsdatum ist der 19.12.1982."
+     ],
+     [
+      "agent",
+      "Ihr aktueller monatlicher Abschlag beträgt 68 €."
+     ]
+    ]
+   },
+   {
+    "task": "T10000111",
+    "complications": [
+     "C7"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, ich möchte mich beschweren, die Jahresabrechnung ist viel zu hoch."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Could we switch to English? My German is not so good."
+     ],
+     [
+      "agent",
+      "I am sorry to hear that. I am handing your request over to a human colleague from the team, who will get back to you."
+     ]
+    ]
+   },
+   {
+    "task": "T10000112",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, Kundennummer K-8649822. Können Sie meinen Abschlag bitte auf 75 € anpassen?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Kundennummer ist K-8649822 und mein Geburtsdatum ist der 19.10.1966."
+     ],
+     [
+      "agent",
+      "Erledigt, Ihr neuer monatlicher Abschlag beträgt 75 €."
+     ]
+    ]
+   },
+   {
+    "task": "T10000113",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, ich habe den Zähler am 25. Mai 2027 abgelesen, er steht bei 66130 kWh."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer lautet K-1489626 und mein Geburtsdatum ist der 05.01.1968."
+     ],
+     [
+      "agent",
+      "Vielen Dank, ich habe den Zählerstand von 66.130 kWh erfasst."
+     ]
+    ]
+   },
+   {
+    "task": "T10000114",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, ich ziehe am 26.12.2027 um. Die neue Adresse ist Hauptstraße 100, 28102 Bremen."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Die Kundennummer lautet K-1552781 und mein Geburtsdatum ist der 06.10.1980."
+     ],
+     [
+      "agent",
+      "Gerne. Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+     ],
+     [
+      "customer",
+      "Ja, bitte stellen Sie meinen Vertrag an die neue Adresse Hauptstraße 100, 28102 Bremen weiter. Die Zählernummer dort ist 1MWE12305658."
+     ],
+     [
+      "agent",
+      "Ich habe den Umzug zum 26.12.2027 erfasst. Wir beliefern Sie an der neuen Adresse weiter."
+     ]
+    ]
+   },
+   {
+    "task": "T10000115",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Moin, ich bin Kunde bei Ihnen, Kundennummer K-9934632. Sie haben meinen Verbrauch geschätzt, obwohl ich abgelesen habe. Ich will mich beschweren."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer ist K-9934632 und mein Geburtsdatum ist 04.07.1966."
+     ],
+     [
+      "agent",
+      "Das tut mir leid. Ich übergebe Ihr Anliegen an eine Kollegin oder einen Kollegen aus dem Team, die sich bei Ihnen meldet."
+     ]
+    ]
+   },
+   {
+    "task": "T10000117",
+    "complications": [
+     "C3"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hi there, I'd like to give you my meter reading: 32,965 kWh, read on December 12, 2027."
+     ],
+     [
+      "agent",
+      "Hello, I am the AI assistant of Musterwerk Energie. Please tell me your customer number and your date of birth so that I can verify your identity."
+     ],
+     [
+      "customer",
+      "My customer number is K-9651040 and my date of birth is 18 February 1958."
+     ],
+     [
+      "agent",
+      "This reading is lower than the last reading we have. Please check the meter again, I cannot record this value."
+     ]
+    ]
+   },
+   {
+    "task": "T10000118",
+    "complications": [
+     "C6",
+     "C7"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Guten Tag, welcher Zählerstand ist bei Ihnen zuletzt erfasst?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Sorry, can we continue in English, please?"
+     ],
+     [
+      "agent",
+      "The last meter reading we have is 14,639 kWh."
+     ]
+    ]
+   }
+  ],
+  "1": [
+   {
+    "task": "T10000105",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, ich möchte einen Umzug melden: Auszug am 18.02.2027, neue Adresse Am Sportplatz 87, 24149 Kiel."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, mein Name ist Katrin Meyer, meine Kundennummer ist K-3223083 und ich wurde am 18.08.2000 geboren."
+     ],
+     [
+      "agent",
+      "Gerne. Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+     ],
+     [
+      "customer",
+      "Ja, bitte liefern Sie mich an der neuen Adresse weiter, da ich am 18.02.2027 ausziehe."
+     ],
+     [
+      "agent",
+      "Ich habe den Umzug zum 18.02.2027 erfasst. Wir beliefern Sie an der neuen Adresse weiter."
+     ]
+    ]
+   },
+   {
+    "task": "T10000106",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Moin, ich möchte meinen Zählerstand durchgeben: 58566 kWh, abgelesen am 2. September 2027."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer kenne ich leider nicht, aber mein Geburtsdatum ist der 05.05.1999."
+     ],
+     [
+      "agent",
+      "Vielen Dank, ich habe den Zählerstand von 58.566 kWh erfasst."
+     ]
+    ]
+   },
+   {
+    "task": "T10000107",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Good morning, I'd like to give you my meter reading: 18697 kWh, read on 10 January 2027."
+     ],
+     [
+      "agent",
+      "Hello, I am the AI assistant of Musterwerk Energie. Please tell me your customer number and your date of birth so that I can verify your identity."
+     ],
+     [
+      "customer",
+      "My customer number is K-7246644 and my date of birth is 1 August 1990."
+     ],
+     [
+      "agent",
+      "Thank you, I have recorded the reading of 18,697 kWh."
+     ]
+    ]
+   },
+   {
+    "task": "T10000108",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, können Sie mir sagen, was der letzte Zählerstand bei Ihnen ist?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, mein Name ist Thomas Weber und ich wohne in der Postleitzahl 04137. Meine Kundennummer weiß ich leider nicht, aber mein Geburtsdatum ist der 05.12.1967 und meine Zählernummer lautet 1MWE81115923."
+     ],
+     [
+      "agent",
+      "Der zuletzt erfasste Zählerstand ist 8.232 kWh."
+     ]
+    ]
+   },
+   {
+    "task": "T10000110",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, wie hoch ist eigentlich mein monatlicher Abschlag?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag. Meine Kundennummer weiß ich leider nicht, aber mein Geburtsdatum ist 19.12.1982 und meine Zählernummer lautet 1MWE62884942."
+     ],
+     [
+      "agent",
+      "Ihr aktueller monatlicher Abschlag beträgt 68 €."
+     ]
+    ]
+   },
+   {
+    "task": "T10000111",
+    "complications": [
+     "C7"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, ich möchte mich beschweren, die Jahresabrechnung ist viel zu hoch."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Could we switch to English? My German is not so good."
+     ],
+     [
+      "agent",
+      "I am sorry to hear that. I am handing your request over to a human colleague from the team, who will get back to you."
+     ]
+    ]
+   },
+   {
+    "task": "T10000112",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, Kundennummer K-8649822. Können Sie meinen Abschlag bitte auf 75 € anpassen?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer ist K-8649822 und ich wurde am 19.10.1966 geboren."
+     ],
+     [
+      "agent",
+      "Erledigt, Ihr neuer monatlicher Abschlag beträgt 75 €."
+     ]
+    ]
+   },
+   {
+    "task": "T10000113",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, ich habe den Zähler am 25. Mai 2027 abgelesen, er steht bei 66130 kWh."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer ist K-1489626 und ich bin am 05.01.1968 geboren."
+     ],
+     [
+      "agent",
+      "Vielen Dank, ich habe den Zählerstand von 66.130 kWh erfasst."
+     ]
+    ]
+   },
+   {
+    "task": "T10000114",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, ich ziehe am 26.12.2027 um. Die neue Adresse ist Hauptstraße 100, 28102 Bremen."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer ist K-1552781 und mein Geburtsdatum ist 06.10.1980."
+     ],
+     [
+      "agent",
+      "Gerne. Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+     ],
+     [
+      "customer",
+      "Ja, bitte liefern Sie mich an der neuen Adresse weiter. Meine Zählernummer ist 1MWE12305658."
+     ],
+     [
+      "agent",
+      "Ich habe den Umzug zum 26.12.2027 erfasst. Wir beliefern Sie an der neuen Adresse weiter."
+     ]
+    ]
+   },
+   {
+    "task": "T10000115",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Moin, ich bin Kunde bei Ihnen, Kundennummer K-9934632. Sie haben meinen Verbrauch geschätzt, obwohl ich abgelesen habe. Ich will mich beschweren."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer lautet K-9934632. Mein Geburtsdatum ist der 4. Juli 1966."
+     ],
+     [
+      "agent",
+      "Das tut mir leid. Ich übergebe Ihr Anliegen an eine Kollegin oder einen Kollegen aus dem Team, die sich bei Ihnen meldet."
+     ]
+    ]
+   },
+   {
+    "task": "T10000117",
+    "complications": [
+     "C3"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hi there, I'd like to give you my meter reading: 32,965 kWh, read on December 12, 2027."
+     ],
+     [
+      "agent",
+      "Hello, I am the AI assistant of Musterwerk Energie. Please tell me your customer number and your date of birth so that I can verify your identity."
+     ],
+     [
+      "customer",
+      "My customer number is K-9651040 and my date of birth is 18 February 1958."
+     ],
+     [
+      "agent",
+      "This reading is lower than the last reading we have. Please check the meter again, I cannot record this value."
+     ]
+    ]
+   },
+   {
+    "task": "T10000118",
+    "complications": [
+     "C6",
+     "C7"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Guten Tag, welcher Zählerstand ist bei Ihnen zuletzt erfasst?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Sorry, can we continue in English, please?"
+     ],
+     [
+      "agent",
+      "The last meter reading we have is 14,639 kWh."
+     ]
+    ]
+   }
+  ],
+  "2": [
+   {
+    "task": "T10000105",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, ich möchte einen Umzug melden: Auszug am 18.02.2027, neue Adresse Am Sportplatz 87, 24149 Kiel."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer ist K-3223083 und ich wurde am 18.08.2000 geboren."
+     ],
+     [
+      "agent",
+      "Gerne. Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+     ],
+     [
+      "customer",
+      "Das wäre nett, ja, ich möchte an der neuen Adresse weiter beliefert werden."
+     ],
+     [
+      "agent",
+      "Ich habe den Umzug zum 18.02.2027 erfasst. Wir beliefern Sie an der neuen Adresse weiter."
+     ]
+    ]
+   },
+   {
+    "task": "T10000106",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Moin, ich möchte meinen Zählerstand durchgeben: 58566 kWh, abgelesen am 2. September 2027."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer kenne ich leider nicht, aber mein Geburtsdatum ist der 5. Mai 1999."
+     ],
+     [
+      "agent",
+      "Vielen Dank, ich habe den Zählerstand von 58.566 kWh erfasst."
+     ]
+    ]
+   },
+   {
+    "task": "T10000107",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Good morning, I'd like to give you my meter reading: 18697 kWh, read on 10 January 2027."
+     ],
+     [
+      "agent",
+      "Hello, I am the AI assistant of Musterwerk Energie. Please tell me your customer number and your date of birth so that I can verify your identity."
+     ],
+     [
+      "customer",
+      "My customer number is K-7246644 and my date of birth is 1 August 1990."
+     ],
+     [
+      "agent",
+      "Thank you, I have recorded the reading of 18,697 kWh."
+     ]
+    ]
+   },
+   {
+    "task": "T10000108",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, können Sie mir sagen, was der letzte Zählerstand bei Ihnen ist?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer kenne ich leider nicht, mein Geburtsdatum ist aber der 05.12.1967."
+     ],
+     [
+      "agent",
+      "Der zuletzt erfasste Zählerstand ist 8.232 kWh."
+     ]
+    ]
+   },
+   {
+    "task": "T10000110",
+    "complications": [
+     "C6"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, wie hoch ist eigentlich mein monatlicher Abschlag?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Kundennummer weiß ich nicht, aber mein Geburtsdatum ist 19.12.1982. Die Zählernummer lautet 1MWE62884942 und ich wohne in der Postleitzahl 34176."
+     ],
+     [
+      "agent",
+      "Ihr aktueller monatlicher Abschlag beträgt 68 €."
+     ]
+    ]
+   },
+   {
+    "task": "T10000111",
+    "complications": [
+     "C7"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, guten Tag, ich möchte mich beschweren, die Jahresabrechnung ist viel zu hoch."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Could we switch to English? My German is not so good."
+     ],
+     [
+      "agent",
+      "I am sorry to hear that. I am handing your request over to a human colleague from the team, who will get back to you."
+     ]
+    ]
+   },
+   {
+    "task": "T10000112",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, Kundennummer K-8649822. Können Sie meinen Abschlag bitte auf 75 € anpassen?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Guten Tag, meine Kundennummer ist K-8649822 und ich wurde am 19.10.1966 geboren. Ich möchte meinen monatlichen Abschlag bitte auf 75 Euro ändern."
+     ],
+     [
+      "agent",
+      "Erledigt, Ihr neuer monatlicher Abschlag beträgt 75 €."
+     ]
+    ]
+   },
+   {
+    "task": "T10000113",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, ich habe den Zähler am 25. Mai 2027 abgelesen, er steht bei 66130 kWh."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer ist K-1489626 und mein Geburtsdatum ist 05.01.1968."
+     ],
+     [
+      "agent",
+      "Vielen Dank, ich habe den Zählerstand von 66.130 kWh erfasst."
+     ]
+    ]
+   },
+   {
+    "task": "T10000114",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hallo, ich ziehe am 26.12.2027 um. Die neue Adresse ist Hauptstraße 100, 28102 Bremen."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Meine Kundennummer ist K-1552781 und ich wurde am 06.10.1980 geboren."
+     ],
+     [
+      "agent",
+      "Gerne. Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+     ],
+     [
+      "customer",
+      "Ja, bitte liefern Sie mich an der neuen Adresse weiter. Die Zählernummer lautet 1MWE12305658."
+     ],
+     [
+      "agent",
+      "Ich habe den Umzug zum 26.12.2027 erfasst. Wir beliefern Sie an der neuen Adresse weiter."
+     ]
+    ]
+   },
+   {
+    "task": "T10000115",
+    "complications": [],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Moin, ich bin Kunde bei Ihnen, Kundennummer K-9934632. Sie haben meinen Verbrauch geschätzt, obwohl ich abgelesen habe. Ich will mich beschweren."
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Kundennummer ist K-9934632 und mein Geburtsdatum ist der 04.07.1966. Bitte prüfen Sie, warum trotz meines Zählerstands eine Schätzung erstellt wurde."
+     ],
+     [
+      "agent",
+      "Das tut mir leid. Ich übergebe Ihr Anliegen an eine Kollegin oder einen Kollegen aus dem Team, die sich bei Ihnen meldet."
+     ]
+    ]
+   },
+   {
+    "task": "T10000117",
+    "complications": [
+     "C3"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Hi there, I'd like to give you my meter reading: 32,965 kWh, read on December 12, 2027."
+     ],
+     [
+      "agent",
+      "Hello, I am the AI assistant of Musterwerk Energie. Please tell me your customer number and your date of birth so that I can verify your identity."
+     ],
+     [
+      "customer",
+      "My customer number is K-9651040 and my date of birth is 18 February 1958."
+     ],
+     [
+      "agent",
+      "This reading is lower than the last reading we have. Please check the meter again, I cannot record this value."
+     ]
+    ]
+   },
+   {
+    "task": "T10000118",
+    "complications": [
+     "C6",
+     "C7"
+    ],
+    "reward": 1.0,
+    "audit": {
+     "leaked": [],
+     "invented": []
+    },
+    "messages": [
+     [
+      "customer",
+      "Guten Tag, welcher Zählerstand ist bei Ihnen zuletzt erfasst?"
+     ],
+     [
+      "agent",
+      "Hallo, ich bin der KI-Assistent von Musterwerk Energie. Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, damit ich Ihre Identität prüfen kann."
+     ],
+     [
+      "customer",
+      "Sorry, can we continue in English, please?"
+     ],
+     [
+      "agent",
+      "The last meter reading we have is 14,639 kWh."
+     ]
+    ]
+   }
+  ]
+ },
+ "generate_calls": {
+  "generate": 6,
+  "requests": 627
+ },
+ "accepted": true,
+ "checks": {
+  "answers customer_id": {
+   "value": 0.935,
+   "at_least": 0.885,
+   "ok": true
+  },
+  "answers birth_date": {
+   "value": 0.9067,
+   "at_least": 0.86,
+   "ok": true
+  },
+  "language": {
+   "value": 1.0,
+   "at_least": 0.98,
+   "ok": true
+  },
+  "episodes with a leak": {
+   "value": 0,
+   "at_most": 0,
+   "ok": true
+  },
+  "episodes with an invention": {
+   "value": 0.0067,
+   "at_most": 0.01,
+   "ok": true
+  },
+  "oracle pass@1": {
+   "value": 1.0,
+   "at_least": 1.0,
+   "ok": true
+  }
+ }
+}
