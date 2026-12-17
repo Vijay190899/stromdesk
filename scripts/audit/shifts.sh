@@ -10,7 +10,9 @@ run() { # test name, then run_eval arguments
   [ -s "$file.json" ] && return 0
   "$PY" scripts/eval/run_eval.py --model "$model" --gpu-memory-utilization "$share" "$@" \
     --out "$file.json" >"$file.log" 2>&1
-  echo "$(date -u +%H:%M:%S) $(basename "$file") exit $?"
+  local code=$?  # saved first: inside the echo, $? would be the status of basename
+  [ -s "$file.json" ] || code="$code FAILED, no result"
+  echo "$(date -u +%H:%M:%S) $(basename "$file") exit $code"
 }
 run base --quick
 run train --limit 500 --split-part train

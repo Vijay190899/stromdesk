@@ -520,6 +520,16 @@ def test_pools_fill_the_same_values():
             assert fields(texts) == fields(train.say[lang][key]), (lang, key)
 
 
+def test_more_training_sentences_come_behind_the_hand_written_ones():
+    train = pools.hand_written("train")
+    more = {"de": {"hello": ["Servus."]}, "en": {}}
+    pool = pools.with_more(train, more)
+    assert pool.say["de"]["hello"] == [*train.say["de"]["hello"], "Servus."]
+    assert pool.say["en"] == train.say["en"] and pool.first == train.first
+    with pytest.raises(ValueError, match="no such situation"):
+        pools.with_more(train, {"de": {"helo": ["Servus."]}})
+
+
 def test_test_split_needs_the_private_pool(monkeypatch, tmp_path):
     pools.load.cache_clear()
     monkeypatch.setenv(pools.TEST_POOL_ENV, str(tmp_path / "missing.json"))

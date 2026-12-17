@@ -278,7 +278,7 @@ def write(args) -> None:
         )
         return [o.outputs[0].text for o in outs]
 
-    train = pools.load("train")
+    train = pools.hand_written("train")
     rng = random.Random(0)
     jobs, rejected = [], Counter()
     for lang in ("de", "en"):
@@ -333,7 +333,7 @@ def write(args) -> None:
 def filter_(args) -> None:
     """Judge, distance to the evaluation pools and to each other, at most `--keep` per situation."""
     data = json.loads(args.candidates.read_text(encoding="utf-8"))
-    train = pools.load("train")
+    train = pools.hand_written("train")
     unseen = [pools.load("dev")]
     if args.check_against:
         text = args.check_against.expanduser().read_text(encoding="utf-8")
