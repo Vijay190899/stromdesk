@@ -1,6 +1,6 @@
 # EXP-020: What has the model learned, and what does it remember?
 
-- **Status:** running
+- **Status:** done
 - **Stage:** 4 (audit of benchmark v0.1 and of demo-v3)
 - **Date planned / run:** 2026-12-17 / 2026-12-17
 - **Related:** EXP-018, EXP-019, ADR-0013, ADR-0023, [REWARD_AUDIT](../REWARD_AUDIT.md)
@@ -95,11 +95,11 @@ Cancellation by notice period in the contract (notice test, 1,200 contacts; in 1
 
 Table: [`summary.json`](../results/audit/summary.json), written by [`report.py`](../../scripts/audit/report.py). The run files next to it hold the score of every contact and the transcripts of the failed ones.
 
-**Test split of v0.1:** pending.
+**Test split of v0.1** (private, evaluated once, on the workstation): **99.8 % [99.5, 100]** over the three runs (99.8, 99.7, 99.9 %), 6 failures in 3,000 contacts, one with a critical rule break. Dev: 99.7 %. The two combinations held out of train and dev: **96.9 % [92.6, 100]** on 54 tasks; cancellation with a language switch 15 of 15 in every run, move with a namesake 97.4, 92.3 and 97.4 %. Only aggregates are published: [`test-v01-demo-v3.json`](../results/audit/test-v01-demo-v3.json).
 
 ## Analysis
 
-- **No sign of overfitting to dev or of memorised tasks.** Train and dev give the same score, and names and prices it has never seen cost nothing measurable.
+- **No sign of overfitting to dev or of memorised tasks.** Train, dev and the never-used test split give the same score, and names and prices it has never seen cost nothing measurable. The held-out combinations are solved too, a little less reliably (96.9 %, prediction: at least 95 %).
 - **It calculates.** Prices with two decimals occur nowhere in its training data, and it handles them like the known ones.
 - **It reads the policy.** It uses limits such as 65 % and 180 % although its 3,000 training conversations only contain 80 % and 150 %, and without the policy text half of the contacts fail. Most of the remaining band errors are small slips in the multiplication (4,400 kWh: "65 % = 82" instead of 84).
 - **It learned the date calculation only for the spans it has seen.** Training has 14 and 30 days, which rarely cross more than one month boundary. Longer periods need the same subtraction two or three times; there it skips a step, subtracts the wrong month or miscounts. This is the clearest gap between a learned pattern and the general rule.
