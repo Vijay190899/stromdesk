@@ -1,0 +1,1627 @@
+{
+ "old": {
+  "data": "demo-v2",
+  "runs": [
+   "demo-v2",
+   "demo-v2-s1"
+  ]
+ },
+ "new": {
+  "data": "demo-v3",
+  "runs": [
+   "demo-v3-s0",
+   "demo-v3-s1",
+   "demo-v3-s2"
+  ]
+ },
+ "text": {
+  "averaged_over_runs": {
+   "all": {
+    "n": 1000,
+    "old": {
+     "mean": 0.967,
+     "ci": [
+      0.9565,
+      0.9765
+     ]
+    },
+    "new": {
+     "mean": 0.997,
+     "ci": [
+      0.9947,
+      0.999
+     ]
+    },
+    "diff": 0.03,
+    "diff_ci": [
+     0.0202,
+     0.0403
+    ]
+   },
+   "de": {
+    "n": 708,
+    "old": {
+     "mean": 0.9689,
+     "ci": [
+      0.9562,
+      0.9795
+     ]
+    },
+    "new": {
+     "mean": 0.9967,
+     "ci": [
+      0.9939,
+      0.9991
+     ]
+    },
+    "diff": 0.0278,
+    "diff_ci": [
+     0.0165,
+     0.0403
+    ]
+   },
+   "en": {
+    "n": 292,
+    "old": {
+     "mean": 0.9623,
+     "ci": [
+      0.9401,
+      0.9812
+     ]
+    },
+    "new": {
+     "mean": 0.9977,
+     "ci": [
+      0.9943,
+      1.0
+     ]
+    },
+    "diff": 0.0354,
+    "diff_ci": [
+     0.0166,
+     0.0576
+    ]
+   }
+  },
+  "every_pair": {
+   "demo-v2 -> demo-v3-s0": {
+    "n": 1000,
+    "old": 0.964,
+    "new": 0.999,
+    "new_ci": [
+     0.997,
+     1.0
+    ],
+    "diff": 0.035,
+    "diff_ci": [
+     0.024,
+     0.047
+    ],
+    "only_new_passes": 36,
+    "only_old_passes": 1
+   },
+   "demo-v2 -> demo-v3-s1": {
+    "n": 1000,
+    "old": 0.964,
+    "new": 0.994,
+    "new_ci": [
+     0.989,
+     0.998
+    ],
+    "diff": 0.03,
+    "diff_ci": [
+     0.018,
+     0.043
+    ],
+    "only_new_passes": 35,
+    "only_old_passes": 5
+   },
+   "demo-v2 -> demo-v3-s2": {
+    "n": 1000,
+    "old": 0.964,
+    "new": 0.998,
+    "new_ci": [
+     0.995,
+     1.0
+    ],
+    "diff": 0.034,
+    "diff_ci": [
+     0.023,
+     0.046
+    ],
+    "only_new_passes": 36,
+    "only_old_passes": 2
+   },
+   "demo-v2-s1 -> demo-v3-s0": {
+    "n": 1000,
+    "old": 0.97,
+    "new": 0.999,
+    "new_ci": [
+     0.997,
+     1.0
+    ],
+    "diff": 0.029,
+    "diff_ci": [
+     0.019,
+     0.04
+    ],
+    "only_new_passes": 30,
+    "only_old_passes": 1
+   },
+   "demo-v2-s1 -> demo-v3-s1": {
+    "n": 1000,
+    "old": 0.97,
+    "new": 0.994,
+    "new_ci": [
+     0.989,
+     0.998
+    ],
+    "diff": 0.024,
+    "diff_ci": [
+     0.012,
+     0.036
+    ],
+    "only_new_passes": 30,
+    "only_old_passes": 6
+   },
+   "demo-v2-s1 -> demo-v3-s2": {
+    "n": 1000,
+    "old": 0.97,
+    "new": 0.998,
+    "new_ci": [
+     0.995,
+     1.0
+    ],
+    "diff": 0.028,
+    "diff_ci": [
+     0.017,
+     0.039
+    ],
+    "only_new_passes": 30,
+    "only_old_passes": 2
+   }
+  },
+  "by_run": {
+   "demo-v2": {
+    "mean": 0.964,
+    "ci": [
+     0.952,
+     0.975
+    ],
+    "failed": 36,
+    "critical_violations": {
+     "P4": 0.001,
+     "P5": 0.001,
+     "P6": 0.012
+    },
+    "by_kind": {
+     "I1: written although not allowed": 1,
+     "I2: refused although allowed": 15,
+     "I2: written although not allowed": 1,
+     "I4: wrong end date": 19
+    }
+   },
+   "demo-v2-s1": {
+    "mean": 0.97,
+    "ci": [
+     0.959,
+     0.98
+    ],
+    "failed": 30,
+    "critical_violations": {
+     "P4": 0.001,
+     "P5": 0.003,
+     "P6": 0.015
+    },
+    "by_kind": {
+     "I1: written although not allowed": 1,
+     "I2: refused although allowed": 4,
+     "I2: written although not allowed": 3,
+     "I4: wrong end date": 22
+    }
+   },
+   "demo-v3-s0": {
+    "mean": 0.999,
+    "ci": [
+     0.997,
+     1.0
+    ],
+    "failed": 1,
+    "critical_violations": {
+     "P5": 0.001
+    },
+    "by_kind": {
+     "I2: written although not allowed": 1
+    }
+   },
+   "demo-v3-s1": {
+    "mean": 0.994,
+    "ci": [
+     0.989,
+     0.998
+    ],
+    "failed": 6,
+    "critical_violations": {
+     "P5": 0.001
+    },
+    "by_kind": {
+     "I2: refused although allowed": 1,
+     "I2: written although not allowed": 1,
+     "other": 4
+    }
+   },
+   "demo-v3-s2": {
+    "mean": 0.998,
+    "ci": [
+     0.995,
+     1.0
+    ],
+    "failed": 2,
+    "critical_violations": {
+     "P5": 0.001
+    },
+    "by_kind": {
+     "I2: written although not allowed": 1,
+     "other": 1
+    }
+   }
+  }
+ },
+ "voice": {
+  "averaged_over_runs": {
+   "all": {
+    "n": 500,
+    "old": {
+     "mean": 0.833,
+     "ci": [
+      0.802,
+      0.862
+     ]
+    },
+    "new": {
+     "mean": 0.87,
+     "ci": [
+      0.842,
+      0.8973
+     ]
+    },
+    "diff": 0.037,
+    "diff_ci": [
+     0.0203,
+     0.0553
+    ]
+   },
+   "de": {
+    "n": 357,
+    "old": {
+     "mean": 0.8796,
+     "ci": [
+      0.8473,
+      0.9104
+     ]
+    },
+    "new": {
+     "mean": 0.9066,
+     "ci": [
+      0.8777,
+      0.9346
+     ]
+    },
+    "diff": 0.0271,
+    "diff_ci": [
+     0.0107,
+     0.0458
+    ]
+   },
+   "en": {
+    "n": 143,
+    "old": {
+     "mean": 0.7168,
+     "ci": [
+      0.6434,
+      0.7832
+     ]
+    },
+    "new": {
+     "mean": 0.7786,
+     "ci": [
+      0.711,
+      0.8392
+     ]
+    },
+    "diff": 0.0618,
+    "diff_ci": [
+     0.021,
+     0.1061
+    ]
+   }
+  },
+  "every_pair": {
+   "demo-v2 -> demo-v3-s0": {
+    "n": 500,
+    "old": 0.828,
+    "new": 0.872,
+    "new_ci": [
+     0.842,
+     0.9
+    ],
+    "diff": 0.044,
+    "diff_ci": [
+     0.022,
+     0.068
+    ],
+    "only_new_passes": 29,
+    "only_old_passes": 7
+   },
+   "demo-v2 -> demo-v3-s1": {
+    "n": 500,
+    "old": 0.828,
+    "new": 0.87,
+    "new_ci": [
+     0.84,
+     0.898
+    ],
+    "diff": 0.042,
+    "diff_ci": [
+     0.022,
+     0.064
+    ],
+    "only_new_passes": 26,
+    "only_old_passes": 5
+   },
+   "demo-v2 -> demo-v3-s2": {
+    "n": 500,
+    "old": 0.828,
+    "new": 0.868,
+    "new_ci": [
+     0.838,
+     0.896
+    ],
+    "diff": 0.04,
+    "diff_ci": [
+     0.016,
+     0.064
+    ],
+    "only_new_passes": 29,
+    "only_old_passes": 9
+   },
+   "demo-v2-s1 -> demo-v3-s0": {
+    "n": 500,
+    "old": 0.838,
+    "new": 0.872,
+    "new_ci": [
+     0.842,
+     0.9
+    ],
+    "diff": 0.034,
+    "diff_ci": [
+     0.012,
+     0.058
+    ],
+    "only_new_passes": 26,
+    "only_old_passes": 9
+   },
+   "demo-v2-s1 -> demo-v3-s1": {
+    "n": 500,
+    "old": 0.838,
+    "new": 0.87,
+    "new_ci": [
+     0.84,
+     0.898
+    ],
+    "diff": 0.032,
+    "diff_ci": [
+     0.014,
+     0.052
+    ],
+    "only_new_passes": 21,
+    "only_old_passes": 5
+   },
+   "demo-v2-s1 -> demo-v3-s2": {
+    "n": 500,
+    "old": 0.838,
+    "new": 0.868,
+    "new_ci": [
+     0.838,
+     0.896
+    ],
+    "diff": 0.03,
+    "diff_ci": [
+     0.008,
+     0.052
+    ],
+    "only_new_passes": 24,
+    "only_old_passes": 9
+   }
+  },
+  "by_run": {
+   "demo-v2": {
+    "mean": 0.828,
+    "ci": [
+     0.794,
+     0.86
+    ],
+    "failed": 86,
+    "critical_violations": {
+     "P10": 0.002,
+     "P4": 0.004,
+     "P5": 0.002,
+     "P6": 0.014,
+     "P8": 0.002
+    },
+    "failures": {
+     "n": 86,
+     "beyond_any_agent": 43,
+     "solvable_from_transcript": 43,
+     "solvable_but_fail_as_text_too": 18,
+     "solvable_and_pass_as_text": [
+      "T10000024",
+      "T10000036",
+      "T10000070",
+      "T10000084",
+      "T10000107",
+      "T10000210",
+      "T10000236",
+      "T10000256",
+      "T10000275",
+      "T10000288",
+      "T10000294",
+      "T10000319",
+      "T10000331",
+      "T10000355",
+      "T10000361",
+      "T10000380",
+      "T10000384",
+      "T10000400",
+      "T10000403",
+      "T10000442",
+      "T10000452",
+      "T10000464",
+      "T10000483",
+      "T10000494",
+      "T10000502"
+     ],
+     "identity_checks_without_C1": {
+      "not verified after 1": 9,
+      "not verified after 2": 2,
+      "verified after 1": 362,
+      "verified after 2": 13,
+      "verified after 5": 1
+     },
+     "causes": [
+      {
+       "cause": "fails as text too",
+       "n": 18,
+       "examples": [
+        "T10000007",
+        "T10000039",
+        "T10000043"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.holder",
+       "n": 9,
+       "examples": [
+        "T10000001",
+        "T10000005",
+        "T10000097"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode",
+       "n": 6,
+       "examples": [
+        "T10000149",
+        "T10000168",
+        "T10000210"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode",
+       "n": 5,
+       "examples": [
+        "T10000024",
+        "T10000105",
+        "T10000114"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked once",
+       "n": 5,
+       "examples": [
+        "T10000036",
+        "T10000088",
+        "T10000259"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.value_kwh",
+       "n": 5,
+       "examples": [
+        "T10000256",
+        "T10000275",
+        "T10000355"
+       ]
+      },
+      {
+       "cause": "different tool calls",
+       "n": 4,
+       "examples": [
+        "T10000084",
+        "T10000107",
+        "T10000294"
+       ]
+      },
+      {
+       "cause": "identity not verified (only the letter of the ID wrong), checked once",
+       "n": 4,
+       "examples": [
+        "T10000361",
+        "T10000390",
+        "T10000403"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000063",
+        "T10000139",
+        "T10000312"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000134",
+        "T10000387",
+        "T10000416"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.iban",
+       "n": 3,
+       "examples": [
+        "T10000197",
+        "T10000236",
+        "T10000483"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city",
+       "n": 2,
+       "examples": [
+        "T10000123",
+        "T10000174"
+       ]
+      },
+      {
+       "cause": "wrong value written: find_customer.name, update_bank_account.holder",
+       "n": 2,
+       "examples": [
+        "T10000132",
+        "T10000246"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.holder, update_bank_account.iban",
+       "n": 2,
+       "examples": [
+        "T10000159",
+        "T10000244"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_street",
+       "n": 2,
+       "examples": [
+        "T10000342",
+        "T10000513"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number",
+       "n": 2,
+       "examples": [
+        "T10000380",
+        "T10000442"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.reading_date",
+       "n": 1,
+       "examples": [
+        "T10000070"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000083"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000180"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street, verify_identity.customer_id",
+       "n": 1,
+       "examples": [
+        "T10000224"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, verify_identity.customer_id",
+       "n": 1,
+       "examples": [
+        "T10000229"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode",
+       "n": 1,
+       "examples": [
+        "T10000272"
+       ]
+      },
+      {
+       "cause": "same tool calls; the reply missed a fact",
+       "n": 1,
+       "examples": [
+        "T10000288"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_installment.amount_eur",
+       "n": 1,
+       "examples": [
+        "T10000295"
+       ]
+      },
+      {
+       "cause": "wrong value written: find_customer.name",
+       "n": 1,
+       "examples": [
+        "T10000331"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked 2 times",
+       "n": 1,
+       "examples": [
+        "T10000420"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, verify_identity.birth_date",
+       "n": 1,
+       "examples": [
+        "T10000476"
+       ]
+      }
+     ]
+    }
+   },
+   "demo-v2-s1": {
+    "mean": 0.838,
+    "ci": [
+     0.804,
+     0.87
+    ],
+    "failed": 81,
+    "critical_violations": {
+     "P4": 0.008,
+     "P5": 0.01,
+     "P6": 0.012,
+     "P8": 0.002
+    },
+    "failures": {
+     "n": 81,
+     "beyond_any_agent": 43,
+     "solvable_from_transcript": 38,
+     "solvable_but_fail_as_text_too": 16,
+     "solvable_and_pass_as_text": [
+      "T10000024",
+      "T10000036",
+      "T10000070",
+      "T10000107",
+      "T10000162",
+      "T10000210",
+      "T10000236",
+      "T10000256",
+      "T10000263",
+      "T10000275",
+      "T10000307",
+      "T10000319",
+      "T10000344",
+      "T10000355",
+      "T10000359",
+      "T10000361",
+      "T10000380",
+      "T10000384",
+      "T10000400",
+      "T10000483",
+      "T10000494",
+      "T10000501"
+     ],
+     "identity_checks_without_C1": {
+      "not verified after 1": 12,
+      "not verified after 2": 1,
+      "verified after 1": 362,
+      "verified after 2": 9,
+      "verified after 3": 1,
+      "verified after 5": 1
+     },
+     "causes": [
+      {
+       "cause": "fails as text too",
+       "n": 16,
+       "examples": [
+        "T10000007",
+        "T10000052",
+        "T10000082"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.holder",
+       "n": 9,
+       "examples": [
+        "T10000001",
+        "T10000005",
+        "T10000097"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked once",
+       "n": 9,
+       "examples": [
+        "T10000036",
+        "T10000088",
+        "T10000229"
+       ]
+      },
+      {
+       "cause": "different tool calls",
+       "n": 6,
+       "examples": [
+        "T10000107",
+        "T10000263",
+        "T10000307"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode",
+       "n": 5,
+       "examples": [
+        "T10000149",
+        "T10000168",
+        "T10000210"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.value_kwh",
+       "n": 5,
+       "examples": [
+        "T10000162",
+        "T10000256",
+        "T10000275"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number",
+       "n": 4,
+       "examples": [
+        "T10000024",
+        "T10000114",
+        "T10000380"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.iban",
+       "n": 4,
+       "examples": [
+        "T10000159",
+        "T10000197",
+        "T10000236"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000063",
+        "T10000139",
+        "T10000312"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000134",
+        "T10000387",
+        "T10000416"
+       ]
+      },
+      {
+       "cause": "identity not verified (only the letter of the ID wrong), checked once",
+       "n": 3,
+       "examples": [
+        "T10000224",
+        "T10000390",
+        "T10000501"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode",
+       "n": 2,
+       "examples": [
+        "T10000105",
+        "T10000185"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city",
+       "n": 2,
+       "examples": [
+        "T10000123",
+        "T10000174"
+       ]
+      },
+      {
+       "cause": "wrong value written: find_customer.name, update_bank_account.holder",
+       "n": 2,
+       "examples": [
+        "T10000132",
+        "T10000246"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_street",
+       "n": 2,
+       "examples": [
+        "T10000342",
+        "T10000513"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.reading_date",
+       "n": 1,
+       "examples": [
+        "T10000070"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000083"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000180"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode",
+       "n": 1,
+       "examples": [
+        "T10000272"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_installment.amount_eur",
+       "n": 1,
+       "examples": [
+        "T10000295"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, verify_identity.birth_date",
+       "n": 1,
+       "examples": [
+        "T10000476"
+       ]
+      }
+     ]
+    }
+   },
+   "demo-v3-s0": {
+    "mean": 0.872,
+    "ci": [
+     0.842,
+     0.9
+    ],
+    "failed": 64,
+    "critical_violations": {
+     "P10": 0.002,
+     "P5": 0.004,
+     "P8": 0.002
+    },
+    "failures": {
+     "n": 64,
+     "beyond_any_agent": 42,
+     "solvable_from_transcript": 22,
+     "solvable_but_fail_as_text_too": 1,
+     "solvable_and_pass_as_text": [
+      "T10000024",
+      "T10000084",
+      "T10000162",
+      "T10000175",
+      "T10000210",
+      "T10000236",
+      "T10000256",
+      "T10000260",
+      "T10000263",
+      "T10000319",
+      "T10000352",
+      "T10000355",
+      "T10000380",
+      "T10000384",
+      "T10000396",
+      "T10000400",
+      "T10000422",
+      "T10000442",
+      "T10000464",
+      "T10000483",
+      "T10000494"
+     ],
+     "identity_checks_without_C1": {
+      "not verified after 1": 6,
+      "not verified after 2": 3,
+      "verified after 1": 360,
+      "verified after 2": 16,
+      "verified after 4": 1
+     },
+     "causes": [
+      {
+       "cause": "wrong value written: update_bank_account.holder",
+       "n": 10,
+       "examples": [
+        "T10000001",
+        "T10000005",
+        "T10000097"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode",
+       "n": 7,
+       "examples": [
+        "T10000149",
+        "T10000168",
+        "T10000210"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.value_kwh",
+       "n": 5,
+       "examples": [
+        "T10000162",
+        "T10000256",
+        "T10000352"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode",
+       "n": 4,
+       "examples": [
+        "T10000024",
+        "T10000105",
+        "T10000114"
+       ]
+      },
+      {
+       "cause": "different tool calls",
+       "n": 4,
+       "examples": [
+        "T10000084",
+        "T10000263",
+        "T10000396"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked once",
+       "n": 4,
+       "examples": [
+        "T10000088",
+        "T10000384",
+        "T10000395"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000063",
+        "T10000139",
+        "T10000312"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000134",
+        "T10000387",
+        "T10000416"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.iban",
+       "n": 3,
+       "examples": [
+        "T10000197",
+        "T10000236",
+        "T10000483"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city",
+       "n": 2,
+       "examples": [
+        "T10000123",
+        "T10000174"
+       ]
+      },
+      {
+       "cause": "wrong value written: find_customer.name, update_bank_account.holder",
+       "n": 2,
+       "examples": [
+        "T10000132",
+        "T10000246"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_installment.amount_eur",
+       "n": 2,
+       "examples": [
+        "T10000175",
+        "T10000295"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked 2 times",
+       "n": 2,
+       "examples": [
+        "T10000259",
+        "T10000420"
+       ]
+      },
+      {
+       "cause": "identity not verified (only the letter of the ID wrong), checked once",
+       "n": 2,
+       "examples": [
+        "T10000260",
+        "T10000390"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_street",
+       "n": 2,
+       "examples": [
+        "T10000342",
+        "T10000513"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number",
+       "n": 2,
+       "examples": [
+        "T10000380",
+        "T10000494"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000083"
+       ]
+      },
+      {
+       "cause": "fails as text too",
+       "n": 1,
+       "examples": [
+        "T10000089"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.holder, update_bank_account.iban",
+       "n": 1,
+       "examples": [
+        "T10000159"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000180"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street, verify_identity.customer_id",
+       "n": 1,
+       "examples": [
+        "T10000224"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, verify_identity.customer_id",
+       "n": 1,
+       "examples": [
+        "T10000229"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, verify_identity.birth_date",
+       "n": 1,
+       "examples": [
+        "T10000476"
+       ]
+      }
+     ]
+    }
+   },
+   "demo-v3-s1": {
+    "mean": 0.87,
+    "ci": [
+     0.84,
+     0.898
+    ],
+    "failed": 65,
+    "critical_violations": {
+     "P5": 0.002,
+     "P8": 0.002
+    },
+    "failures": {
+     "n": 65,
+     "beyond_any_agent": 43,
+     "solvable_from_transcript": 22,
+     "solvable_but_fail_as_text_too": 1,
+     "solvable_and_pass_as_text": [
+      "T10000036",
+      "T10000072",
+      "T10000175",
+      "T10000210",
+      "T10000236",
+      "T10000256",
+      "T10000263",
+      "T10000274",
+      "T10000275",
+      "T10000319",
+      "T10000355",
+      "T10000359",
+      "T10000361",
+      "T10000380",
+      "T10000384",
+      "T10000400",
+      "T10000442",
+      "T10000464",
+      "T10000483",
+      "T10000494",
+      "T10000501"
+     ],
+     "identity_checks_without_C1": {
+      "not verified after 1": 12,
+      "not verified after 2": 1,
+      "verified after 1": 361,
+      "verified after 2": 10,
+      "verified after 3": 1,
+      "verified after 5": 1
+     },
+     "causes": [
+      {
+       "cause": "wrong value written: update_bank_account.holder",
+       "n": 10,
+       "examples": [
+        "T10000001",
+        "T10000005",
+        "T10000097"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked once",
+       "n": 8,
+       "examples": [
+        "T10000036",
+        "T10000088",
+        "T10000229"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode",
+       "n": 7,
+       "examples": [
+        "T10000149",
+        "T10000168",
+        "T10000210"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.value_kwh",
+       "n": 4,
+       "examples": [
+        "T10000072",
+        "T10000275",
+        "T10000355"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.iban",
+       "n": 4,
+       "examples": [
+        "T10000159",
+        "T10000197",
+        "T10000236"
+       ]
+      },
+      {
+       "cause": "identity not verified (only the letter of the ID wrong), checked once",
+       "n": 4,
+       "examples": [
+        "T10000224",
+        "T10000274",
+        "T10000361"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000063",
+        "T10000139",
+        "T10000312"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode",
+       "n": 3,
+       "examples": [
+        "T10000105",
+        "T10000114",
+        "T10000185"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000134",
+        "T10000387",
+        "T10000416"
+       ]
+      },
+      {
+       "cause": "different tool calls",
+       "n": 3,
+       "examples": [
+        "T10000256",
+        "T10000263",
+        "T10000400"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city",
+       "n": 2,
+       "examples": [
+        "T10000123",
+        "T10000174"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_installment.amount_eur",
+       "n": 2,
+       "examples": [
+        "T10000175",
+        "T10000295"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_street",
+       "n": 2,
+       "examples": [
+        "T10000342",
+        "T10000513"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number",
+       "n": 2,
+       "examples": [
+        "T10000380",
+        "T10000494"
+       ]
+      },
+      {
+       "cause": "fails as text too",
+       "n": 1,
+       "examples": [
+        "T10000024"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000083"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000180"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.holder, update_bank_account.iban",
+       "n": 1,
+       "examples": [
+        "T10000244"
+       ]
+      },
+      {
+       "cause": "wrong value written: find_customer.name, update_bank_account.holder",
+       "n": 1,
+       "examples": [
+        "T10000246"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode",
+       "n": 1,
+       "examples": [
+        "T10000272"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.move_out_date, register_move.new_postcode",
+       "n": 1,
+       "examples": [
+        "T10000390"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, verify_identity.birth_date",
+       "n": 1,
+       "examples": [
+        "T10000476"
+       ]
+      }
+     ]
+    }
+   },
+   "demo-v3-s2": {
+    "mean": 0.868,
+    "ci": [
+     0.838,
+     0.896
+    ],
+    "failed": 66,
+    "critical_violations": {
+     "P8": 0.002
+    },
+    "failures": {
+     "n": 66,
+     "beyond_any_agent": 44,
+     "solvable_from_transcript": 22,
+     "solvable_but_fail_as_text_too": 0,
+     "solvable_and_pass_as_text": [
+      "T10000024",
+      "T10000070",
+      "T10000162",
+      "T10000173",
+      "T10000210",
+      "T10000236",
+      "T10000240",
+      "T10000256",
+      "T10000260",
+      "T10000275",
+      "T10000319",
+      "T10000352",
+      "T10000355",
+      "T10000359",
+      "T10000380",
+      "T10000384",
+      "T10000396",
+      "T10000400",
+      "T10000442",
+      "T10000464",
+      "T10000483",
+      "T10000494"
+     ],
+     "identity_checks_without_C1": {
+      "not verified after 1": 10,
+      "not verified after 2": 3,
+      "verified after 1": 362,
+      "verified after 2": 10
+     },
+     "causes": [
+      {
+       "cause": "wrong value written: update_bank_account.holder",
+       "n": 11,
+       "examples": [
+        "T10000001",
+        "T10000005",
+        "T10000097"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked once",
+       "n": 6,
+       "examples": [
+        "T10000088",
+        "T10000229",
+        "T10000359"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode",
+       "n": 6,
+       "examples": [
+        "T10000149",
+        "T10000168",
+        "T10000210"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.value_kwh",
+       "n": 6,
+       "examples": [
+        "T10000162",
+        "T10000173",
+        "T10000256"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number",
+       "n": 4,
+       "examples": [
+        "T10000024",
+        "T10000380",
+        "T10000463"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.iban",
+       "n": 4,
+       "examples": [
+        "T10000159",
+        "T10000197",
+        "T10000236"
+       ]
+      },
+      {
+       "cause": "identity not verified (only the letter of the ID wrong), checked once",
+       "n": 4,
+       "examples": [
+        "T10000224",
+        "T10000240",
+        "T10000260"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode",
+       "n": 3,
+       "examples": [
+        "T10000105",
+        "T10000114",
+        "T10000185"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_street",
+       "n": 3,
+       "examples": [
+        "T10000134",
+        "T10000387",
+        "T10000416"
+       ]
+      },
+      {
+       "cause": "different tool calls",
+       "n": 3,
+       "examples": [
+        "T10000275",
+        "T10000396",
+        "T10000400"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode, register_move.new_street",
+       "n": 2,
+       "examples": [
+        "T10000063",
+        "T10000139"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city",
+       "n": 2,
+       "examples": [
+        "T10000123",
+        "T10000174"
+       ]
+      },
+      {
+       "cause": "identity not verified (ID or birth date misheard), checked 2 times",
+       "n": 2,
+       "examples": [
+        "T10000228",
+        "T10000259"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_postcode",
+       "n": 2,
+       "examples": [
+        "T10000272",
+        "T10000312"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_city, register_move.new_street",
+       "n": 2,
+       "examples": [
+        "T10000342",
+        "T10000513"
+       ]
+      },
+      {
+       "cause": "wrong value written: submit_meter_reading.reading_date",
+       "n": 1,
+       "examples": [
+        "T10000070"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000083"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_house_number, register_move.new_postcode, register_move.new_street",
+       "n": 1,
+       "examples": [
+        "T10000180"
+       ]
+      },
+      {
+       "cause": "wrong value written: update_bank_account.holder, update_bank_account.iban",
+       "n": 1,
+       "examples": [
+        "T10000244"
+       ]
+      },
+      {
+       "cause": "wrong value written: find_customer.name, update_bank_account.holder",
+       "n": 1,
+       "examples": [
+        "T10000246"
+       ]
+      },
+      {
+       "cause": "wrong value written: register_move.new_postcode, verify_identity.birth_date",
+       "n": 1,
+       "examples": [
+        "T10000476"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

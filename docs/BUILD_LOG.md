@@ -2,6 +2,15 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-17 · The calculation before the decision: 99.7 % as text, 87 % by voice (stage 4, issue #32)
+
+- Three trainings on demonstrations with calculation notes, both criteria met ([EXP-019](experiments/EXP-019-calculate-before-deciding.md)). Text **99.7 %** (+3.0 points [2.0, 4.0]), voice **87.0 %** (+3.7 [2.0, 5.5]) against demo-v2.
+- Wrong end dates, about 20 per run before, no longer occur as text. Five of 3,000 episodes still fail at an instalment, four of them after correct arithmetic with a false comparison ("12 >= 39: allowed").
+- The evaluation had not stored the notes, so the text runs were repeated with them recorded. All 3,000 conversations came out identical.
+- Consequence for the plan: with the scripted customer, text has almost no failures left to learn from, and by voice about two thirds of them are out of the agent's reach. Stage 5 depends on whether a customer played by a larger model is harder. EXP-018 now tests demo-v3, with six runs instead of nine.
+
+Next: the model customer on a rented GPU ([EXP-018](experiments/EXP-018-model-customer.md)).
+
 ## 2026-12-16 · A second seed corrects the first results (stage 4, issue #32)
 
 - Both data sets were trained again with another seed ([EXP-017](experiments/EXP-017-sft-training-variance.md)). demo-v1 falls from 98.2 to **96.1 %** as text: the published number was the better of two runs. README and results now show the mean of both.

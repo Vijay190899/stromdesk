@@ -32,11 +32,12 @@ cd /workspace && mkdir -p adapters results && git clone https://github.com/Vijay
 bash stromdesk/scripts/gpu/deadline.sh 8.5
 ```
 
-On the workstation, copy the two LoRA adapters (about 70 MB each):
+On the workstation, copy the five LoRA adapters (about 70 MB each):
 
 ```bash
-scp -P PORT -r ~/runs/sft/demo-v1/final root@HOST:/workspace/adapters/demo-v1
-scp -P PORT -r ~/runs/sft/demo-v2/final root@HOST:/workspace/adapters/demo-v2
+for run in demo-v3-s0 demo-v3-s1 demo-v3-s2 demo-v2 demo-v2-s1; do
+  scp -P PORT -r ~/runs/sft/$run/final root@HOST:/workspace/adapters/$run
+done
 ```
 
 On the machine again:

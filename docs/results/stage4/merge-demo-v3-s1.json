@@ -1,0 +1,19 @@
+{
+  "base_model": "Qwen/Qwen3.5-2B",
+  "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "adapter": "/root/runs/sft/demo-v3-s1/final",
+  "adapter_sha256": "84b19a72d5e68ea50bccb2e410a76ddd762b0c8282f79531e9ec9dcb60c6730e",
+  "lora": {
+    "r": 16,
+    "alpha": 32
+  },
+  "merged_weights": 186,
+  "merged_dtype": "float16",
+  "verification": {
+    "tokens_compared": 512,
+    "top1_agreement": 0.998,
+    "max_abs_logit_diff": 0.125,
+    "control_base_top1_agreement": 0.6797,
+    "control_base_max_abs_logit_diff": 18.5605
+  }
+}

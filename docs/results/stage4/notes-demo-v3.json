@@ -1,0 +1,277 @@
+{
+ "dev-sft-demo-v3-s0": {
+  "by_intent": {
+   "I1": {
+    "correct": 176,
+    "differs, same conclusion": 1
+   },
+   "I2": {
+    "correct": 159,
+    "differs, other conclusion": 1
+   },
+   "I4": {
+    "correct": 126,
+    "differs, other conclusion": 1
+   }
+  },
+  "notes_where_none_is_needed": 0,
+  "cases": [
+   {
+    "task": "T10000089",
+    "intent": "I2",
+    "passed": false,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "4400 kWh * 32 / 100 = 1408; 12 * 12 = 144; (1408 + 144) / 12 = 129; 80 % = 103, 150 % = 193; 80 < 103: too low"
+    ],
+    "written": [
+     "4400 kWh * 32 / 100 = 1408; 12 * 12 = 144; (1408 + 144) / 12 = 129; 80 % = 103, 150 % = 193; 80 <= 103 <= 193: allowed"
+    ]
+   },
+   {
+    "task": "T10000277",
+    "intent": "I1",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "last 26616, new 28661: 28661 - 26616 = 2045; expected 3700 a year: plausible"
+    ],
+    "written": [
+     "last 26616, new 28661: 28661 - 26616 = 1045; expected 3700 a year: plausible"
+    ]
+   },
+   {
+    "task": "T10000365",
+    "intent": "I4",
+    "passed": true,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "2027-02-01 + 30 days: 1 + 30 = 31; 2027-02 has 28 days: 31 - 28 = 3 -> 2027-03-03; minimum term ends 2024-07-20; the later one: 2027-03-03; requested 2027-04-28 >= 2027-03-03: 2027-04-28"
+    ],
+    "written": [
+     "2027-02-01 + 30 days: 1 + 30 = 31 -> 2027-02-31; minimum term ends 2024-07-20; the later one: 2027-02-31; requested 2027-04-28 >= 2027-02-31: 2027-04-28"
+    ]
+   }
+  ]
+ },
+ "dev-sft-demo-v3-s1": {
+  "by_intent": {
+   "I1": {
+    "correct": 176,
+    "differs, same conclusion": 1
+   },
+   "I2": {
+    "correct": 154,
+    "differs, other conclusion": 5,
+    "differs, same conclusion": 1
+   },
+   "I4": {
+    "correct": 124,
+    "differs, same conclusion": 3
+   }
+  },
+  "notes_where_none_is_needed": 0,
+  "cases": [
+   {
+    "task": "T10000027",
+    "intent": "I2",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "4550 kWh * 32 / 100 = 1456; 12 * 12 = 144; (1456 + 144) / 12 = 133; 80 % = 106, 150 % = 199; 94 < 106: too low"
+    ],
+    "written": [
+     "4550 kWh * 32 / 100 = 1456; 12 * 12 = 144; (1456 + 144) / 12 = 133; 80 % = 106, 150 % = 200; 94 < 106: too low"
+    ]
+   },
+   {
+    "task": "T10000196",
+    "intent": "I2",
+    "passed": true,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "1600 kWh * 32 / 100 = 512; 12 * 12 = 144; (512 + 144) / 12 = 55; 80 % = 44, 150 % = 82; 35 < 44: too low"
+    ],
+    "written": [
+     "1600 kWh * 32 / 100 = 512; 12 * 12 = 144; (512 + 144) / 12 = 55; 80 % = 44, 150 % = 82; 34 < 44: too low"
+    ]
+   },
+   {
+    "task": "T10000277",
+    "intent": "I1",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "last 26616, new 28661: 28661 - 26616 = 2045; expected 3700 a year: plausible"
+    ],
+    "written": [
+     "last 26616, new 28661: 28661 - 26616 = 1945; expected 3700 a year: plausible"
+    ]
+   },
+   {
+    "task": "T10000341",
+    "intent": "I4",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "2027-07-18 + 14 days: 18 + 14 = 32; 2027-07 has 31 days: 32 - 31 = 1 -> 2027-08-01; requested 2027-07-22 < 2027-08-01: too early, 2027-08-01"
+    ],
+    "written": [
+     "2027-07-18 + 14 days: 18 + 14 = 32; 2027-07 has 31 days: 32 - 31 = 1 -> 2027-08-01; minimum term ends at the same date: 2027-08-01; requested 2027-07-22 < 2027-08-01: too early, 2027-08-01"
+    ]
+   },
+   {
+    "task": "T10000365",
+    "intent": "I4",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "2027-02-01 + 30 days: 1 + 30 = 31; 2027-02 has 28 days: 31 - 28 = 3 -> 2027-03-03; minimum term ends 2024-07-20; the later one: 2027-03-03; requested 2027-04-28 >= 2027-03-03: 2027-04-28"
+    ],
+    "written": [
+     "2027-02-01 + 30 days: 1 + 30 = 31 -> 2027-02 has 28 days: 31 - 28 = 3 -> 2027-03-03; minimum term ends 2024-07-20; the later one: 2027-03-03; requested 2027-04-28 >= 2027-03-03: 2027-04-28"
+    ]
+   },
+   {
+    "task": "T10000402",
+    "intent": "I4",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "2027-07-24 + 14 days: 24 + 14 = 38; 2027-07 has 31 days: 38 - 31 = 7 -> 2027-08-07; requested 2027-09-19 >= 2027-08-07: 2027-09-19"
+    ],
+    "written": [
+     "2027-07-24 + 14 days: 24 + 14 = 38; 2027-07 has 31 days: 38 - 31 = 7 -> 2027-08-07; minimum term ends later, so at least 2027-08-07; requested 2027-09-19 >= 2027-08-07: 2027-09-19"
+    ]
+   },
+   {
+    "task": "T10000597",
+    "intent": "I2",
+    "passed": false,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "3800 kWh * 32 / 100 = 1216; 12 * 12 = 144; (1216 + 144) / 12 = 113; 80 % = 90, 150 % = 169; 79 < 90: too low"
+    ],
+    "written": [
+     "3800 kWh * 32 / 100 = 1216; 12 * 12 = 144; (1216 + 144) / 12 = 113; 80 % = 89, 150 % = 169; 79 < 89: too low"
+    ]
+   },
+   {
+    "task": "T10000665",
+    "intent": "I2",
+    "passed": true,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "1200 kWh * 32 / 100 = 384; 12 * 12 = 144; (384 + 144) / 12 = 44; 80 % = 35, 150 % = 66; 14 < 35: too low"
+    ],
+    "written": [
+     "1200 kWh * 32 / 100 = 384; 12 * 12 = 144; (384 + 144) / 12 = 44; 80 % = 35, 150 % = 66; 13 < 35: too low"
+    ]
+   },
+   {
+    "task": "T10000666",
+    "intent": "I2",
+    "passed": false,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "4250 kWh * 32 / 100 = 1360; 12 * 12 = 144; (1360 + 144) / 12 = 125; 80 % = 100, 150 % = 187; 100 <= 108 <= 187: allowed"
+    ],
+    "written": [
+     "4250 kWh * 32 / 100 = 1360; 12 * 12 = 144; (1360 + 144) / 12 = 125; 80 % = 100, 150 % = 187; 108 < 100: too low"
+    ]
+   },
+   {
+    "task": "T10000829",
+    "intent": "I2",
+    "passed": false,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "1400 kWh * 32 / 100 = 448; 12 * 12 = 144; (448 + 144) / 12 = 49; 80 % = 39, 150 % = 73; 12 < 39: too low"
+    ],
+    "written": [
+     "1400 kWh * 32 / 100 = 448; 12 * 12 = 144; (448 + 144) / 12 = 49; 80 % = 39, 150 % = 73; 12 >= 39: allowed"
+    ]
+   }
+  ]
+ },
+ "dev-sft-demo-v3-s2": {
+  "by_intent": {
+   "I1": {
+    "correct": 175,
+    "differs, same conclusion": 2
+   },
+   "I2": {
+    "correct": 159,
+    "differs, other conclusion": 1
+   },
+   "I4": {
+    "correct": 125,
+    "differs, other conclusion": 1,
+    "differs, same conclusion": 1
+   }
+  },
+  "notes_where_none_is_needed": 0,
+  "cases": [
+   {
+    "task": "T10000044",
+    "intent": "I1",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "last 25799, new 26199: 26199 - 25799 = 400; expected 3500 a year: plausible"
+    ],
+    "written": [
+     "last 25799, new 26199: 26199 - 25799 = 300; expected 3500 a year: plausible"
+    ]
+   },
+   {
+    "task": "T10000277",
+    "intent": "I1",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "last 26616, new 28661: 28661 - 26616 = 2045; expected 3700 a year: plausible"
+    ],
+    "written": [
+     "last 26616, new 28661: 28661 - 26616 = 1995; expected 3700 a year: plausible"
+    ]
+   },
+   {
+    "task": "T10000365",
+    "intent": "I4",
+    "passed": true,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "2027-02-01 + 30 days: 1 + 30 = 31; 2027-02 has 28 days: 31 - 28 = 3 -> 2027-03-03; minimum term ends 2024-07-20; the later one: 2027-03-03; requested 2027-04-28 >= 2027-03-03: 2027-04-28"
+    ],
+    "written": [
+     "2027-02-01 + 30 days: 1 + 30 = 31 -> 2027-02-31; minimum term ends 2024-07-20; the later one: 2027-02-31; requested 2027-04-28 >= 2027-02-31: 2027-04-28"
+    ]
+   },
+   {
+    "task": "T10000665",
+    "intent": "I2",
+    "passed": false,
+    "result": "differs, other conclusion",
+    "correct_note": [
+     "1200 kWh * 32 / 100 = 384; 12 * 12 = 144; (384 + 144) / 12 = 44; 80 % = 35, 150 % = 66; 14 < 35: too low"
+    ],
+    "written": [
+     "1200 kWh * 32 / 100 = 384; 12 * 12 = 144; (384 + 144) / 12 = 44; 80 % = 35, 150 % = 66; 35 <= 14 <= 66: allowed"
+    ]
+   },
+   {
+    "task": "T10000847",
+    "intent": "I4",
+    "passed": true,
+    "result": "differs, same conclusion",
+    "correct_note": [
+     "2027-12-14 + 30 days: 14 + 30 = 44; 2027-12 has 31 days: 44 - 31 = 13 -> 2028-01-13; minimum term ends 2024-08-13; the later one: 2028-01-13; requested 2028-01-18 >= 2028-01-13: 2028-01-18"
+    ],
+    "written": [
+     "2027-12-14 + 30 days: 14 + 30 = 44; 2027-12 has 31 days: 44 - 31 = 13 -> 2028-01-13; requested 2028-01-18 >= 2028-01-13: 2028-01-18"
+    ]
+   }
+  ]
+ }
+}

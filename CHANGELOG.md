@@ -13,7 +13,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - EXP-016: SFT on text and voice conversations (demo-v2). Voice 82.8 % (+10.0 points), text 96.4 % (−1.8 points, beyond the limit set in ADR-0022). `scripts/sft/compare_runs.py` compares two SFT models task by task.
 - EXP-017: both SFT data sets trained again with a second seed. The seed alone moves the text result by about 2 points; the voice gain repeats (+11.3 points over two runs), the text loss does not (−0.5 [−1.4, 0.4]). `scripts/sft/compare_seeds.py` compares runs across seeds and sorts text failures by kind of calculation. README and results now show the mean of both runs.
 - `scripts/gpu/` tested end to end with real models on the workstation: fresh environment, parity with earlier results (60 of 60 tasks), a vLLM customer server with acceptance check, and an SFT agent in conversation with a model customer. The scripts now print the cause of a failure and accept an existing package cache.
-- Working notes (`working.py`, ADR-0023): the demonstrator can write the calculation next to the tool call that depends on it (`make_dataset.py --notes`). EXP-019 planned.
+- Working notes (`working.py`, ADR-0023): the demonstrator can write the calculation next to the tool call that depends on it (`make_dataset.py --notes`).
+- EXP-019: SFT with working notes (demo-v3), three seeds. Text 99.7 % (+3.0 points against demo-v2), voice 87.0 % (+3.7). Evaluation reports store the notes; `scripts/sft/check_notes.py` compares them with the correct ones, `scripts/sft/compare_data.py` compares two data sets over their runs.
 - Model customer in benchmark runs: `customer_client.py` (the caller's model behind an OpenAI-compatible server), `run_eval.py --customer-url`, acceptance checks of ADR-0017 in `check_llm_customer.py`, scripts for a rented GPU with automatic shutdown (`scripts/gpu/`, `docs/RENTED_GPU.md`), and the plan of EXP-018.
 
 ### Fixed

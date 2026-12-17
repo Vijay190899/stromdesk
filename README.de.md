@@ -9,7 +9,7 @@
 **stromdesk** ist eine offene Umgebung für Reinforcement Learning, ein Benchmark und ein kleines trainiertes Modell für eine Aufgabe: die Kundinnen und Kunden eines fiktiven deutschen Stromanbieters per Chat oder Telefon zu betreuen, auf Deutsch oder Englisch, und dabei die Regeln einzuhalten, an die sich ein echter Anbieter halten muss.
 
 > [!NOTE]
-> **Öffentlich entwickelt.** Die Umgebung (Stufe 1), Benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) mit den ersten Vergleichsmodellen (Stufe 2) und die Sprachspur mit ihren Vergleichsmessungen (Stufe 3) stehen. Das überwachte Feintuning (Stufe 4) hat sein Ziel erreicht; als Nächstes kommt das Training auf falsch verstandenen Werten (Rest von Stufe 4), dann Multi-Turn-RL (Stufe 5). Jede Zahl stammt aus einer eingecheckten Ergebnisdatei mit Code-Version, Modell-Revision, Hardware und Seed. Fortschritt steht im [Build-Log](docs/BUILD_LOG.md), jede Entscheidung in einem [ADR](docs/adr/README.md). Die technische Dokumentation ist auf Englisch.
+> **Öffentlich entwickelt.** Die Umgebung (Stufe 1), Benchmark [v0.1](https://github.com/Vijay190899/stromdesk/releases/tag/v0.1) mit den ersten Vergleichsmodellen (Stufe 2) und die Sprachspur mit ihren Vergleichsmessungen (Stufe 3) stehen. Das überwachte Feintuning (Stufe 4) hat sein Ziel erreicht; als Nächstes spielt ein größeres Modell den Kunden (v0.2), danach folgt Multi-Turn-RL (Stufe 5). Jede Zahl stammt aus einer eingecheckten Ergebnisdatei mit Code-Version, Modell-Revision, Hardware und Seed. Fortschritt steht im [Build-Log](docs/BUILD_LOG.md), jede Entscheidung in einem [ADR](docs/adr/README.md). Die technische Dokumentation ist auf Englisch.
 
 ## Worum es geht
 
@@ -34,11 +34,11 @@
 | 1 · Umgebung | Datenbank, Werkzeuge, Regeln, Aufgabengenerator, Orakel, Bewertung | ✅ fertig |
 | 2 · Benchmark v0.1 | Feste Aufgabensätze, Auswertung, Rangliste offener Modelle (Text) | ✅ fertig |
 | 3 · Sprache | TTS → Telefonleitung → Spracherkennung, Sprachspur | ✅ fertig |
-| 4 · SFT | Überwachtes Feintuning | 🔄 Ziel erreicht (97 % gegenüber 16,6 %); als Nächstes rechnet das Modell, bevor es entscheidet |
+| 4 · SFT | Überwachtes Feintuning | 🔄 Ziel erreicht (99,7 % gegenüber 16,6 %); als Nächstes spielt ein größeres Modell den Kunden |
 | 5 · GRPO | Multi-Turn-RL mit per Code geprüfter Belohnung | ⚪ |
 | 6 · Veröffentlichung | Analyse, Modell- und Datensatzkarten | ⚪ |
 
-Nach dem Feintuning (LoRA, 3.000 Gespräche, 3,6 Stunden auf der RTX 2070) löst Qwen3.5-2B im Mittel zweier Trainingsläufe 97 % der Dev-Aufgaben im Text (98,2 % und 96,1 %), untrainiert 16,6 %; über die Telefonleitung 72 %, weil das Modell falsch Verstandenes übernimmt und nicht nachfragt ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)). Ein zweites Modell, zu zwei Dritteln mit Telefongesprächen trainiert, fragt nach und löst am Telefon 83 %, ohne messbaren Verlust im Text ([EXP-016](docs/experiments/EXP-016-sft-voice-data.md), [EXP-017](docs/experiments/EXP-017-sft-training-variance.md)). Alle verbliebenen Fehler im Text sind Rechenfehler.
+Nach dem Feintuning (LoRA, 3.000 Gespräche, 3,6 Stunden auf der RTX 2070) löst Qwen3.5-2B im Mittel zweier Trainingsläufe 97 % der Dev-Aufgaben im Text (98,2 % und 96,1 %), untrainiert 16,6 %; über die Telefonleitung 72 %, weil das Modell falsch Verstandenes übernimmt und nicht nachfragt ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)). Ein zweites Modell, zu zwei Dritteln mit Telefongesprächen trainiert, fragt nach und löst am Telefon 83 %, ohne messbaren Verlust im Text ([EXP-016](docs/experiments/EXP-016-sft-voice-data.md), [EXP-017](docs/experiments/EXP-017-sft-training-variance.md)). Alle verbliebenen Fehler im Text waren Rechenfehler. Das dritte Modell schreibt deshalb seine Rechnung auf, bevor es entscheidet, ohne dass der Kunde sie hört: **99,7 % im Text und 87,0 % am Telefon** im Mittel dreier Läufe; am Telefon wären rund 90 % erreichbar ([EXP-019](docs/experiments/EXP-019-calculate-before-deciding.md)). Training und Test nutzen denselben Kunden mit festen Formulierungen. Ob das Ergebnis auch bei freier Sprache hält, wird als Nächstes gemessen.
 
 Vor dem Training schlug kein untrainiertes offenes Modell die Strategie „nichts tun“ (18,4 % auf den ersten 500 Dev-Aufgaben; Qwen3.5-2B: 15,8 %). Über die Telefonleitung ändert sich daran nichts Messbares (Qwen3.5-2B: 16,0 %); Werte wie Kundennummern werden auf Deutsch zu 95 %, auf Englisch zu 87 % richtig verstanden. Zahlen: [Ergebnisse](docs/results/README.md).
 

@@ -37,4 +37,4 @@ The demonstrations of ADR-0021 compute these values in code and show only the ou
 
 ## Confirmation
 
-EXP-019: the calculation failures fall and voice does not lose. Thresholds are in the experiment record.
+Confirmed by [EXP-019](../experiments/EXP-019-calculate-before-deciding.md) (2026-12-17): calculation failures as text fall from 36 and 30 per run to 1, 3 and 1; voice gains 3.7 points [2.0, 5.5].
