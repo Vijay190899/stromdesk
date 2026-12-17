@@ -18,6 +18,9 @@ case "${1:?start or stop}" in
   start)
     stop
     model=$2 revision=$3 share=$4
+    if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
+      say "port $PORT is in use by another program: set PORT"; exit 1
+    fi
     extra=()
     [[ $model == Qwen/Qwen3.5-* ]] && extra+=(--language-model-only)
     log=$OUT/customer-server-$(basename "$model").log
@@ -29,7 +32,9 @@ case "${1:?start or stop}" in
     pid=$!
     echo "$pid" >"$PIDFILE"
     for _ in $(seq "${START_WAIT:-240}"); do # 20 minutes, the first start downloads the model
-      curl -fsS "$CUSTOMER_URL/models" >/dev/null 2>&1 && { say "ready"; exit 0; }
+      # The model's own name must be in the answer, so that no other server passes for it.
+      curl -fsS "$CUSTOMER_URL/models" 2>/dev/null | grep -F "\"$model\"" >/dev/null &&
+        { say "ready"; exit 0; }
       kill -0 "$pid" 2>/dev/null || { say "the server died:"; why "$log"; stop; exit 1; }
       sleep 5
     done

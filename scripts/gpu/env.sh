@@ -7,7 +7,7 @@ export PY=${PY:-$WORK/venvs/vllm/bin/python}
 export OUT=${OUT:-$WORK/results}
 export ADAPTERS=${ADAPTERS:-$WORK/adapters} # one directory per adapter, copied in by hand
 export MODELS=${MODELS:-$WORK/models}
-export PORT=${PORT:-8001}
+export PORT=${PORT:-18001} # RunPod's PyTorch template has a web server of its own on 8001
 export CUSTOMER_URL=http://127.0.0.1:$PORT/v1
 # An SSH session does not have the Pod's variables. Without them nothing could stop the machine.
 [ -n "${RUNPOD_POD_ID:-}" ] || ! [ -r /etc/rp_environment ] ||

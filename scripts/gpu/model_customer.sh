@@ -29,7 +29,11 @@ finish() {
   bash "$HERE/customer_server.sh" stop
   say "finished: $1"
   echo "$1" >"$OUT/status"
-  [ -n "${KEEP_RUNNING:-}" ] || bash "$HERE/deadline.sh" now
+  if [ -z "${KEEP_RUNNING:-}" ]; then
+    # After a failure the machine stays up for a while: a stopped one may not get its GPU back.
+    [ "$2" = 0 ] || { say "stopping in ${GRACE:-900} s"; sleep "${GRACE:-900}"; }
+    bash "$HERE/deadline.sh" now
+  fi
   exit "$2"
 }
 evaluate() { # name, then run_eval arguments
