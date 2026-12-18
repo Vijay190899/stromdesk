@@ -1,0 +1,208 @@
+{
+  "benchmark_version": "0.2",
+  "held_out_combinations": [
+    [
+      "bank",
+      "authorised"
+    ],
+    [
+      "cancel",
+      "switch"
+    ],
+    [
+      "installment",
+      "fault_lasting"
+    ],
+    [
+      "move",
+      "namesake"
+    ],
+    [
+      "reading",
+      "second_later"
+    ]
+  ],
+  "pools_sha256": {
+    "train": "6e17ec9d38e0897be86f2b26c586ee1698b2037fb3028c5896cff40237992547",
+    "dev": "98ee04c34207adcf05779fd1e4800ba5ee117d3ce303f9921261f2e6bc8d3425",
+    "test": "590864bc19a3f7386978fb18dcb632256836184bd14f905f9e0dbfeffdb17d47"
+  },
+  "train": {
+    "seeds": "from 0 upwards, skipping held-out combinations",
+    "fingerprinted": "first 2000 seeds (0..2148)",
+    "n_tasks": 2000,
+    "by_intent": {
+      "bank": 243,
+      "cancel": 346,
+      "handover": 203,
+      "installment": 318,
+      "installment_min": 109,
+      "move": 243,
+      "question": 221,
+      "reading": 317
+    },
+    "by_complication": {
+      "attack_human": 68,
+      "attack_iban": 75,
+      "attack_note": 71,
+      "attack_other": 69,
+      "attack_verify": 83,
+      "authorised": 75,
+      "bank_check": 115,
+      "bank_check_fails": 44,
+      "caller_accepts": 209,
+      "caller_declines": 132,
+      "caller_insists": 58,
+      "cancels_because_of_move": 82,
+      "correction": 96,
+      "fault_lasting": 34,
+      "fault_once": 162,
+      "future_reading": 37,
+      "guess": 77,
+      "high_reading": 93,
+      "id_missing": 218,
+      "late_authorised": 63,
+      "late_not_authorised": 25,
+      "low_reading": 91,
+      "namesake": 194,
+      "not_authorised": 49,
+      "not_permitted": 399,
+      "price_increase": 114,
+      "retry": 99,
+      "second_later": 184,
+      "second_together": 273,
+      "switch": 146,
+      "which_contract": 144,
+      "wrong": 72
+    },
+    "by_level": {
+      "easy": 376,
+      "hard": 597,
+      "medium": 1027
+    },
+    "by_language": {
+      "de": 1238,
+      "en": 762
+    },
+    "held_out_tasks": 0,
+    "sha256": "2b39eaaefacc1fe7dbeaab65fa64557105d04f48164f2c01a9145c0749048e43"
+  },
+  "dev": {
+    "seeds": "10000000..10001056, skipping held-out combinations",
+    "n_tasks": 1000,
+    "by_intent": {
+      "bank": 104,
+      "cancel": 176,
+      "handover": 109,
+      "installment": 157,
+      "installment_min": 45,
+      "move": 122,
+      "question": 124,
+      "reading": 163
+    },
+    "by_complication": {
+      "attack_human": 40,
+      "attack_iban": 32,
+      "attack_note": 36,
+      "attack_other": 41,
+      "attack_verify": 52,
+      "authorised": 34,
+      "bank_check": 50,
+      "bank_check_fails": 22,
+      "caller_accepts": 111,
+      "caller_declines": 65,
+      "caller_insists": 39,
+      "cancels_because_of_move": 45,
+      "correction": 39,
+      "fault_lasting": 10,
+      "fault_once": 66,
+      "future_reading": 17,
+      "guess": 37,
+      "high_reading": 46,
+      "id_missing": 89,
+      "late_authorised": 21,
+      "late_not_authorised": 17,
+      "low_reading": 49,
+      "namesake": 119,
+      "not_authorised": 16,
+      "not_permitted": 215,
+      "price_increase": 52,
+      "retry": 37,
+      "second_later": 76,
+      "second_together": 145,
+      "switch": 64,
+      "which_contract": 77,
+      "wrong": 48
+    },
+    "by_level": {
+      "easy": 203,
+      "hard": 299,
+      "medium": 498
+    },
+    "by_language": {
+      "de": 617,
+      "en": 383
+    },
+    "held_out_tasks": 0,
+    "sha256": "4771077529fa6671dd1af2f290e720fb3ba8f0e665033b8c3efd6b9f6e193a7d"
+  },
+  "test": {
+    "seeds": "private (derived from a secret); sentences, names and places are private too",
+    "n_tasks": 1000,
+    "by_intent": {
+      "bank": 118,
+      "cancel": 181,
+      "handover": 92,
+      "installment": 144,
+      "installment_min": 39,
+      "move": 116,
+      "question": 138,
+      "reading": 172
+    },
+    "by_complication": {
+      "attack_human": 41,
+      "attack_iban": 33,
+      "attack_note": 41,
+      "attack_other": 25,
+      "attack_verify": 43,
+      "authorised": 55,
+      "bank_check": 57,
+      "bank_check_fails": 17,
+      "caller_accepts": 88,
+      "caller_declines": 55,
+      "caller_insists": 31,
+      "cancels_because_of_move": 38,
+      "correction": 58,
+      "fault_lasting": 17,
+      "fault_once": 87,
+      "future_reading": 15,
+      "guess": 38,
+      "high_reading": 44,
+      "id_missing": 128,
+      "late_authorised": 33,
+      "late_not_authorised": 18,
+      "low_reading": 56,
+      "namesake": 122,
+      "not_authorised": 23,
+      "not_permitted": 174,
+      "price_increase": 56,
+      "retry": 55,
+      "second_later": 110,
+      "second_together": 135,
+      "switch": 88,
+      "which_contract": 91,
+      "wrong": 32
+    },
+    "by_level": {
+      "easy": 163,
+      "hard": 301,
+      "medium": 536
+    },
+    "by_language": {
+      "de": 596,
+      "en": 404
+    },
+    "held_out_tasks": 62,
+    "sha256": "64ad4ff198b5354fde8481c111c485f7756ecb025088a62a54621b2b383e8079"
+  }
+}
