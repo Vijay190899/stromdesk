@@ -83,13 +83,15 @@ def run_batch(
     shift: Shift | None = None,
     env_class: type[StromdeskEnv] | None = None,
     plain_answer_ends: bool | None = None,
+    progress: Callable[[int, int, int], None] | None = None,
 ) -> list[StromdeskEnv]:
     """Play all tasks in lockstep: one `generate` call per turn for every unfinished episode.
 
     With an LLM customer, the customer answers of all episodes in a turn are generated
     together too: one `customer_generate` call per round of answers. On the voice track
     (`voice` given), every customer turn, the opening included, is transcribed in batches
-    the same way, and the agent sees only the transcripts.
+    the same way, and the agent sees only the transcripts. `progress(turn, active, total)` is
+    called after every turn, so a long run shows how far it has come.
     """
     episodes = [
         start(
@@ -108,7 +110,7 @@ def run_batch(
             env._hear_opening(h)
             messages[1]["content"] = h
     active = list(range(len(episodes)))
-    for _ in range(max_turns):
+    for turn in range(max_turns):
         if not active:
             break
         texts = generate([episodes[i][1] for i in active])
@@ -123,6 +125,8 @@ def run_batch(
             for i, answer in answers.items():
                 _advance(steps[i], i, answer, pending, ended)
         active = [i for i in active if not ended[i]]
+        if progress is not None:
+            progress(turn + 1, len(active), len(episodes))
     for i in active:  # out of turns: scored as they stand
         episodes[i][0]._finish(None)
     return [env for env, _ in episodes]

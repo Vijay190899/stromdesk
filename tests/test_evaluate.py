@@ -196,3 +196,16 @@ def test_bootstrap():
     assert r["diff"] == 1 and r["p_le_0"] == 0
     with pytest.raises(ValueError):
         paired_bootstrap([1], [1, 0])
+
+
+def test_run_batch_reports_progress_after_every_turn():
+    seen = []
+    envs = run_batch(
+        [0, 1, 2],
+        lambda chats: ["" for _ in chats],
+        max_turns=3,
+        progress=lambda turn, active, total: seen.append((turn, active, total)),
+    )
+    assert seen and seen[-1][1] == 0 and all(t == 3 for _, _, t in seen)
+    assert [t for t, _, _ in seen] == list(range(1, len(seen) + 1))
+    assert len(envs) == 3

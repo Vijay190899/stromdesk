@@ -202,6 +202,11 @@ def main() -> None:
         return [next(outs).outputs[0].text if f else "" for f in ok]
 
     start = time.perf_counter()
+
+    def progress(turn: int, active: int, total: int) -> None:
+        minutes = (time.perf_counter() - start) / 60
+        print(f"turn {turn}: {total - active} of {total} done, {minutes:.1f} min", flush=True)
+
     envs = run_batch(
         seeds,
         generate,
@@ -212,6 +217,7 @@ def main() -> None:
         shift=shift,
         env_class=env_class,
         plain_answer_ends=args.plain_answers == "end",
+        progress=progress,
     )
     wall = time.perf_counter() - start
 
