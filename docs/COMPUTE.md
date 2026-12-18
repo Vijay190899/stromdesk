@@ -25,6 +25,8 @@ Cap: **€100** for rented GPUs and API calls. Spending stops at the cap until t
 
 ## Cost log
 
-| Date | Experiment | Machine | Hours | Cost (€) | Running total (€) |
+Rented machines bill in US dollars; amounts are kept in dollars rather than converted at a guessed rate.
+
+| Date | Experiment | Machine | Hours | Cost | Running total |
 |---|---|---|---|---|---|
-| — | — | — | — | — | 0.00 |
+| 2026-12-17/18 | EXP-018, EXP-020, EXP-021, EXP-022, phrase writing (ADR-0025) | RunPod L40S 48 GB, $1.12/h, 19:07–02:56 UTC | 7.8 | $8.76 | $8.76 |
