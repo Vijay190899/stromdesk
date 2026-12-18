@@ -2,6 +2,15 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-18 · The reference agent counts, thinks before it speaks and talks like a person (stage 4)
+
+- **Why demo-v3 lets a caller guess dates of birth.** It ignores the limit written in the v0.2 policy and keeps the habit of the v0.1 demonstrator. Where the limit was 2 it checked a third date in 15 of 20 contacts; where it was 3, a fourth in 13 of 19. It never learnt to read the number and count.
+- **The reference agent counts and thinks** ([ADR-0029](adr/0029-the-agent-thinks-and-talks-like-a-good-human-agent.md)). Every date-of-birth check carries "date of birth 2 of at most 2". Every reply starts with a short note: what the caller said about themselves, what they want, whether they are verified, the next step.
+- **It talks like a good human agent.** It answers what the caller says about their situation ("I was on hold for 20 minutes"), says back the request before acting, gives reasons for every refusal and changed date, says what the caller can do next, and ends with a summary when it changed two things. The train pool has 25 situation sentences per language (it had 6). Dev and test are untouched and unlabelled, so a trained model meets situations it never saw.
+- **Checked.** The reference agent still solves all 22,000 tasks, and all 4,000 checked with a limit of 1. Dev openings are word for word as before. Floor rewards are unchanged; the facts gate of four flawed agents rises by 1 to 2.5 points, because summaries repeat facts. 23 new tests; coverage 98.7 %.
+- **Measured, not scored.** The score stays a score of correct handling. Reported next to it: words per message, repeated sentences, details asked for again. A model judge compares two agents blind, in both orders, and is trusted only as far as it agrees with a person.
+- **First v0.2 training set**: 3,000 conversations, 4,155 tokens on average. Training of demo-v4 started on the workstation ([EXP-023](experiments/EXP-023-v02-training-counting-and-manner.md), hypotheses fixed before the run).
+
 ## 2026-12-18 · Untrained 9B against trained 2B on v0.2: level on score, not on safety (stage 4)
 
 - **Three models on the same 500 v0.2 dev tasks** ([EXP-021](experiments/EXP-021-v02-first-contact.md)). Untrained Qwen3.5-2B **1.8 %**, demo-v3 (the 2B trained on v0.1) **22.0 %**, untrained Qwen3.5-9B **25.0 %**. The last two do not differ significantly (+3.0 points [−1.8, +8.0]).
