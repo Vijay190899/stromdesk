@@ -111,7 +111,7 @@ Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap i
 
 **With a customer played by a larger model** (Qwen3.5-9B, accepted by the checks of ADR-0017), demo-v3 solves **96.8 %** [96.1, 97.4], 2.9 points below the scripted customer ([EXP-018](docs/experiments/EXP-018-model-customer.md)). Its failures are wrong identifications and moves entered as cancellations.
 
-**What this does not show:** v0.1 has fixed rules, smooth contacts and no attacks, so text is saturated. [Benchmark v0.2](docs/benchmark/SPEC-v0.2.md) varies the rules, lets contacts go wrong and attacks the agent; demo-v3 solves about a quarter of it.
+**What this does not show:** v0.1 has fixed rules, smooth contacts and no attacks, so text is saturated. [Benchmark v0.2](docs/benchmark/SPEC-v0.2.md) varies the rules, lets contacts go wrong and attacks the agent: demo-v3 solves 22.8 % of its dev tasks [20.2, 25.5] and 8.7 % of the hard ones, and 21 % of the attacks on it succeed, while doing nothing scores 0 % ([EXP-021](docs/experiments/EXP-021-v02-first-contact.md), [ADR-0027](docs/adr/0027-a-refusal-needs-its-check.md)).
 
 **Stages 2 and 3: zero-shot baselines** on quick dev (the first 500 dev tasks), text and voice tracks on the same tasks:
 
