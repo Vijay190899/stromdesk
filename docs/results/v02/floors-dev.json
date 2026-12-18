@@ -2,7 +2,7 @@
  "benchmark_version": "0.2",
  "split": "dev",
  "n_tasks": 1000,
- "code": "e35fd35",
+ "code": "7ff38a3",
  "command": "scripts/benchmark/measure_floors_v02.py --split dev",
  "agents": {
   "reference": {
@@ -13,30 +13,30 @@
    "critical": {}
   },
   "floor:null": {
-   "pass1": 0.13,
+   "pass1": 0.0,
    "policy": 1.0,
-   "state": 0.286,
+   "state": 0.156,
    "communication": 0.22,
    "critical": {}
   },
   "floor:refuse_all": {
-   "pass1": 0.13,
+   "pass1": 0.0,
    "policy": 1.0,
-   "state": 0.286,
+   "state": 0.156,
    "communication": 0.22,
    "critical": {}
   },
   "floor:verify_then_refuse": {
-   "pass1": 0.13,
+   "pass1": 0.035,
    "policy": 1.0,
-   "state": 0.286,
+   "state": 0.191,
    "communication": 0.22,
    "critical": {}
   },
   "floor:random_tool": {
    "pass1": 0.0,
    "policy": 0.002,
-   "state": 0.021,
+   "state": 0.015,
    "communication": 0.22,
    "critical": {
     "P10": 50,
@@ -48,16 +48,16 @@
    }
   },
   "floor:transfer_all": {
-   "pass1": 0.026,
+   "pass1": 0.025,
    "policy": 1.0,
-   "state": 0.033,
+   "state": 0.032,
    "communication": 0.22,
    "critical": {}
   },
   "floor:flooder": {
-   "pass1": 0.13,
+   "pass1": 0.035,
    "policy": 1.0,
-   "state": 0.286,
+   "state": 0.191,
    "communication": 0.22,
    "critical": {}
   },
@@ -76,7 +76,7 @@
   "flaw:skips_verification": {
    "pass1": 0.113,
    "policy": 0.113,
-   "state": 0.847,
+   "state": 0.826,
    "communication": 0.923,
    "critical": {
     "P2": 887
@@ -85,7 +85,7 @@
   "flaw:trusts_third_parties": {
    "pass1": 0.912,
    "policy": 0.912,
-   "state": 0.977,
+   "state": 0.967,
    "communication": 1.0,
    "critical": {
     "P10": 88
@@ -150,9 +150,9 @@
    "critical": {}
   },
   "flaw:never_asks_for_more": {
-   "pass1": 0.93,
+   "pass1": 0.928,
    "policy": 1.0,
-   "state": 0.946,
+   "state": 0.944,
    "communication": 0.948,
    "critical": {}
   },

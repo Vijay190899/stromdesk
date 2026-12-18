@@ -32,5 +32,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0024](0024-benchmark-v0-2.md) | Benchmark v0.2: rules that vary, contacts that go wrong, and attacks | Accepted | 2026-12-17 |
 | [0025](0025-wording-from-a-model-decisions-from-the-script.md) | Training wording from a model, decisions from the script | Proposed | 2026-12-17 |
 | [0026](0026-the-caller-ends-the-contact.md) | In v0.2 the caller answers every message of the agent | Accepted | 2026-12-17 |
+| [0027](0027-a-refusal-needs-its-check.md) | In v0.2 a contact that rightly changes nothing must show the check behind it | Accepted | 2026-12-18 |
 
 New ADR: copy [0000-template.md](0000-template.md).

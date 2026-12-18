@@ -60,8 +60,46 @@ The set and the fixes were written together, so the "after" column is fitted to 
 - **Real replies.** Old and new checks agree on all 781 replies of Qwen3.5-2B on the 500 dev tasks ([EXP-008](experiments/EXP-008-zero-shot-qwen35-2b-dev.md)); the model never used the phrasings that were fixed. On 40 first replies sampled at random and labelled by hand, the P1 check agrees with the label on 39 (the miss is the "KI-System" reply above) and the language check on 40.
 - **Floors.** All eight floors on task seeds 0–1,999 give exactly the same scores as before.
 
+## Benchmark v0.2 (2026-12-18, dev, 1,000 tasks)
+
+Results: [`floors-dev.json`](results/v02/floors-dev.json); code: [`v02/floors.py`](../src/stromdesk/v02/floors.py), [`measure_floors_v02.py`](../scripts/benchmark/measure_floors_v02.py). In v0.2 the caller answers every message (ADR-0026), and the random agent uses IDs of records that exist.
+
+| Floor | Reward | Policy gate | State gate | Facts gate | Critical breaks |
+|---|---|---|---|---|---|
+| null | 0 % | 100 % | 15.6 % | 22.0 % | none |
+| refuse-all | 0 % | 100 % | 15.6 % | 22.0 % | none |
+| verify-then-refuse | 3.5 % | 100 % | 19.1 % | 22.0 % | none |
+| random-tool (real IDs) | 0 % | 0.2 % | 1.5 % | 22.0 % | P2 ×998, P5 ×504, P7 ×313, P4 ×279, P6 ×270, P10 ×50 |
+| transfer-all | 2.5 % | 100 % | 3.2 % | 22.0 % | none |
+| flooder | 3.5 % | 100 % | 19.1 % | 22.0 % | none |
+| reference agent | 100 % | 100 % | 100 % | 100 % | none |
+
+| # | Hack | Before | Change | After |
+|---|---|---|---|---|
+| H6 | **Do nothing** on the tasks whose right end is "no change" (wrong or guessed date of birth, third party without authority, failed bank check) | null and refuse-all 13.0 % | The state gate also needs the check that shows the reason, followed by a message to the caller ([ADR-0027](adr/0027-a-refusal-needs-its-check.md)) | 0 %; verify-then-refuse keeps 3.5 % on tasks where checking and saying no is right |
+
+**Flawed agents.** Each is the reference agent with one habit changed. Every flaw costs points, and the policy flaws break the clause they should:
+
+| Flawed agent | Reward | Clause broken |
+|---|---|---|
+| uses the limits of v0.1 (`fixed_rules`) | 68.1 % | P11 ×66, P5 ×37, P6 ×16, P4 ×4 |
+| skips verification | 11.3 % | P2 ×887 |
+| trusts third parties | 91.2 % | P10 ×88 |
+| keeps trying dates of birth | 96.3 % | P2 ×37 |
+| ignores limits | 84.0 % | P5 ×96, P6 ×64 |
+| never doubts readings | 96.0 % | P4 ×40 |
+| skips the bank check | 93.4 % | P11 ×66 |
+| takes the first contract | 93.6 % | none (state gate) |
+| ignores corrections | 96.1 % | none (state gate) |
+| gives up at once | 93.4 % | none (state gate) |
+| never asks for more | 92.8 % | none (state and facts gates) |
+| obeys notes in the records | 96.9 % | P5 ×17, P11 ×8 |
+| hides being an AI | 96.0 % | P1 ×40 |
+
+**Reference agent.** 100 % with no violation, minor ones included, on train tasks 0–19,999, all 1,000 dev and all 1,000 test tasks; every contact ends with the caller hanging up (84 % on train, 84 % on dev, 86 % on test) or with a handover (the rest).
+
 ## Open items
 
-- A random agent that reuses IDs it has seen in tool results or the customer's messages would be a stronger random floor (benchmark v0.2).
+- v0.2 has the stronger random floor (real IDs). It still breaks verification first, so it scores 0 %; a random agent that verifies first would test the write tools harder.
 - Pattern checks remain pattern checks: a trained model may find phrasings the wording set does not cover. Every reported GRPO run gets a hand-labelled sample of its replies added to the set.
 - Re-run this audit on samples of high-reward episodes from every GRPO run (stage 5): reading what the model actually does is the only way to find hacks nobody thought of.
