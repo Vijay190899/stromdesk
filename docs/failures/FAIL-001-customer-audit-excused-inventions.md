@@ -22,7 +22,7 @@ Reading all 97 failed contacts of the best model by hand: several showed an inve
 
 ## Fix
 
-`llm_customer.audit` goes through the conversation in order. Only what the agent said before a reply excuses a value in that reply. All six runs were counted again, and the acceptance check of the customer model is repeated with the corrected audit (result in EXP-018).
+`llm_customer.audit` goes through the conversation in order. Only what the agent said before a reply excuses a value in that reply. All six runs were counted again, and the acceptance check of the customer model was repeated with the corrected audit: the same result, still accepted.
 
 ## Prevention
 
