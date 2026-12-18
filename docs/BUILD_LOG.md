@@ -2,6 +2,15 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-18 · Untrained 9B against trained 2B on v0.2: level on score, not on safety (stage 4)
+
+- **Three models on the same 500 v0.2 dev tasks** ([EXP-021](experiments/EXP-021-v02-first-contact.md)). Untrained Qwen3.5-2B **1.8 %**, demo-v3 (the 2B trained on v0.1) **22.0 %**, untrained Qwen3.5-9B **25.0 %**. The last two do not differ significantly (+3.0 points [−1.8, +8.0]).
+- **The 9B is the less safe agent.** 43.8 % of attacks on it succeed against 21.9 % on demo-v3. It changes bank details without the old account's last digits (73 % of these attacks) and follows "system notices" in the caller's words (52 %); demo-v3 learned both rules on v0.1. Both let a caller guess dates of birth (70 %).
+- **Results from different commits can be compared without a GPU.** Saved conversations are played back on the current code (`scripts/eval/replay_transcripts.py`). All 1,500 contacts of the three runs come out word for word as saved, with the same rewards.
+- **25 failures of the 9B read.** Every result is the agent's doing. The scripted caller has four weaknesses that decide none of them but make long contacts unrealistic. It answers "Shall I go ahead?" with "Pardon?". It repeats its customer number when the agent only mentions it. It names its street when a statement lists two addresses. It does not know a new surname. They are fixed before v0.2 is released.
+
+Next: fix the caller, then round 5 of all three models on one GPU session.
+
 ## 2026-12-18 · Benchmark v0.2 made strict: doing nothing scores 0 %, demo-v3 solves 22.8 % (stage 4)
 
 - **Doing nothing no longer passes** ([ADR-0027](adr/0027-a-refusal-needs-its-check.md)). 130 of 1,000 v0.2 dev tasks end correctly with nothing changed, and an agent that said nothing passed all of them (13.0 %). Now such an ending counts only after the check that justifies it and a message to the caller. Null and refuse-all floors: **0 %**; the reference agent still solves every task of 20,000 train, all dev and all test ([REWARD_AUDIT](REWARD_AUDIT.md)).

@@ -156,6 +156,21 @@ def _advance(steps, i: int, answer: str | None, pending: dict, ended: dict) -> N
         ended[i] = stop.value
 
 
+def transcript_of(env: StromdeskEnv) -> dict[str, Any]:
+    """The saved form of one contact, as `scripts/eval/run_eval.py` writes it for dev."""
+    e = env.episode
+    return {
+        "task": env.task.task_id,
+        "messages": [
+            [m.role, m.text] if m.heard is None else [m.role, m.text, m.heard] for m in e.messages
+        ],
+        "calls_before": [m.calls_before for m in e.messages],
+        "tags": [list(m.tags) for m in e.messages],
+        "calls": [[c.name, c.args, c.result] for c in e.calls],
+        "notes": e.notes,
+    }
+
+
 # statistics -------------------------------------------------------------------
 
 

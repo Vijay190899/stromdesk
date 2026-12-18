@@ -105,7 +105,7 @@ def main() -> None:
 
     import stromdesk
     from stromdesk import splits as splits_v01
-    from stromdesk.evaluate import metrics, run_batch
+    from stromdesk.evaluate import metrics, run_batch, transcript_of
     from stromdesk.sft import openai_chat, tool_schemas
     from stromdesk.shift import Shift
     from stromdesk.voice.metrics import voice_metrics
@@ -291,20 +291,7 @@ def main() -> None:
         ],
     }
     if args.split == "dev":  # full transcripts only for dev
-        report["transcripts"] = [
-            {
-                "task": e.task.task_id,
-                "messages": [
-                    [m.role, m.text] if m.heard is None else [m.role, m.text, m.heard]
-                    for m in e.episode.messages
-                ],
-                "calls_before": [m.calls_before for m in e.episode.messages],
-                "tags": [list(m.tags) for m in e.episode.messages],
-                "calls": [[c.name, c.args, c.result] for c in e.episode.calls],
-                "notes": e.episode.notes,
-            }
-            for e in envs
-        ]
+        report["transcripts"] = [transcript_of(e) for e in envs]
     text = json.dumps(report, indent=1, ensure_ascii=False, default=str)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text + "\n", encoding="utf-8")

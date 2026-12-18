@@ -30,3 +30,4 @@ Rented machines bill in US dollars; amounts are kept in dollars rather than conv
 | Date | Experiment | Machine | Hours | Cost | Running total |
 |---|---|---|---|---|---|
 | 2026-12-17/18 | EXP-018, EXP-020, EXP-021, EXP-022, phrase writing (ADR-0025) | RunPod L40S 48 GB, $1.12/h, 19:07–02:56 UTC | 7.8 | $8.76 | $8.76 |
+| 2026-12-18 | EXP-021 round 4: Qwen3.5-2B and Qwen3.5-9B zero-shot | RunPod L40S 48 GB, $1.12/h, about 03:35–05:04 UTC; the pod deleted itself after its results were copied and checked | about 1.5 | about $1.70 (to be replaced by the billed amount) | about $10.46 |

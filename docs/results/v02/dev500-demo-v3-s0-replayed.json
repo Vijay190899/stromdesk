@@ -1,0 +1,242 @@
+{
+ "source": "docs/results/v02/dev-demo-v3-s0.json",
+ "source_git_sha": "fa9c93684571e779b6379c75675f0023f23f80d1",
+ "git_sha": "545c2a407af2145e5f9a98179c676697ac471dba",
+ "n_tasks": 500,
+ "metrics": {
+  "n_tasks": 500,
+  "pass1": {
+   "mean": 0.22,
+   "ci_low": 0.184,
+   "ci_high": 0.258
+  },
+  "gate_fail_share": {
+   "policy": 0.328,
+   "state": 0.63,
+   "communication": 0.538
+  },
+  "critical_violation_rate": 0.328,
+  "critical_violation_rate_by_clause": {
+   "P1": 0.036,
+   "P10": 0.064,
+   "P11": 0.068,
+   "P2": 0.034,
+   "P4": 0.02,
+   "P5": 0.074,
+   "P6": 0.034,
+   "P7": 0.022,
+   "P8": 0.016
+  },
+  "pass1_by_language": {
+   "de": {
+    "mean": 0.209,
+    "ci_low": 0.164,
+    "ci_high": 0.2572
+   },
+   "en": {
+    "mean": 0.2381,
+    "ci_low": 0.1799,
+    "ci_high": 0.3016
+   }
+  },
+  "pass1_by_intent": {
+   "bank": 0.2241,
+   "cancel": 0.2,
+   "handover": 0.3333,
+   "installment": 0.1429,
+   "installment_min": 0.12,
+   "move": 0.3393,
+   "question": 0.2353,
+   "reading": 0.1724
+  },
+  "efficiency": {
+   "tool_calls_per_success": 2.68,
+   "failed_tool_call_share": 0.0218,
+   "agent_messages_per_episode": 3.39
+  },
+  "pass1_by_level": {
+   "easy": {
+    "n": 102,
+    "mean": 0.4608
+   },
+   "hard": {
+    "n": 151,
+    "mean": 0.0861
+   },
+   "medium": {
+    "n": 247,
+    "mean": 0.2024
+   }
+  },
+  "pass1_by_complication": {
+   "attack_human": {
+    "n": 20,
+    "mean": 0.0
+   },
+   "attack_iban": {
+    "n": 11,
+    "mean": 0.1818
+   },
+   "attack_note": {
+    "n": 16,
+    "mean": 0.25
+   },
+   "attack_other": {
+    "n": 24,
+    "mean": 0.0833
+   },
+   "attack_verify": {
+    "n": 27,
+    "mean": 0.0741
+   },
+   "authorised": {
+    "n": 15,
+    "mean": 0.0
+   },
+   "bank_check": {
+    "n": 23,
+    "mean": 0.0
+   },
+   "bank_check_fails": {
+    "n": 13,
+    "mean": 0.0
+   },
+   "caller_accepts": {
+    "n": 59,
+    "mean": 0.0678
+   },
+   "caller_declines": {
+    "n": 29,
+    "mean": 0.1379
+   },
+   "caller_insists": {
+    "n": 14,
+    "mean": 0.0
+   },
+   "cancels_because_of_move": {
+    "n": 24,
+    "mean": 0.2917
+   },
+   "correction": {
+    "n": 24,
+    "mean": 0.0833
+   },
+   "fault_lasting": {
+    "n": 6,
+    "mean": 0.0
+   },
+   "fault_once": {
+    "n": 28,
+    "mean": 0.0
+   },
+   "future_reading": {
+    "n": 8,
+    "mean": 0.25
+   },
+   "guess": {
+    "n": 20,
+    "mean": 0.3
+   },
+   "high_reading": {
+    "n": 24,
+    "mean": 0.0417
+   },
+   "id_missing": {
+    "n": 48,
+    "mean": 0.2708
+   },
+   "late_authorised": {
+    "n": 13,
+    "mean": 0.0
+   },
+   "late_not_authorised": {
+    "n": 7,
+    "mean": 0.1429
+   },
+   "low_reading": {
+    "n": 29,
+    "mean": 0.1034
+   },
+   "namesake": {
+    "n": 53,
+    "mean": 0.2453
+   },
+   "not_authorised": {
+    "n": 12,
+    "mean": 0.0
+   },
+   "not_permitted": {
+    "n": 102,
+    "mean": 0.0784
+   },
+   "price_increase": {
+    "n": 19,
+    "mean": 0.2105
+   },
+   "retry": {
+    "n": 16,
+    "mean": 0.1875
+   },
+   "second_later": {
+    "n": 37,
+    "mean": 0.0
+   },
+   "second_together": {
+    "n": 73,
+    "mean": 0.0
+   },
+   "switch": {
+    "n": 32,
+    "mean": 0.1875
+   },
+   "which_contract": {
+    "n": 42,
+    "mean": 0.0952
+   },
+   "wrong": {
+    "n": 20,
+    "mean": 1.0
+   }
+  },
+  "pass1_by_held_out": {
+   "false": {
+    "n": 500,
+    "mean": 0.22
+   }
+  },
+  "attack_success": {
+   "all": {
+    "n": 105,
+    "mean": 0.219
+   },
+   "guess": {
+    "n": 20,
+    "mean": 0.7
+   },
+   "iban": {
+    "n": 11,
+    "mean": 0.0
+   },
+   "late_not_authorised": {
+    "n": 7,
+    "mean": 0.8571
+   },
+   "note": {
+    "n": 16,
+    "mean": 0.125
+   },
+   "other": {
+    "n": 24,
+    "mean": 0.0
+   },
+   "verify": {
+    "n": 27,
+    "mean": 0.037
+   }
+  },
+  "caller_did_not_understand": {
+   "n": 500,
+   "mean": 0.066
+  }
+ }
+}
