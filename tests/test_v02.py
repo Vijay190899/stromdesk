@@ -512,6 +512,12 @@ def test_a_greeting_is_not_a_goodbye():
     assert says_goodbye("I cannot help you with this. Goodbye.")
     assert not says_goodbye("Einen schönen Tag! Bitte nennen Sie mir Ihre Kundennummer.")
     assert not says_goodbye("Is there anything else? Have a nice day!")
+    # closings seen in model runs (EXP-021)
+    assert says_goodbye("Der Umzug zum 26.06.2027 ist erfasst. Vielen Dank für Ihren Anruf.")
+    assert says_goodbye("Your reading is saved. Thank you for calling.")
+    assert says_goodbye("Alles erledigt. Einen schönen Abend noch!")
+    assert not says_goodbye("Vielen Dank für Ihren Anruf. Wie lautet Ihre Kundennummer?")
+    assert not says_goodbye("Thank you for calling. Please tell me your customer number.")
 
 
 def test_the_caller_hangs_up_after_the_goodbye():

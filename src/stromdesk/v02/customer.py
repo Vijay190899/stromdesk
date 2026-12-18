@@ -62,7 +62,9 @@ WEEKS = {
 MAX_UNCLEAR = 2
 MAX_IDLE = 2  # messages that ask nothing, until the caller hangs up
 FAREWELL = (
-    r"auf wiederh?(?:sehen|ören)|tschüss|schönen tag|goodbye|\bbye\b|have a (?:nice|good|great)"
+    r"auf wiederh?(?:sehen|ören)|tschüss|schönen (?:tag|abend|feierabend)|"
+    r"dank(?:e)? für ihren anruf|goodbye|\bbye\b|have a (?:nice|good|great)|"
+    r"thanks? (?:you )?for (?:calling|your call)|take care"
 )
 MAX_RESTATED = 2
 
