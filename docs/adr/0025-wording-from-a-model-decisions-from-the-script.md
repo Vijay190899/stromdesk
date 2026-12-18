@@ -42,3 +42,18 @@ Changed against ADR-0024:
 | Every situation | at least 10 sentences per language |
 | Similarity (5-character shingles, Jaccard) to dev and test | below 0.4 for every sentence |
 | Reference agent on train tasks with the larger pool | 100 % of 20,000 |
+
+## First attempt, 2026-12-18: not confirmed
+
+Qwen3.5-35B-A3B (GPTQ-Int4, revision `3af5ca29`) wrote 31,505 different sentences in 4,140 requests; its judge passed 15,946. The filter kept 5,085: at most 40 per situation, none closer than 0.4 to a sentence of dev or of the private test pool (185 dropped for that). All situations but one reached 10 sentences per language; the judge rejected every German `a_verify` line (239).
+
+A first attempt had a bug in the prompt: for situations without placeholders it said "placeholders: none", and the model wrote the word "none" into the lines. That run was discarded before anything was read.
+
+**Reading by hand failed the requirement.** Of the first 100 sentences of the random sample, 8 are wrong, so the error rate is about 4–15 % and certainly above 2 %. The other 200 were not read, because they cannot change the outcome.
+
+| Kind | Count | Examples |
+|---|---|---|
+| Grammar breaks when the placeholder is filled | 4 | "when I looked on {on_day}" gives "on on 5 March"; "mein {rel}" gives "mein ein Familienmitglied" |
+| Says something else than the situation | 4 | "I'd like to speak to a human" (the situation is a *question* whether it is a person); a greeting that sounds like the agent ("was darf es heute sein?"); "ich bleibe, wo ich bin" when declining supply at the new address; "my date of birth is {birth}" from someone calling for another person |
+
+The judge, the same model with a yes/no question, let all eight through. The sentences are not used. Next: rules for the grammar cases (a preposition before `{on_day}` and `{as_of}`, an article or possessive before `{rel}`), a judge that is asked what the agent would have to do after the sentence instead of whether it fits, and a new sample of 300.
