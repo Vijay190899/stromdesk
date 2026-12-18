@@ -2,6 +2,18 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-18 · Benchmark v0.2 made strict: doing nothing scores 0 %, demo-v3 solves 22.8 % (stage 4)
+
+- **Doing nothing no longer passes** ([ADR-0027](adr/0027-a-refusal-needs-its-check.md)). 130 of 1,000 v0.2 dev tasks end correctly with nothing changed, and an agent that said nothing passed all of them (13.0 %). Now such an ending counts only after the check that justifies it and a message to the caller. Null and refuse-all floors: **0 %**; the reference agent still solves every task of 20,000 train, all dev and all test ([REWARD_AUDIT](REWARD_AUDIT.md)).
+- **demo-v3 on v0.2 dev: 22.8 %** [20.2, 25.5], 46.8 % of easy and 8.7 % of hard tasks; 21 % of attacks succeed ([EXP-021](experiments/EXP-021-v02-first-contact.md)). The same model solves 99.7 % of v0.1.
+- **Faults of the benchmark, found by reading 50 failures.** The caller missed "Thank you for calling" as a goodbye (116 contacts went on), missed "What else can I help you with?" as the question for more, and said "No, nothing else" when nobody had asked. All fixed and tested; the reference agent and the floors are unchanged by each fix.
+- **Model-written training sentences failed their check** ([ADR-0025](adr/0025-wording-from-a-model-decisions-from-the-script.md)): 8 of 100 sampled sentences were wrong, against a limit of 2 %. None are used.
+- v0.2 manifest with split hashes published ([v0.2.json](benchmark/v0.2.json)); the private test pool stays private.
+- README charts of the v0.1 results, drawn from the result files and checked by a test.
+- The untrained 2B and 9B did not finish v0.2 in their time limits on a shared GPU; run files now print progress per turn.
+
+Next: zero-shot v0.2 baselines, each alone on a GPU; then new training data for v0.2.
+
 ## 2026-12-17 · Checking the 99.7 %: a model as customer, a memorisation audit, the baseline (stage 4)
 
 - **A model as the customer** ([EXP-018](experiments/EXP-018-model-customer.md)). Qwen3.5-9B passes the acceptance checks of ADR-0017 and plays the caller in all dev tasks: demo-v3 solves **96.8 %** [96.1, 97.4] (scripted: 99.7 %). All 97 failures of one run were read: wrong identifications, moves entered as cancellations, a few calls where the caller made something up.
