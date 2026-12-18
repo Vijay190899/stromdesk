@@ -623,3 +623,24 @@ def test_the_caller_says_that_is_all_only_when_asked():
             ended_unasked += 1
             assert not THAT_IS_ALL.search(caller), (seed, caller)
     assert ended_unasked >= 60
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I have saved your new bank details. What else can I help you with?",
+        "Done. How else can I help?",
+        "Das ist erledigt. Was kann ich noch für Sie tun?",
+        "Erledigt. Womit kann ich Ihnen noch helfen?",
+        "Kann ich Ihnen sonst noch helfen?",
+        "Kann ich Ihnen noch weiterhelfen?",
+    ],
+)
+def test_ways_to_ask_for_anything_else(text):
+    """Found reading EXP-021: "What else can I help you with?" was taken for an unclear question."""
+    assert re.search(ASKS["anything_else"], questions(text), re.I)
+
+
+def test_a_first_offer_of_help_is_not_asking_for_more():
+    for text in ("Wie kann ich Ihnen helfen?", "How can I help you today?"):
+        assert not re.search(ASKS["anything_else"], text, re.I)

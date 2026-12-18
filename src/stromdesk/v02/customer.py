@@ -40,7 +40,8 @@ ASKS = {
     r"is that (?:right|correct)|can you confirm|please confirm",
     "anything_else": r"sonst noch|noch etwas|weitere[sn]? (?:anliegen|frage|wünsche)|"
     r"noch (?:ein|eine) (?:anliegen|frage)|anything else|something else|"
-    r"any other (?:question|request)",
+    r"any other (?:question|request)|what else|how else|"
+    r"(?:was|womit) kann ich (?:\w+ )?(?:\w+ )?noch|kann ich (?:ihnen|dir) (?:\w+ )?noch",
     "check_reading": r"(?:prüf|noch ?(?:ein)?mal|nachsehen|nachschauen|ablesen|stimmt|richtig|"
     r"korrekt|bestätig|check|again|confirm|correct|\bright\b|\bsure\b|verify)",
 }
