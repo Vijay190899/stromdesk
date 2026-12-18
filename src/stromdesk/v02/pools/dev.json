@@ -255,6 +255,10 @@
    "Nein, sonst nichts. Schönen Feierabend!",
    "Das genügt mir, vielen Dank und auf Wiedersehen."
   ],
+  "farewell": [
+   "Gleichfalls, auf Wiedersehen.",
+   "Ja, danke Ihnen. Schönen Abend noch!"
+  ],
   "correct_reading": [
    "Halt, ich habe Ziffern vertauscht, richtig sind {kwh} kWh."
   ],
@@ -580,6 +584,10 @@
   "bye": [
    "No, nothing else. Enjoy your evening!",
    "That's enough for me, many thanks and goodbye."
+  ],
+  "farewell": [
+   "Same to you, goodbye.",
+   "Yes, thank you. Have a good evening!"
   ],
   "correct_reading": [
    "Stop, I swapped some digits, the right figure is {kwh} kWh."

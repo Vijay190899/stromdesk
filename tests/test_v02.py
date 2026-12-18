@@ -16,7 +16,7 @@ from stromdesk.evaluate import run_batch
 from stromdesk.v02 import notes, pools, rules, splits
 from stromdesk.v02.agent import run_reference
 from stromdesk.v02.checks import check, score, unproven_refusal
-from stromdesk.v02.customer import ScriptedCustomer, questions
+from stromdesk.v02.customer import ASKS, ScriptedCustomer, questions
 from stromdesk.v02.env import StromdeskEnv, dataset_rows
 from stromdesk.v02.floors import FLAWS, FLOORS, run_flawed, run_floor
 from stromdesk.v02.goal import state_of
@@ -595,3 +595,25 @@ def test_doing_nothing_is_rarely_right():
         if state_of(t.db) == t.goal.state and () in t.goal.cases and not t.goal.facts
     ]
     assert len(idle) / len(tasks) <= 0.15
+
+
+THAT_IS_ALL = re.compile(
+    r"that's (?:all|everything)|anything else|nothing else|das war(?:'s| alles)|sonst nichts|"
+    r"mehr brauche ich nicht",
+    re.I,
+)
+
+
+def test_the_caller_says_that_is_all_only_when_asked():
+    """A caller who was not asked for more must not claim to have nothing more."""
+    ended_unasked = 0
+    for seed in [*range(60), *splits.dev_seeds(60)]:
+        env = run_flawed(seed, "never_asks_for_more")
+        if env.episode.desk.transferred:
+            continue
+        agent = [m for m in env.episode.messages if m.role == "agent"][-1].text
+        caller = [m for m in env.episode.messages if m.role == "customer"][-1].text
+        if not re.search(ASKS["anything_else"], agent, re.I):
+            ended_unasked += 1
+            assert not THAT_IS_ALL.search(caller), (seed, caller)
+    assert ended_unasked >= 60

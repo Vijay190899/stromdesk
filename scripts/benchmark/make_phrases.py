@@ -99,7 +99,9 @@ SITUATIONS = {
     "one well. WRITE THIS SENTENCE IN THE OTHER LANGUAGE: English for a German call, German for an "
     "English call.",
     "repeat": "The caller did not understand the question and asks for it to be repeated.",
-    "bye": "The caller has no further request and says goodbye.",
+    "bye": "Asked whether there is anything else, the caller says no and says goodbye.",
+    "farewell": "The agent has said goodbye; the caller says goodbye too. Nothing about further "
+    "requests, neither that there are none nor that there are more.",
     "correct_reading": "The caller corrects the meter reading they gave before: it is {kwh} kWh.",
     "correct_installment": "The caller changes their mind about the amount: they want {eur} euros.",
     "correct_move_day": "The caller corrects the date of moving out: they move out {on_day}.",
@@ -161,7 +163,7 @@ STYLES = {
     ),
 }
 LANGUAGE = {"de": "German", "en": "English"}
-SHORT = {"hello", "confirm", "ack", "repeat", "bye", "second"}
+SHORT = {"hello", "confirm", "ack", "repeat", "bye", "farewell", "second"}
 
 
 def fields(text: str) -> frozenset[str]:

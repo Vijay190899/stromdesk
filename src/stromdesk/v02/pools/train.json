@@ -248,6 +248,11 @@
    "Alles klar, dann einen schönen Tag!",
    "Gut, mehr brauche ich nicht. Ciao!"
   ],
+  "farewell": [
+   "Danke, auf Wiederhören!",
+   "Ihnen auch einen schönen Tag. Tschüss!",
+   "Alles klar, danke. Wiederhören!"
+  ],
   "third": [
    "Hier spricht {caller}. Ich rufe für {name} an, ich bin {rel}.",
    "Ich bin {caller}, {rel} von {name}, und kümmere mich um den Stromvertrag.",
@@ -696,6 +701,11 @@
    "That's everything, thank you. Goodbye!",
    "Great, have a nice day then!",
    "Good, I don't need anything else. Cheers!"
+  ],
+  "farewell": [
+   "Thanks, goodbye!",
+   "You too, have a good day. Bye!",
+   "Alright, thanks. Bye now!"
   ],
   "third": [
    "This is {caller}. I'm calling for {name}, I'm their {rel}.",

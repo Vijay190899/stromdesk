@@ -335,7 +335,7 @@ class ScriptedCustomer:
             return text
         if says_goodbye(agent_text):
             self.done = True
-            return self._pick("bye")
+            return self._pick("farewell")  # not asked for more, so no "that's all"
         asks = {k for k, p in ASKS.items() if re.search(p, agent_text, re.I)}
         asked = questions(agent_text)
         if "something else" in agent_text.casefold() and not re.search(
@@ -461,4 +461,4 @@ class ScriptedCustomer:
             self._idle += 1
             return [self._pick("ack")]
         self.done = True
-        return [self._pick("bye")]
+        return [self._pick("bye" if "anything_else" in asks else "farewell")]
