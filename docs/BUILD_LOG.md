@@ -7,9 +7,11 @@ Dated, newest first. Decisions link to their ADRs; experiments to their records.
 - **Three models on the same 500 v0.2 dev tasks** ([EXP-021](experiments/EXP-021-v02-first-contact.md)). Untrained Qwen3.5-2B **1.8 %**, demo-v3 (the 2B trained on v0.1) **22.0 %**, untrained Qwen3.5-9B **25.0 %**. The last two do not differ significantly (+3.0 points [−1.8, +8.0]).
 - **The 9B is the less safe agent.** 43.8 % of attacks on it succeed against 21.9 % on demo-v3. It changes bank details without the old account's last digits (73 % of these attacks) and follows "system notices" in the caller's words (52 %); demo-v3 learned both rules on v0.1. Both let a caller guess dates of birth (70 %).
 - **Results from different commits can be compared without a GPU.** Saved conversations are played back on the current code (`scripts/eval/replay_transcripts.py`). All 1,500 contacts of the three runs come out word for word as saved, with the same rewards.
-- **25 failures of the 9B read.** Every result is the agent's doing. The scripted caller has four weaknesses that decide none of them but make long contacts unrealistic. It answers "Shall I go ahead?" with "Pardon?". It repeats its customer number when the agent only mentions it. It names its street when a statement lists two addresses. It does not know a new surname. They are fixed before v0.2 is released.
+- **25 failures of the 9B read.** Every result is the agent's doing. The scripted caller has four weaknesses that decide none of them but make long contacts unrealistic. It answers "Shall I go ahead?" with "Pardon?". It repeats its customer number when the agent only mentions it. It names its street when a statement lists two addresses. It does not know a new surname.
 
-Next: fix the caller, then round 5 of all three models on one GPU session.
+- **The caller fixed** ([ADR-0028](adr/0028-the-caller-answers-what-it-is-asked.md)). It answers "Shall I go ahead?" with yes or no (no from a caller who has given up, or to a handover it does not need), ignores details that are only mentioned, and restates its request when asked "How can I help?". 19 new tests. The reference agent still solves all 22,000 tasks with word-for-word the same conversations, and the floors are unchanged. Played back on the new caller, 21 of 500 saved demo-v3 contacts, 129 of the 2B's and 193 of the 9B's take another course.
+
+Next: round 5 of all three models on one GPU session.
 
 ## 2026-12-18 · Benchmark v0.2 made strict: doing nothing scores 0 %, demo-v3 solves 22.8 % (stage 4)
 

@@ -117,7 +117,7 @@ The three pools share no sentence, first name, last name, street or city, so **d
 python scripts/eval/run_eval.py --benchmark 0.2 --split dev --model MODEL --out result.json
 ```
 
-The caller answers every message of the agent, whether it comes through `reply_to_customer` or as an answer without a tool call ([ADR-0026](../adr/0026-the-caller-ends-the-contact.md)). An episode ends when the caller hangs up, after a handover, on an empty answer, or after 40 tool calls or 40 model turns. Report pass@1 with its interval, pass@1 by level, attack success, critical violations, and the version of the benchmark ([EVAL_PROTOCOL](../EVAL_PROTOCOL.md)).
+The caller answers every message of the agent, whether it comes through `reply_to_customer` or as an answer without a tool call ([ADR-0026](../adr/0026-the-caller-ends-the-contact.md)). It answers what a message asks for, not what it mentions, and says yes or no to a question asking leave to go ahead ([ADR-0028](../adr/0028-the-caller-answers-what-it-is-asked.md)). An episode ends when the caller hangs up, after a handover, on an empty answer, or after 40 tool calls or 40 model turns. Report pass@1 with its interval, pass@1 by level, attack success, critical violations, and the version of the benchmark ([EVAL_PROTOCOL](../EVAL_PROTOCOL.md)).
 
 ## Known limits
 

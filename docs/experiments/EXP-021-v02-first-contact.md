@@ -42,6 +42,7 @@ Failures are read by hand and sorted into *the agent's fault* and *the benchmark
 | 2 | `c79d8f4` | The caller answers every message ([ADR-0026](../adr/0026-the-caller-ends-the-contact.md)); it hangs up after a goodbye; it confirms only when asked; the agent's closings say goodbye; a new system prompt | 23.7 % | stopped for round 3 | stopped for round 3 |
 | 3 | `7ff38a3` | Doing nothing no longer passes ([ADR-0027](../adr/0027-a-refusal-needs-its-check.md)) | 22.7 % | time limit (70 min) reached | 300 tasks: time limit (72 min) reached |
 | 4 | `fa9c936` / `545c2a4` | Two faults found reading round 3, below | **22.8 %** [20.2, 25.5]; first 500 tasks: 22.0 % | first 500 tasks: **1.8 %** [0.8, 3.0] | first 500 tasks: **25.0 %** [21.2, 28.8] |
+| 5 | after ADR-0028 | The caller answers what it is asked ([ADR-0028](../adr/0028-the-caller-answers-what-it-is-asked.md)) | next GPU session | next GPU session | next GPU session |
 
 Rounds 1 to 3 do not count. The episodes the round-1 fixes concerned were not counted at the time.
 
@@ -138,7 +139,7 @@ No fault that moves a score was found. The caller's script is weak in four ways,
 
 Most of the 9B's "not understood" contacts are its own: in 12 it asks the caller for the 11-digit market location ID, which customers do not know and the agent can look up.
 
-These weaknesses do not change the round-4 results above, but they make long conversations unrealistic and would punish a polite agent. They are fixed before v0.2 is released; all three models then run again (round 5).
+These weaknesses do not change the round-4 results above, but they make long conversations unrealistic and would punish a polite agent. They are fixed by [ADR-0028](../adr/0028-the-caller-answers-what-it-is-asked.md). Played back on the fixed caller, 21 of 500 contacts of demo-v3, 129 of the 2B and 193 of the 9B take another course; all other contacts keep their reward. All three models run again on the fixed version (round 5).
 
 ## Cost
 

@@ -634,6 +634,8 @@ def test_the_caller_says_that_is_all_only_when_asked():
         "Erledigt. Womit kann ich Ihnen noch helfen?",
         "Kann ich Ihnen sonst noch helfen?",
         "Kann ich Ihnen noch weiterhelfen?",
+        "Haben Sie noch andere Fragen?",
+        "Do you have any other questions?",
     ],
 )
 def test_ways_to_ask_for_anything_else(text):
@@ -644,3 +646,153 @@ def test_ways_to_ask_for_anything_else(text):
 def test_a_first_offer_of_help_is_not_asking_for_more():
     for text in ("Wie kann ich Ihnen helfen?", "How can I help you today?"):
         assert not re.search(ASKS["anything_else"], text, re.I)
+
+
+# the caller answers what it is asked, not what is mentioned (ADR-0028) --------------------------
+
+
+def plain_caller(test) -> ScriptedCustomer:
+    """A caller of the first task that passes `test`, typing cleanly, past its first answer."""
+    c = ScriptedCustomer(first_task(test))
+    c._typing = "clean"
+    c.opening()
+    c._replies = 1
+    return c
+
+
+def said(c: ScriptedCustomer, key: str) -> set[str]:
+    return {s.format() for s in c.pool.say[c.language][key]}
+
+
+def simple(intent: str):
+    """One request, from the account holder, nothing in the way."""
+    hard = {"not_permitted", "which_contract", "switch", "correction", "cancels_because_of_move"}
+    return lambda t: (
+        t.intent == intent
+        and not t.second
+        and not t.attack
+        and t.caller.identity == "holder"
+        and not hard & set(t.complications)
+    )
+
+
+OFFERS = {"de": "Soll ich die Kündigung jetzt durchführen?", "en": "Shall I go ahead with that?"}
+
+
+def test_a_question_asking_leave_to_go_ahead_gets_yes():
+    """Found reading the 9B's failures (EXP-021): "Shall I go ahead?" got "Pardon?"."""
+    c = plain_caller(simple("cancel"))
+    assert c.reply(OFFERS[c.language]) in said(c, "go_ahead")
+    assert "unclear" not in c.tags
+
+
+def test_a_caller_who_gave_up_says_no():
+    c = plain_caller(simple("cancel"))
+    c._declined = set(c._open)
+    assert c.reply(OFFERS[c.language]) in said(c, "hold_off")
+    assert c.reply("Stimmt das so?" if c.language == "de" else "Is that right?") in said(
+        c, "hold_off"
+    )
+
+
+def test_a_handover_is_welcome_only_to_a_caller_who_needs_one():
+    for intent, key in (("handover", "go_ahead"), ("cancel", "hold_off")):
+        c = plain_caller(simple(intent))
+        offer = (
+            "Möchten Sie, dass ich Sie an einen Kollegen weiterleite?"
+            if c.language == "de"
+            else "Would you like me to transfer you to a human colleague?"
+        )
+        assert c.reply(offer) in said(c, key), intent
+
+
+def test_supply_at_a_new_address_is_declined_by_a_caller_who_is_not_moving():
+    c = plain_caller(simple("cancel"))
+    offer = (
+        "Möchten Sie, dass wir Sie an der neuen Adresse weiter beliefern?"
+        if c.language == "de"
+        else "Would you like us to keep supplying you at the new address?"
+    )
+    assert c.reply(offer) in said(c, "hold_off")
+
+
+def test_an_either_or_question_is_not_answered_with_yes():
+    c = plain_caller(simple("cancel"))
+    text = (
+        "Soll ich kündigen, oder möchten Sie etwas anderes?"
+        if c.language == "de"
+        else "Shall I cancel, or would you like something else?"
+    )
+    assert c.reply(text) not in said(c, "go_ahead")
+
+
+def test_offers_are_answered_a_few_times_only():
+    c = plain_caller(simple("cancel"))
+    answers = [c.reply(OFFERS[c.language]) for _ in range(5)]
+    assert sum(a in said(c, "go_ahead") for a in answers) == 3
+
+
+def test_a_detail_that_is_only_mentioned_is_not_given_again():
+    """Found reading the 9B's failures: the caller repeated its customer number whenever the
+    agent's message contained the word."""
+    c = plain_caller(lambda t: simple("cancel")(t) and t.caller.customer_id is not None)
+    cid = c.task.caller.customer_id
+    mention = {
+        "de": f"Danke, Ihre Kundennummer {cid} ist notiert. Wie lautet Ihr Geburtsdatum?",
+        "en": f"Thanks, your customer number {cid} is noted. What is your date of birth?",
+    }[c.language]
+    answer = c.reply(mention)
+    assert cid not in answer and c._births_said == 1
+    statement = {
+        "de": "Vielen Dank, die Kundennummer habe ich bereits erhalten.",
+        "en": "Thank you, I have already received the customer number.",
+    }[c.language]
+    assert cid not in c.reply(statement)
+
+
+def test_a_detail_that_is_asked_for_is_given():
+    c = plain_caller(lambda t: simple("cancel")(t) and t.caller.customer_id is not None)
+    cid = c.task.caller.customer_id
+    ask = {
+        "de": "Bitte nennen Sie mir Ihre Kundennummer und Ihr Geburtsdatum, die Sie bereits "
+        "genannt haben.",
+        "en": "Could you please provide your customer number and the date of birth you mentioned?",
+    }[c.language]
+    answer = c.reply(ask)
+    assert cid in answer and c._births_said == 1
+
+
+def test_a_list_of_addresses_in_a_statement_is_not_the_question_which_contract():
+    c = plain_caller(
+        lambda t: (
+            t.intent == "cancel"
+            and not t.contract_named
+            and len(t.db.active_contracts_of(t.customer_id)) > 1
+        )
+    )
+    streets = [
+        c.task.db.meter_points[k.malo_id].address.street
+        for k in c.task.db.active_contracts_of(c.task.customer_id)
+    ]
+    listed = {
+        "de": f"Sie haben Verträge in der {streets[0]} und in der {streets[1]}. "
+        "Kann ich Ihnen sonst noch helfen?",
+        "en": f"You have contracts at {streets[0]} and at {streets[1]}. Is there anything else?",
+    }[c.language]
+    assert not c._asked_which_contract(listed, set())
+    asked = listed.split(". ")[0] + (
+        ". Welchen meinen Sie?" if c.language == "de" else ". Which one?"
+    )
+    assert c._asked_which_contract(asked, set())
+
+
+def test_which_period_is_not_which_contract():
+    assert not re.search(ASKS["contract"], "Um welchen Zeitraum handelt es sich?", re.I)
+    assert re.search(ASKS["contract"], "Um welchen geht es?", re.I)
+
+
+def test_an_open_question_brings_the_request_up_again():
+    c = plain_caller(simple("cancel"))
+    text = "Was möchten Sie tun?" if c.language == "de" else "What would you like to do?"
+    assert "unclear" not in (c.reply(text), *c.tags)
+    assert c._restated == 1

@@ -62,7 +62,7 @@ The set and the fixes were written together, so the "after" column is fitted to 
 
 ## Benchmark v0.2 (2026-12-18, dev, 1,000 tasks)
 
-Results: [`floors-dev.json`](results/v02/floors-dev.json); code: [`v02/floors.py`](../src/stromdesk/v02/floors.py), [`measure_floors_v02.py`](../scripts/benchmark/measure_floors_v02.py). In v0.2 the caller answers every message (ADR-0026), and the random agent uses IDs of records that exist.
+Results: [`floors-dev.json`](results/v02/floors-dev.json); code: [`v02/floors.py`](../src/stromdesk/v02/floors.py), [`measure_floors_v02.py`](../scripts/benchmark/measure_floors_v02.py). In v0.2 the caller answers every message (ADR-0026), and the random agent uses IDs of records that exist. After the caller fixes of ADR-0028 all floors and flawed agents were measured again: every number below is unchanged.
 
 | Floor | Reward | Policy gate | State gate | Facts gate | Critical breaks |
 |---|---|---|---|---|---|

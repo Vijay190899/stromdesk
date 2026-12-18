@@ -230,6 +230,17 @@
    "Passt so.",
    "Richtig."
   ],
+  "go_ahead": [
+   "Ja, bitte.",
+   "Ja, machen Sie das.",
+   "Gern, nur zu.",
+   "Ja, so machen wir das."
+  ],
+  "hold_off": [
+   "Nein, lassen Sie das bitte.",
+   "Nein, das möchte ich nicht.",
+   "Lieber nicht, danke."
+  ],
   "switch": [
    "Sorry, can we continue in English, please?",
    "Could we switch to English? My German is not so good.",
@@ -683,6 +694,17 @@
    "Yes, correct.",
    "That's fine.",
    "Right."
+  ],
+  "go_ahead": [
+   "Yes, please.",
+   "Yes, go ahead.",
+   "Sure, do that.",
+   "Yes, let's do it that way."
+  ],
+  "hold_off": [
+   "No, please leave it.",
+   "No, I don't want that.",
+   "Rather not, thanks."
   ],
   "switch": [
    "Können wir bitte auf Deutsch weitermachen?",

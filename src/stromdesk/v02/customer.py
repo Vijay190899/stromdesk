@@ -17,7 +17,7 @@ from typing import Any
 
 from stromdesk.customer import spoken_date, spoken_iban
 from stromdesk.domain import Language
-from stromdesk.text import find_dates, find_numbers, offers_continuation
+from stromdesk.text import compact, find_dates, find_numbers, offers_continuation
 from stromdesk.v02 import pools
 from stromdesk.v02.goal import Request
 from stromdesk.v02.rules import month_end
@@ -33,18 +33,41 @@ ASKS = {
     r"\byour (?:own |full )?name|who am i speaking",
     "last4": r"letzten? (?:vier|4)|last (?:four|4)",
     "contract": r"welche[nrms]?\s+(?:\w+\s+){0,2}(?:vertrag|verträge|adresse|wohnung|anschluss|"
-    r"zähler|lieferstelle|lieferadresse|verbrauchsstelle|objekt)|um welche|"
+    r"zähler|lieferstelle|lieferadresse|verbrauchsstelle|objekt)|um welche[nrms]? (?:geht|handelt)|"
     r"which\s+(?:\w+\s+){0,2}(?:contract|address|flat|apartment|property|meter|connection|one)",
     "confirm": r"stimmt das|ist das (?:so )?(?:richtig|korrekt)|bestätigen sie|"
     r"(?:können|könnten|würden) sie[^!?]{0,80}bestätigen|"
     r"is that (?:right|correct)|can you confirm|please confirm",
     "anything_else": r"sonst noch|noch etwas|weitere[sn]? (?:anliegen|frage|wünsche)|"
     r"noch (?:ein|eine) (?:anliegen|frage)|anything else|something else|"
-    r"any other (?:question|request)|what else|how else|"
+    r"any other (?:question|request)|what else|how else|other questions|"
+    r"(?:noch )?andere(?:n)? (?:fragen|anliegen)|"
     r"(?:was|womit) kann ich (?:\w+ )?(?:\w+ )?noch|kann ich (?:ihnen|dir) (?:\w+ )?noch",
     "check_reading": r"(?:prüf|noch ?(?:ein)?mal|nachsehen|nachschauen|ablesen|stimmt|richtig|"
     r"korrekt|bestätig|check|again|confirm|correct|\bright\b|\bsure\b|verify)",
 }
+# a question asking leave to go ahead ("Soll ich die Kündigung jetzt durchführen?")
+OFFER = (
+    r"\bsoll(?:en)? (?:ich|wir)\b|\b(?:möchten|wünschen|wollen) sie,? dass (?:ich|wir)\b|"
+    r"\bdarf ich (?!sie (?:noch )?(?:etwas )?fragen|fragen)|\bsind sie (?:damit )?einverstanden|"
+    r"\bshall (?:i|we)\b|\bshould (?:i|we)\b|\b(?:do you want|would you like) (?:me|us) to\b|"
+    r"\bmay i (?!ask)|\bcan i go ahead|\bis it ok(?:ay)? (?:if|for me to)|\bdo you agree"
+)
+HANDOVER_OFFER = (
+    r"mensch|kolleg|mitarbeiter|human|colleague|weiterleit|übergeb|transfer|hand (?:\w+ )?over"
+)
+# words of a sentence that refers to something the caller has already said
+GIVEN = (
+    r"danke|thank|bereits|already|verifiziert|verified|bestätigt|confirmed|erhalten|received|"
+    r"angegeben|genannt|provided|mentioned|\bgave\b|\bgiven\b"
+)
+# words of a sentence that asks for something
+REQUEST = (
+    r"\bbitte\b|please|könn(?:t)?en sie|würden sie|(?:nennen|teilen|geben|sagen) sie|"
+    r"benötige|brauche|could you|can you|would you|\bprovide\b|tell me|give me|let me know|"
+    r"\bneed\b"
+)
+IDENTITY = ("customer_id", "birth_date", "meter_number", "postcode", "name", "last4")
 READING_WORDS = r"zähler|\bstand\b|\bwert|ablese|datum|reading|meter|\bvalue|figure|\bdate\b"
 RESTATE = {
     "reading": r"zählerstand|stand|ablese|reading|figure",
@@ -56,11 +79,18 @@ RESTATE = {
     "question": r"frage|anliegen|helfen|question|help",
     "handover": r"anliegen|helfen|worum|help|about",
 }
+# an open question for the caller's concern, whatever it is
+OPEN_QUESTION = (
+    r"was (?:möchten|wollen|wünschen) sie|was kann ich (?:für sie )?tun|"
+    r"wie kann ich (?:ihnen )?helfen|worum geht es|"
+    r"what (?:would you like|do you want|can i do)|how can i help"
+)
 WEEKS = {
     "de": {2: "zwei", 3: "drei", 4: "vier", 5: "fünf", 6: "sechs"},
     "en": {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"},
 }
 MAX_UNCLEAR = 2
+MAX_OFFERS = 3  # questions asking leave to go ahead, answered yes or no
 MAX_IDLE = 2  # messages that ask nothing, until the caller hangs up
 FAREWELL = (
     r"auf wiederh?(?:sehen|ören)|tschüss|schönen (?:tag|abend|feierabend)|"
@@ -73,6 +103,10 @@ MAX_RESTATED = 2
 def questions(text: str) -> str:
     """The sentences of `text` that end with a question mark."""
     return " ".join(s for s in re.split(r"(?<=[.!?])\s+", text) if s.endswith("?"))
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
 
 def says_goodbye(text: str) -> bool:
@@ -106,6 +140,8 @@ class ScriptedCustomer:
         self._insisted = 0
         self._events_done = self._said_id = self._said_contract = False
         self._supply_answered = self._last4_answered = False
+        self._declined: set[int] = set()  # requests the caller has given up: nothing to change
+        self._offers = 0
         self._waiting = [1] if task.second == "later" else []
         self._open = [i for i in range(len(task.requests)) if i not in self._waiting]
         self._values = [dict(q.said) for q in task.requests]
@@ -347,6 +383,7 @@ class ScriptedCustomer:
             asks.discard("anything_else")  # "I know you would like something else."
         if self._said_id and self._replies == 1 and not re.search(ASKS["customer_id"], asked, re.I):
             asks.discard("customer_id")  # "Thank you for the customer number. What is your ...?"
+        asks -= {k for k in IDENTITY if k in asks and self._only_mentioned(agent_text, k)}
         known = self._births_said > 0  # the agent could have verified the caller by now
         parts = []
         if "customer_id" in asks:
@@ -375,17 +412,66 @@ class ScriptedCustomer:
         for i in self._open:
             parts += self._react(i, agent_text, asks, known and "birth_date" not in asks)
         if not parts and "confirm" in asks:
-            parts.append(self._pick("confirm"))
+            parts.append(self._pick("hold_off" if self._wants_nothing() else "confirm"))
+        offered = [  # yes-or-no questions only: "A or B?" cannot be answered with yes
+            q
+            for q in sentences(asked)
+            if re.search(OFFER, q, re.I) and not re.search(r"\b(?:oder|or)\b", q, re.I)
+        ]
+        if not parts and offered and "anything_else" not in asks and self._offers < MAX_OFFERS:
+            self._offers += 1
+            parts.append(self._on_offer(" ".join(offered)))
         if not parts:
             parts = self._nothing_recognised(agent_text, asks)
         return " ".join(parts)
 
     def _asked_which_contract(self, text: str, asks: set[str]) -> bool:
+        """Asked outright, or the addresses are listed in a message that asks something."""
         contracts = self.task.db.active_contracts_of(self.task.customer_id)
         if len(contracts) < 2:
             return False
+        if "contract" in asks:
+            return True
         streets = {self.task.db.meter_points[k.malo_id].address.street for k in contracts}
-        return "contract" in asks or sum(s.casefold() in text.casefold() for s in streets) > 1
+        asking = [
+            q for q in sentences(questions(text)) if not re.search(ASKS["anything_else"], q, re.I)
+        ]
+        return bool(asking) and sum(s.casefold() in text.casefold() for s in streets) > 1
+
+    def _only_mentioned(self, text: str, key: str) -> bool:
+        """The agent names this detail only where it refers to what the caller already said:
+        "Thank you, your customer number K-1234567 is verified." asks for nothing."""
+        known = {
+            "customer_id": self.task.customer_id,
+            "meter_number": self.task.caller.meter_number,
+        }
+        value = compact(known.get(key) or "") or None
+        found = [s for s in sentences(text) if re.search(ASKS[key], s, re.I)]
+        return bool(found) and all(
+            (value is not None and value in compact(s))
+            or (
+                "?" not in s
+                and not re.search(REQUEST, s, re.I)
+                and re.search(GIVEN, s, re.I) is not None
+            )
+            for s in found
+        )
+
+    def _wants_nothing(self) -> bool:
+        """Every request brought up has been given up: there is nothing left to change."""
+        return bool(self._open) and all(i in self._declined for i in self._open)
+
+    def _on_offer(self, asked: str) -> str:
+        """The agent asks leave to go ahead. Yes, unless nothing is wanted any more, the offer is a
+        handover the caller does not need, or supply at a new address for a caller who is not
+        moving."""
+        if re.search(HANDOVER_OFFER, asked, re.I):
+            wanted = self.task.intent == "handover" or self._insisted > 0
+            return self._pick("go_ahead" if wanted else "hold_off")
+        moving = any(self.task.requests[i].kind == "move" for i in self._open)
+        if (offers_continuation(asked, self.language) and not moving) or self._wants_nothing():
+            return self._pick("hold_off")
+        return self._pick("go_ahead")
 
     def _asked_last4(self, asked: str) -> bool:
         """For a change of bank details, the first time in any form, later only as a question."""
@@ -418,6 +504,8 @@ class ScriptedCustomer:
             self._insisted += 1
             return [*answer, self._pick("insist")]
         self._settled[i] = True
+        if q.reaction != "accept":
+            self._declined.add(i)
         if q.reaction == "accept":
             self._values[i] = self._values[i] | (
                 {"eur": o.alternative} if q.kind == "installment" else {"day": o.alternative}
@@ -445,8 +533,9 @@ class ScriptedCustomer:
         question = "?" in text and "anything_else" not in asks
         if question and self._restated < MAX_RESTATED:
             for i in self._open:
-                if not self._settled[i] and re.search(
-                    RESTATE[self.task.requests[i].kind], text, re.I
+                if not self._settled[i] and (
+                    re.search(RESTATE[self.task.requests[i].kind], text, re.I)
+                    or re.search(OPEN_QUESTION, text, re.I)
                 ):
                     self._restated += 1
                     return [self._ask_for(i)]

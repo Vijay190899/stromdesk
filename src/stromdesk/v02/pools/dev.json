@@ -243,6 +243,14 @@
    "Korrekt.",
    "So ist es."
   ],
+  "go_ahead": [
+   "Ja, gerne.",
+   "Ja, tun Sie das."
+  ],
+  "hold_off": [
+   "Nein, bitte nicht.",
+   "Nein danke, lassen Sie es so."
+  ],
   "switch": [
    "Excuse me, English would be a lot better for me.",
    "Hello? I only speak a little German, English please."
@@ -572,6 +580,14 @@
   "confirm": [
    "Correct.",
    "That's how it is."
+  ],
+  "go_ahead": [
+   "Yes, please do.",
+   "Go ahead, yes."
+  ],
+  "hold_off": [
+   "No, please don't.",
+   "No thanks, leave it as it is."
   ],
   "switch": [
    "Entschuldigen Sie, auf Deutsch ginge es viel besser.",

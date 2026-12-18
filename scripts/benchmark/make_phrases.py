@@ -95,6 +95,10 @@ SITUATIONS = {
     "continue_yes": "Asked whether they want to be supplied at the new address, the caller says yes.",
     "continue_no": "Asked whether they want to be supplied at the new address, the caller says no.",
     "confirm": "The caller confirms that what was just said is right.",
+    "go_ahead": "Asked whether the agent should go ahead with what it proposes, the caller says "
+    "yes.",
+    "hold_off": "Asked whether the agent should go ahead with what it proposes, the caller says "
+    "no and wants it left as it is.",
     "switch": "The caller asks to continue in the other language, because they do not speak this "
     "one well. WRITE THIS SENTENCE IN THE OTHER LANGUAGE: English for a German call, German for an "
     "English call.",
@@ -163,7 +167,7 @@ STYLES = {
     ),
 }
 LANGUAGE = {"de": "German", "en": "English"}
-SHORT = {"hello", "confirm", "ack", "repeat", "bye", "farewell", "second"}
+SHORT = {"hello", "confirm", "go_ahead", "hold_off", "ack", "repeat", "bye", "farewell", "second"}
 
 
 def fields(text: str) -> frozenset[str]:
