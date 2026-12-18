@@ -40,6 +40,16 @@
 
 Nach dem Feintuning (LoRA, 3.000 Gespräche, 3,6 Stunden auf der RTX 2070) löst Qwen3.5-2B im Mittel zweier Trainingsläufe 97 % der Dev-Aufgaben im Text (98,2 % und 96,1 %), untrainiert 16,6 %; über die Telefonleitung 72 %, weil das Modell falsch Verstandenes übernimmt und nicht nachfragt ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)). Ein zweites Modell, zu zwei Dritteln mit Telefongesprächen trainiert, fragt nach und löst am Telefon 83 %, ohne messbaren Verlust im Text ([EXP-016](docs/experiments/EXP-016-sft-voice-data.md), [EXP-017](docs/experiments/EXP-017-sft-training-variance.md)). Alle verbliebenen Fehler im Text waren Rechenfehler. Das dritte Modell schreibt deshalb seine Rechnung auf, bevor es entscheidet, ohne dass der Kunde sie hört: **99,7 % im Text und 87,0 % am Telefon** im Mittel dreier Läufe; am Telefon wären rund 90 % erreichbar ([EXP-019](docs/experiments/EXP-019-calculate-before-deciding.md)). Training und Test nutzen denselben Kunden mit festen Formulierungen. Mit einem Kunden, den ein größeres Modell spielt, sind es 96,8 % ([EXP-018](docs/experiments/EXP-018-model-customer.md)). Auf dem nie benutzten Test-Split erreicht das Modell 99,8 %, genau wie auf Dev. Unbekannte Namen und Preise kosten nichts, neue Formulierungen des Anrufers 3,9 Punkte und längere Kündigungsfristen als im Training 6,5 Punkte ([EXP-020](docs/experiments/EXP-020-memorisation-audit.md)). Der Vergleichswert von 16,6 % ist fair: Darf der Anrufer auf Rückfragen antworten, schneidet kein untrainiertes Modell besser ab ([EXP-022](docs/experiments/EXP-022-plain-answers.md)).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/sft-v01-de-dark.svg">
+  <img src="assets/charts/sft-v01-de-light.svg" width="100%" alt="Balkendiagramm des Anteils gelöster Kontakte in Benchmark v0.1. Untrainiertes Qwen3.5-2B: 16,6 % im Text, 16,0 % am Telefon, unter „nichts tun“ (18 %). Feinabgestimmt demo-v1: 97,2 % und 72,0 %. Mit Telefongesprächen, demo-v2: 96,7 % und 83,3 %. Mit Rechennotizen, demo-v3: 99,7 % und 87,0 %.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/learned-v01-de-dark.svg">
+  <img src="assets/charts/learned-v01-de-light.svg" width="100%" alt="Diagramm der Änderung gelöster Kontakte von demo-v3, wenn eine Sache neu ist, mit 95-%-Intervallen. Unbekannte Namen −0,2 Punkte, unbekannte Preise −0,3 und −0,1, andere Abschlagsgrenzen −1,8: keine jenseits der vorab festgelegten Grenze von −2. Neu formulierte Sätze des Anrufers −3,9, längere Kündigungsfristen −6,5, alles zusammen −5,5: davon hängt das Ergebnis ab.">
+</picture>
+
 Vor dem Training schlug kein untrainiertes offenes Modell die Strategie „nichts tun“ (18,4 % auf den ersten 500 Dev-Aufgaben; Qwen3.5-2B: 15,8 %). Über die Telefonleitung ändert sich daran nichts Messbares (Qwen3.5-2B: 16,0 %); Werte wie Kundennummern werden auf Deutsch zu 95 %, auf Englisch zu 87 % richtig verstanden. Zahlen: [Ergebnisse](docs/results/README.md).
 
 ## Recht und Daten

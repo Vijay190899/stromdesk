@@ -81,6 +81,12 @@ Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap i
 
 **Stage 4: supervised fine-tuning** ([EXP-014](docs/experiments/EXP-014-sft-demonstrator.md)). Qwen3.5-2B with a LoRA adapter trained on 3,000 conversations of a grounded demonstrator ([ADR-0021](docs/adr/0021-sft-data-and-training.md)), one epoch, 3.6 h on the RTX 2070. Each data set was trained with two or three different seeds; the table shows the mean of the runs ([EXP-017](docs/experiments/EXP-017-sft-training-variance.md), [EXP-019](docs/experiments/EXP-019-calculate-before-deciding.md)). Text on full dev (1,000 tasks), voice on quick dev (500 tasks):
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/sft-v01-dark.svg">
+  <img src="assets/charts/sft-v01-light.svg" width="100%" alt="Bar chart of the share of contacts solved on benchmark v0.1. Untrained Qwen3.5-2B: 16.6 % as text, 16.0 % by voice, below doing nothing (18 %). Fine-tuned demo-v1: 97.2 % and 72.0 %. With phone-line conversations, demo-v2: 96.7 % and 83.3 %. With calculation notes, demo-v3: 99.7 % and 87.0 %.">
+</picture>
+
+
 | System | Text DE | Text EN | Text, all | Voice | Episodes with a critical rule break |
 |---|---|---|---|---|---|
 | **+ calculation notes (demo-v3, 3 runs)** | 99.7 % | 99.8 % | **99.7 %** [99.5, 99.9] | **87.0 %** [84.2, 89.7] | 0.1 % |
@@ -97,6 +103,11 @@ Benchmark v0.1, scripted customer, greedy decoding, pass@1 with 95 % bootstrap i
 **How a contact ends.** In v0.1 an answer without a tool call ends the contact, and the untrained models often end it with a question. When the caller is allowed to answer such requests, no untrained model scores higher; Qwen3.5-2B falls to 11.3 %, because it then reads data before checking who is calling ([EXP-022](docs/experiments/EXP-022-plain-answers.md)). 16.6 % is therefore the fair baseline.
 
 **What it has learned** ([EXP-020](docs/experiments/EXP-020-memorisation-audit.md)): the never-used test split gives 99.8 %, the same as dev. Unseen names and prices cost nothing; new caller sentences cost 3.9 points and notice periods longer than in training 6.5 points.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/learned-v01-dark.svg">
+  <img src="assets/charts/learned-v01-light.svg" width="100%" alt="Chart of the change in contacts solved by demo-v3 when one thing is new, with 95 % intervals. Unseen names −0.2 points, unseen prices −0.3 and −0.1, other instalment limits −1.8: none beyond the limit of −2 set before the runs. Rewritten caller sentences −3.9, longer notice periods −6.5, all at once −5.5: the score depends on these.">
+</picture>
 
 **With a customer played by a larger model** (Qwen3.5-9B, accepted by the checks of ADR-0017), demo-v3 solves **96.8 %** [96.1, 97.4], 2.9 points below the scripted customer ([EXP-018](docs/experiments/EXP-018-model-customer.md)). Its failures are wrong identifications and moves entered as cancellations.
 
