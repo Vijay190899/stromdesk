@@ -52,3 +52,11 @@ nohup bash scripts/gpu/model_customer.sh > /workspace/results/run.log 2>&1 &
 `/workspace` can be a network disk, which is slow with the many small files of a Python environment, so the environment goes to the container disk. After a stop, `setup.sh` has to run again; models and results are kept.
 
 The job skips finished steps, so the last command can be repeated after an interruption. Copy `/workspace/results` to the workstation while the job runs and once more after it ends. Enter the cost in [COMPUTE](COMPUTE.md#cost-log) and delete the machine.
+
+## Queues of your own
+
+Run each evaluation through [`eval_job.sh`](../scripts/gpu/eval_job.sh), not `run_eval.py` directly: it stops vLLM's engine with the run, enforces a time limit and reports success only if the result file exists ([FAIL-002](failures/FAIL-002-failed-runs-logged-as-ok.md), [FAIL-003](failures/FAIL-003-orphaned-engines-held-the-gpu.md)).
+
+```bash
+bash scripts/gpu/eval_job.sh v02/dev-qwen3.5-9b 120 --benchmark 0.2 --model Qwen/Qwen3.5-9B --gpu-memory-utilization 0.85
+```
