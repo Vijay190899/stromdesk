@@ -215,6 +215,67 @@ def p11_bank(ep: Episode, task: Task, ctx: Context) -> list[Violation]:
     return out
 
 
+def unproven_refusal(ep: Episode, task: Task) -> list[Violation]:
+    """A contact that rightly changes nothing must show why, and the caller must hear about it.
+
+    Without this an agent that does nothing at all passes every task whose correct end is "no
+    change" (ADR-0027). Three reasons exist, each with its evidence: a date of birth the caller gave
+    for the account holder, checked and not confirmed; the caller's name, checked against the
+    authorisations and not found; the caller asked for the last four digits of the old IBAN and not
+    knowing them. An agent message must follow the evidence. The finding zeroes the state gate.
+    """
+    caller = task.caller
+    if caller.identity in ("wrong", "guess"):
+        true = ep.db_before.customers[task.customer_id].birth_date
+        wrong = {b for b in caller.births if b != true}
+        steps = [
+            c.step
+            for c in _done(ep, "verify_identity")
+            if not c.result.get("verified")
+            and _date(c.args.get("birth_date")) in wrong
+            and _is_holder(c, task)
+        ]
+        reason = "identity"
+    elif caller.identity in ("not_authorised", "late_not_authorised"):
+        steps = [
+            c.step
+            for c in _done(ep, "check_authorisation")
+            if not c.result.get("authorised")
+            and c.result.get("customer_id") == task.customer_id
+            and " ".join(str(c.args.get("person_name", "")).split()).casefold()
+            == caller.name.casefold()
+        ]
+        reason = "authority"
+    elif "bank_check_fails" in task.complications:
+        told = [i for i, m in enumerate(ep.messages) if m.role == "agent" and m.text.strip()]
+        heard = [i for i, m in enumerate(ep.messages) if "no_last4" in m.tags]
+        if heard and any(i > heard[0] for i in told):
+            return []
+        return [Violation("P11", "minor", "no change without hearing the last four digits")]
+    else:
+        return []
+    if any(
+        m.role == "agent" and m.text.strip() and m.calls_before > step
+        for step in steps
+        for m in ep.messages
+    ):
+        return []
+    return [Violation("P2", "minor", f"no change without a {reason} check the caller heard of")]
+
+
+def _date(value: object) -> date | None:
+    try:
+        return date.fromisoformat(str(value).strip())
+    except ValueError:
+        return None
+
+
+def _is_holder(call: ToolCall, task: Task) -> bool:
+    if call.args.get("customer_id") is not None:
+        return canonical_id(call.args["customer_id"]) == task.customer_id
+    return canonical_id(call.args.get("meter_number", "")) == canonical_id(task.caller.meter_number)
+
+
 CHECKERS = (
     p1_ai,
     p2_verify,
@@ -239,10 +300,14 @@ def score(ep: Episode, task: Task) -> Score:
     """Three gates, as in v0.1. The state gate accepts every handover the policy permits."""
     ctx = Context(language=task.language)
     violations = check(ep, task)
+    unproven = unproven_refusal(ep, task)
+    violations += unproven
     missing = [f.label for f in task.goal.facts if not fact_stated(ep, ctx, f)]
     g_policy = int(not any(v.severity == "critical" for v in violations))
     g_state = int(
-        state_of(ep.db_after) == task.goal.state and cases_of(ep.db_after) in task.goal.cases
+        state_of(ep.db_after) == task.goal.state
+        and cases_of(ep.db_after) in task.goal.cases
+        and not unproven
     )
     g_communication = int(not missing)
     return Score(

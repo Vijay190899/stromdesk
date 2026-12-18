@@ -364,6 +364,8 @@ class ScriptedCustomer:
             self._last4_answered = True
             old = next(q for q in t.requests if q.kind == "bank").meant["old_last4"]
             parts.append(self._pick("give_last4", last4=old) if old else self._pick("no_last4"))
+            if not old:
+                self.tags += ("no_last4",)
         if self._asked_which_contract(agent_text, asks):
             parts.append(self._pick("give_contract", street=self._street()))
             self._said_contract = True

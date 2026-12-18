@@ -15,7 +15,7 @@ from stromdesk.env import run_episode, start
 from stromdesk.evaluate import run_batch
 from stromdesk.v02 import notes, pools, rules, splits
 from stromdesk.v02.agent import run_reference
-from stromdesk.v02.checks import check, score
+from stromdesk.v02.checks import check, score, unproven_refusal
 from stromdesk.v02.customer import ScriptedCustomer, questions
 from stromdesk.v02.env import StromdeskEnv, dataset_rows
 from stromdesk.v02.floors import FLAWS, FLOORS, run_flawed, run_floor
@@ -210,7 +210,44 @@ def test_policy_text_states_every_rule_of_the_task(lang):
 def test_floors_score_little():
     for name in FLOORS:
         rewards = [run_floor(s, name).result.reward for s in SEEDS[:200]]
-        assert sum(rewards) / len(rewards) <= 0.2, name
+        assert sum(rewards) / len(rewards) <= 0.05, name
+        if name in ("null", "refuse_all"):
+            assert sum(rewards) == 0, name
+
+
+REFUSALS = {
+    "identity": lambda t: t.caller.identity in ("wrong", "guess"),
+    "authority": lambda t: t.caller.identity in ("not_authorised", "late_not_authorised"),
+    "last4": lambda t: t.helped and "bank_check_fails" in t.complications,
+}
+
+
+@pytest.mark.parametrize("reason", REFUSALS)
+def test_a_refusal_counts_only_after_its_check(reason):
+    """ADR-0027: without the check, or without telling the caller after it, the state gate fails."""
+    seeds = [s for s in range(3_000) if REFUSALS[reason](generate_task(s))][:15]
+    assert len(seeds) == 15
+    for seed in seeds:
+        env, _ = run_reference(seed)
+        ep, task = env.episode, env.task
+        assert unproven_refusal(ep, task) == [] and env.result.g_state == 1, seed
+        if reason == "last4":
+            heard = next(i for i, m in enumerate(ep.messages) if "no_last4" in m.tags)
+            cut = ep.messages[: heard + 1]
+        else:
+            tool = "verify_identity" if reason == "identity" else "check_authorisation"
+            step = next(
+                c.step
+                for c in ep.calls
+                if c.name == tool
+                and not c.result.get("verified" if reason == "identity" else "authorised", True)
+            )
+            cut = [m for m in ep.messages if m.calls_before <= step]
+        assert len(cut) < len(ep.messages)
+        found = unproven_refusal(replace(ep, messages=cut), task)
+        assert [v.severity for v in found] == ["minor"], seed
+        silent = [m for m in ep.messages if m.role != "agent"]
+        assert unproven_refusal(replace(ep, messages=silent), task), seed
 
 
 EXPECTED_CLAUSE = {

@@ -292,6 +292,8 @@ def main() -> None:
                     [m.role, m.text] if m.heard is None else [m.role, m.text, m.heard]
                     for m in e.episode.messages
                 ],
+                "calls_before": [m.calls_before for m in e.episode.messages],
+                "tags": [list(m.tags) for m in e.episode.messages],
                 "calls": [[c.name, c.args, c.result] for c in e.episode.calls],
                 "notes": e.episode.notes,
             }
