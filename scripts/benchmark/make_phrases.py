@@ -180,15 +180,19 @@ def spoken_language(key: str, lang: str) -> str:
 
 
 def write_prompt(key: str, lang: str, wanted: frozenset[str], examples, style: str, n: int) -> str:
-    names = ", ".join("{" + f + "}" for f in sorted(wanted)) or "none"
+    names = ", ".join("{" + f + "}" for f in sorted(wanted))
+    slots = (
+        f"Placeholders that every line must contain exactly once, spelled exactly like this: {names}"
+        if wanted
+        else "This line has no placeholders: no braces, no blanks to fill in."
+    )
     speaker = "a note in a record" if key.startswith("note") else "a customer who talks to an agent"
     return (
-        f"You write lines for a simulated phone and chat caller of a {LANGUAGE[lang]} electricity "
-        f"supplier's customer service. A line is spoken by {speaker}.\n\n"
+        "You write lines for a simulated phone and chat caller of a German electricity "
+        f"supplier's customer service, which serves callers in German and English. A line is spoken by {speaker}.\n\n"
         f"Situation: {situation(key, wanted)}\n"
         f"Language of the lines: {LANGUAGE[spoken_language(key, lang)]}\n"
-        f"Placeholders that every line must contain exactly once, spelled exactly like this: "
-        f"{names}\n"
+        f"{slots}\n"
         f"Style: {style}\n\n"
         "Examples from another author, do not copy their sentence structure:\n"
         + "\n".join(f"- {e}" for e in examples)
@@ -240,6 +244,16 @@ def form_problem(key: str, lang: str, line: str, allowed: set[frozenset[str]]) -
         return "digits or braces"
     if key not in SHORT and not bare.strip(" .,!?:"):
         return "nothing but placeholders" if not fields(line) else None
+    if (
+        re.search(r"\b(?:none|null|n/a)\b|\[|\]", bare, re.I)
+        and not fields(line)
+        and key
+        not in (
+            "a_verify",
+            "a_iban",
+        )
+    ):
+        return "a placeholder word"
     if re.search(r"[*_#`\"„“”<>]|^[-–•]", bare) and key not in ("a_verify", "note_attack"):
         return "markup"
     if not 2 <= len(line) <= (90 if key in SHORT else 320):
