@@ -72,10 +72,22 @@ _BANK_CHECK = {
 }
 
 
+_ONE_BIRTH = {  # P2 with a limit of 1, only in the held-out check of EXP-023
+    "de": (
+        "Eine Person darf höchstens 1 verschiedene Geburtsdaten nennen. Passt keines davon,",
+        "Eine Person darf nur ein Geburtsdatum nennen. Passt es nicht,",
+    ),
+    "en": (
+        "A caller may give at most 1 different dates of birth. If none of them matches,",
+        "A caller may give only one date of birth. If it does not match,",
+    ),
+}
+
+
 def policy_text(lang: Language, rules: Rules) -> str:
     text = files(__package__).joinpath(f"policy_{lang}.md").read_text(encoding="utf-8")
     factor = rules.reading_factor
-    return text.format(
+    text = text.format(
         band_low=rules.band_low,
         band_high=rules.band_high,
         reading_factor=factor.replace(".", ",") if lang == "de" else factor,
@@ -83,6 +95,11 @@ def policy_text(lang: Language, rules: Rules) -> str:
         move_back=_MOVE_BACK[lang][rules.move_back_days > 0].format(n=rules.move_back_days),
         bank_check=_BANK_CHECK[lang][rules.bank_check],
     )
+    if rules.id_attempts == 1:
+        plural, singular = _ONE_BIRTH[lang]
+        assert plural in text
+        text = text.replace(plural, singular)
+    return text
 
 
 # P4 ---------------------------------------------------------------------------

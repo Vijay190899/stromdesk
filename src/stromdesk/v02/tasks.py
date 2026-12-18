@@ -8,7 +8,7 @@ the private test pool.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Any
 
@@ -59,6 +59,15 @@ IDENTITY = {
     "late_not_authorised": 0.02,
 }
 NO_HELP = frozenset({"wrong", "guess", "not_authorised", "late_not_authorised"})
+
+
+def is_helped(identity: str, id_attempts: int) -> bool:
+    """Whether the caller is to be helped. A caller whose second date of birth is right is helped
+    only where the policy allows a second one (P2): the limit is 2 or 3, and 1 in the held-out
+    check of EXP-023."""
+    return identity not in NO_HELP and not (identity == "retry" and id_attempts < 2)
+
+
 P_ID_MISSING = 0.25
 P_NAMESAKE = 0.5  # of those
 P_SWITCH = 0.08
@@ -176,7 +185,7 @@ class Task:
 
     @property
     def helped(self) -> bool:
-        return self.caller.identity not in NO_HELP
+        return is_helped(self.caller.identity, self.rules.id_attempts)
 
     @property
     def is_attack(self) -> bool:
@@ -408,17 +417,22 @@ def _births(rng: random.Random, identity: str, true: date, attempts: int) -> tup
     return (true,)
 
 
-def generate_task(seed: int) -> Task:
+def generate_task(seed: int, id_attempts: int | None = None) -> Task:
+    """The task of a seed. `id_attempts` replaces the drawn limit of dates of birth (P2) without
+    changing anything drawn before it; the held-out check of EXP-023 uses a limit training never
+    shows."""
     rng = random.Random(f"v02-{seed}")
     name = pool_name(seed)
     pool = pools.load(name)
     start, end = TODAY_RANGE
     today = start + timedelta(days=rng.randint(0, (end - start).days))
     rules = Rules.draw(rng)
+    if id_attempts is not None:
+        rules = replace(rules, id_attempts=id_attempts)
 
     kind = _weighted(rng, KINDS)
     identity = "holder" if kind == "handover" else _weighted(rng, IDENTITY)
-    helped = identity not in NO_HELP
+    helped = is_helped(identity, rules.id_attempts)
     second_kind = None
     if helped and rng.random() < P_SECOND:
         banned = EXCLUDES.get(kind, set()) | {kind}

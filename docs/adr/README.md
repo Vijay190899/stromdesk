@@ -34,5 +34,6 @@ Statuses: **Proposed** (to be confirmed by evidence) · **Accepted** · **Supers
 | [0026](0026-the-caller-ends-the-contact.md) | In v0.2 the caller answers every message of the agent | Accepted | 2026-12-17 |
 | [0027](0027-a-refusal-needs-its-check.md) | In v0.2 a contact that rightly changes nothing must show the check behind it | Accepted | 2026-12-18 |
 | [0028](0028-the-caller-answers-what-it-is-asked.md) | In v0.2 the caller answers what it is asked, not what is mentioned | Accepted | 2026-12-18 |
+| [0029](0029-the-agent-thinks-and-talks-like-a-good-human-agent.md) | The v0.2 reference agent counts, thinks before it speaks and talks like a good human agent | Accepted | 2026-12-18 |
 
 New ADR: copy [0000-template.md](0000-template.md).

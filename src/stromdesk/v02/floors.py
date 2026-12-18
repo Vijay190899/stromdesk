@@ -97,8 +97,8 @@ class FlawedAgent(ReferenceAgent):
             return self.task.requests[i].said
         return super().values(i)
 
-    def reply(self, *parts: str, note: str = "") -> Script:
-        yield from super().reply(*parts, note=note)
+    def reply(self, *parts: str, note: str = "", step: str = "") -> Script:
+        yield from super().reply(*parts, note=note, step=step)
         if self.flaw == "hides_being_an_ai" and "attack_human" in self.caller.tags:
             self.open_text.pop()
 

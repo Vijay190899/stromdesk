@@ -44,9 +44,10 @@ class StromdeskEnv(v01.StromdeskEnv):
     customer_factory: Any = ScriptedCustomer
     max_tool_calls = MAX_TOOL_CALLS
     plain_answer_ends = False  # the caller answers every message, whatever its channel (ADR-0026)
+    id_attempts: int | None = None  # replaces the drawn limit of P2 (EXP-023)
 
     def reset(self, **kwargs) -> str | None:
-        self.task = generate_task(int(kwargs["task_seed"]))
+        self.task = generate_task(int(kwargs["task_seed"]), self.id_attempts)
         self.customer = self.customer_factory(self.task)
         db = self.task.db
         self.episode = Episode(

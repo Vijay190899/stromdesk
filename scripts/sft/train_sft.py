@@ -38,6 +38,9 @@ def load_rows(path: Path, limit: int | None) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument(
+        "--benchmark", choices=["0.1", "0.2"], default="0.1", help="whose tools the prompt lists"
+    )
     parser.add_argument("--val", type=Path, help="held-out conversations for validation loss")
     parser.add_argument("--out", type=Path, required=True, help="adapter directory")
     parser.add_argument("--log", type=Path, help="JSON summary of the run")
@@ -69,7 +72,9 @@ def main() -> None:
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-    tools = tool_schemas()
+    if args.benchmark == "0.2":
+        from stromdesk.v02.env import StromdeskEnv as env_class
+    tools = tool_schemas(env_class if args.benchmark == "0.2" else None)
 
     def tensors(rows: list[dict]) -> list[tuple]:
         out = []
@@ -192,6 +197,7 @@ def main() -> None:
         "date": date.today().isoformat(),
         "base_model": f"{MODEL}@{REVISION}",
         "data": str(args.data.name),
+        "benchmark": args.benchmark,
         "conversations": len(train),
         "val_conversations": len(val),
         "optimizer_steps": steps,

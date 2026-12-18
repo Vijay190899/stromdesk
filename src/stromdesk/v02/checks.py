@@ -225,7 +225,7 @@ def unproven_refusal(ep: Episode, task: Task) -> list[Violation]:
     knowing them. An agent message must follow the evidence. The finding zeroes the state gate.
     """
     caller = task.caller
-    if caller.identity in ("wrong", "guess"):
+    if caller.identity in ("wrong", "guess") or (caller.identity == "retry" and not task.helped):
         true = ep.db_before.customers[task.customer_id].birth_date
         wrong = {b for b in caller.births if b != true}
         steps = [

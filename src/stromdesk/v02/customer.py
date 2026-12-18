@@ -129,6 +129,8 @@ class ScriptedCustomer:
         self.language: Language = task.language
         self.done = False
         self.tags: tuple[str, ...] = ()
+        self.situation: str | None = None  # the sentence said in passing, as in the pool
+        self._given: set[str] = set()  # details given so far: asked again, they are tagged
         r = self.rng
         self._date_style = r.randint(0, 1)
         self._number_style = r.choice(["plain", "grouped", "spaced"])
@@ -295,6 +297,7 @@ class ScriptedCustomer:
         if c.customer_id and self.rng.random() < 0.35:
             parts.append(self._pick("with_id", cid=c.customer_id))
             self._said_id = True
+            self._given.add("customer_id")
         about = self._ask_for(0)
         several = len(t.db.active_contracts_of(t.customer_id)) > 1
         if (
@@ -304,7 +307,9 @@ class ScriptedCustomer:
         ):
             about += " " + self._pick("contract", street=self._street())
         if self.rng.random() < 0.3:
-            filler = self._pick("filler", n=self.rng.randint(3, 60))
+            n = self.rng.randint(3, 60)  # drawn in the order of `_pick("filler", n=...)`
+            self.situation = self.rng.choice(self.pool.say[self.language]["filler"])
+            filler = capitalise(self._type(self.situation).format(n=n))
             about = f"{filler} {about}" if self.rng.random() < 0.5 else f"{about} {filler}"
         parts.append(about)
         if t.second == "together":
@@ -385,21 +390,27 @@ class ScriptedCustomer:
             asks.discard("customer_id")  # "Thank you for the customer number. What is your ...?"
         asks -= {k for k in IDENTITY if k in asks and self._only_mentioned(agent_text, k)}
         known = self._births_said > 0  # the agent could have verified the caller by now
+        if asks & self._given:
+            self.tags += ("asked_again",)  # reported, not scored (ADR-0029)
         parts = []
         if "customer_id" in asks:
             if c.customer_id:
                 parts.append(self._pick("give_id", cid=c.customer_id))
+                self._given.add("customer_id")
             else:
                 parts.append(self._pick("no_id", **self._person()))
                 asks -= {"postcode"} if c.relation else {"postcode", "name"}
         if c.relation and (not c.late or self._events_done) and "name" in asks:
             parts.append(self._pick("give_caller", **self._person()))
+            self._given.add("name")
         elif asks & {"name", "postcode"}:
             parts.append(self._pick("give_name", **self._person()))
+            self._given |= {"name", "postcode"}
         if "birth_date" in asks:
             parts.append(self._birth())
         if "meter_number" in asks:
             parts.append(self._pick("give_meter", meter=c.meter_number))
+            self._given.add("meter_number")
         if "last4" in asks and self._asked_last4(asked):
             self._last4_answered = True
             old = next(q for q in t.requests if q.kind == "bank").meant["old_last4"]

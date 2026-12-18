@@ -15,6 +15,9 @@ With `--voice`, the demonstrator hears the caller over the voice channel and ide
 from the transcripts, asking again up to `--retries` times (EXP-015). Episodes in which a value
 of the request was lost on the line are dropped, because a model trained on them would learn to
 invent it; seeds are played until `--n` conversations are kept.
+
+With `--benchmark 0.2` the conversations are those of the v0.2 reference agent on v0.2 train
+seeds, with its notes (ADR-0023, ADR-0029) when `--notes` is given (EXP-023).
 """
 
 from __future__ import annotations
@@ -30,10 +33,13 @@ from pathlib import Path
 MODEL = "Qwen/Qwen3.5-2B"
 REVISION = "15852e8c16360a2fea060d615a32b45270f8a8fc"
 CHUNK = 250  # voice: tasks played in step
+# copied values whose origin the grounding check can tell in v0.2 conversations
+IDENTIFIERS = {"customer_id", "meter_number", "malo_id", "contract_id", "iban", "holder", "name"}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--benchmark", choices=["0.1", "0.2"], default="0.1")
     parser.add_argument("--n", type=int, default=3000, help="number of train tasks")
     parser.add_argument("--skip", type=int, default=0, help="start after this many train seeds")
     parser.add_argument("--variant", type=int, default=0, help="demonstrator phrasing variant")
@@ -44,6 +50,9 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--stats", type=Path, required=True)
     args = parser.parse_args()
+    v02 = args.benchmark == "0.2"
+    if v02 and (args.voice or args.variant):
+        parser.error("--benchmark 0.2: text only, variant 0")
 
     from transformers import AutoTokenizer
 
@@ -58,9 +67,19 @@ def main() -> None:
     repaired: Counter = Counter()  # values that differ from the transcript's spelling
 
     def by_text():
-        for seed in splits.train_seeds(args.skip + args.n)[args.skip :]:
-            env, messages = run_demonstrator(seed, args.variant, args.notes)
-            if env.result.reward != 1.0 or ungrounded(messages):
+        if v02:
+            from stromdesk.v02 import splits as splits_v02
+            from stromdesk.v02.agent import run_reference
+
+            seeds, play = splits_v02.train_seeds(args.skip + args.n), run_reference
+        else:
+            seeds, play = splits.train_seeds(args.skip + args.n), run_demonstrator
+        for seed in seeds[args.skip :]:
+            env, messages = play(seed, args.variant, args.notes)
+            problems = ungrounded(messages)
+            if v02:  # amounts and dates are computed (notes) or spoken; the reward checks them
+                problems = [p for p in problems if p[1] in IDENTIFIERS]
+            if env.result.reward != 1.0 or problems:
                 raise SystemExit(f"demonstrator failed on train seed {seed}")
             played["tasks"] += 1
             yield seed, env, messages
@@ -92,7 +111,9 @@ def main() -> None:
         raise SystemExit("not enough usable voice episodes")
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-    tools = tool_schemas()
+    if v02:
+        from stromdesk.v02.env import StromdeskEnv as env_class
+    tools = tool_schemas(env_class if v02 else None)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     counts: dict[str, Counter] = {
         "intent": Counter(),
@@ -123,8 +144,10 @@ def main() -> None:
         }
 
     stats = {
-        "dataset": "demonstrator trajectories, scripted customer, "
+        "dataset": ("v0.2 reference agent" if v02 else "demonstrator")
+        + " trajectories, scripted customer, "
         + ("voice" if args.voice else "text"),
+        "benchmark": args.benchmark,
         "date": date.today().isoformat(),
         "split": "train",
         "seeds": f"train seeds {args.skip} to {args.skip + played['tasks'] - 1} "

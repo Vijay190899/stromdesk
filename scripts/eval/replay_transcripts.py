@@ -41,7 +41,13 @@ def main() -> None:
         if saved.get(key) != value:
             parser.error(f"{key} is {saved.get(key)!r}; replay needs {value!r}")
     n = min(args.limit or len(saved["transcripts"]), len(saved["transcripts"]))
-    envs, same = replay(splits.dev_seeds()[:n], saved["transcripts"][:n], StromdeskEnv)
+    seeds = [int(t["task"].removeprefix("T")) for t in saved["transcripts"][:n]]
+    if not saved.get("identities") and seeds != splits.dev_seeds()[:n]:
+        parser.error("the saved tasks are not the first dev tasks")
+    env_class = StromdeskEnv
+    if saved.get("id_attempts") is not None:
+        env_class = type("StromdeskEnv", (StromdeskEnv,), {"id_attempts": saved["id_attempts"]})
+    envs, same = replay(seeds, saved["transcripts"][:n], env_class)
     old = {e["task"]: e["reward"] for e in saved["episodes"][:n]}
     changed = [
         (e.task.task_id, old[e.task.task_id], e.result.reward)

@@ -63,6 +63,12 @@ def main() -> None:
     )
     parser.add_argument("--intents", default="", help="only these, e.g. I2,I4 (with --limit)")
     parser.add_argument("--shift", default="", help="changed tasks, e.g. prices=round (EXP-020)")
+    parser.add_argument(
+        "--id-attempts", type=int, help="v0.2: this limit of dates of birth in every task (EXP-023)"
+    )
+    parser.add_argument(
+        "--identities", default="", help="v0.2 dev: only callers of these kinds, e.g. guess,retry"
+    )
     parser.add_argument("--no-policy", action="store_true", help="prompt without the policy text")
     parser.add_argument(
         "--plain-answers",
@@ -118,6 +124,14 @@ def main() -> None:
         from stromdesk.v02 import splits
         from stromdesk.v02.env import StromdeskEnv as env_class
         from stromdesk.v02.metrics import metrics_v02 as metrics
+        from stromdesk.v02.tasks import generate_task
+
+        if args.id_attempts is not None:
+            env_class = type(env_class.__name__, (env_class,), {"id_attempts": args.id_attempts})
+    elif args.id_attempts is not None or args.identities:
+        parser.error("--id-attempts and --identities: v0.2 only")
+    if args.identities and args.split != "dev":
+        parser.error("--identities: dev split only")
     args.max_turns = args.max_turns or (40 if v02 else 30)
     args.plain_answers = args.plain_answers or ("reply" if v02 else "end")
     if args.quick:
@@ -134,6 +148,9 @@ def main() -> None:
         seeds = splits.dev_seeds() if args.split == "dev" else splits.test_seeds()
         if args.limit:
             seeds = seeds[: args.limit]
+    if args.identities:
+        kinds = set(args.identities.split(","))
+        seeds = [s for s in seeds if generate_task(s, args.id_attempts).caller.identity in kinds]
     customer = None
     if args.customer_url:
         from stromdesk.customer_client import HTTPCustomer
@@ -260,13 +277,21 @@ def main() -> None:
         "split": args.split if args.split_part == "benchmark" else "train",
         "intents": args.intents or "all",
         "shift": args.shift or None,
+        "id_attempts": args.id_attempts,
+        "identities": args.identities or None,
         "policy_in_prompt": not args.no_policy,
         "plain_answers": args.plain_answers,
         "language": "all",
         "modality": "voice" if channel else "text",
         "voice": None if channel is None else {**channel.info, "stats": channel.stats},
         "n_tasks": len(seeds),
-        "seeds": f"first {len(seeds)} of the split" if args.limit else "all",
+        "seeds": (
+            f"the {len(seeds)} tasks of the split whose caller is {args.identities}"
+            if args.identities
+            else f"first {len(seeds)} of the split"
+            if args.limit
+            else "all"
+        ),
         "hardware": f"{torch.cuda.get_device_name(0)}, {platform.system()}",
         "date": date.today().isoformat(),
         "cost_eur": args.cost_eur,

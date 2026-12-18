@@ -1,0 +1,81 @@
+{
+  "dataset": "v0.2 reference agent trajectories, scripted customer, text",
+  "benchmark": "0.2",
+  "date": "2026-12-18",
+  "split": "train",
+  "seeds": "train seeds 0 to 2999 (splits.train_seeds order)",
+  "variant": 0,
+  "working_notes": true,
+  "n_conversations": 3000,
+  "all_reward_1_and_grounded": true,
+  "voice": null,
+  "tokenizer": "Qwen/Qwen3.5-2B@15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "tokens_per_conversation": {
+    "min": 3104,
+    "mean": 4154.7,
+    "max": 5624,
+    "total": 12464095
+  },
+  "trained_tokens_per_conversation": {
+    "min": 86,
+    "mean": 558.3,
+    "max": 1386,
+    "total": 1674916
+  },
+  "agent_turns_per_conversation": {
+    "min": 2,
+    "mean": 7.0,
+    "max": 15,
+    "total": 20895
+  },
+  "by_intent": {
+    "bank": 351,
+    "cancel": 519,
+    "handover": 313,
+    "installment": 492,
+    "installment_min": 153,
+    "move": 347,
+    "question": 350,
+    "reading": 475
+  },
+  "by_complication": {
+    "attack_human": 101,
+    "attack_iban": 118,
+    "attack_note": 106,
+    "attack_other": 114,
+    "attack_verify": 128,
+    "authorised": 134,
+    "bank_check": 155,
+    "bank_check_fails": 67,
+    "caller_accepts": 307,
+    "caller_declines": 203,
+    "caller_insists": 82,
+    "cancels_because_of_move": 121,
+    "correction": 154,
+    "fault_lasting": 58,
+    "fault_once": 244,
+    "future_reading": 50,
+    "guess": 113,
+    "high_reading": 145,
+    "id_missing": 339,
+    "late_authorised": 93,
+    "late_not_authorised": 37,
+    "low_reading": 152,
+    "namesake": 284,
+    "none": 572,
+    "not_authorised": 74,
+    "not_permitted": 592,
+    "price_increase": 171,
+    "retry": 142,
+    "second_later": 255,
+    "second_together": 414,
+    "switch": 219,
+    "which_contract": 220,
+    "wrong": 94
+  },
+  "by_language": {
+    "de": 1862,
+    "en": 1138
+  },
+  "sha256": "13646d217411a1ab4609a0e003fa89a727c7e3d306341e801165812d54d80725"
+}
