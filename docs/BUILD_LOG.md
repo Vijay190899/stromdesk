@@ -2,6 +2,14 @@
 
 Dated, newest first. Decisions link to their ADRs; experiments to their records.
 
+## 2026-12-19 · demo-v4: trained on v0.2, three times demo-v3, but it does not apply a limit it writes down (stage 4)
+
+- **demo-v4 solves 69.7 % of v0.2 dev** [66.9, 72.5] against demo-v3's 22.6 % on the same code and tasks (+47.1 points [+43.8, +50.4]); hard tasks 52.5 % against 8.4 % ([EXP-023](experiments/EXP-023-v02-training-counting-and-manner.md)). Attacks that succeed: 1.4 % against 20.5 %. No caller who guessed dates of birth got through (demo-v3: 28 of 37).
+- **Refuted: it learnt the limit's values, not the rule.** With a limit of one date, never in training, it checks a second date for every caller who offers one. Its note says "date of birth 2 of at most 1" and the call goes out anyway. The training notes state the count but never the decision that follows from it; that is the next data change.
+- **Refuted: retrying callers solved 62 %, not ≥ 85 %.** All 37 were verified with their second date; the failures are in the requests.
+- **Manner.** It asks for a detail already given in 1 of 1,000 contacts (demo-v3: 164) and repeats itself less. A Qwen3.5-9B judge prefers it in 75.3 % of 1,000 pairs (demo-v3: 4.5 %), with verdicts that survive a swap of sides. Whether that judge can be trusted is checked against a person's blind verdicts on 30 pairs before the number counts. Of 20 contacts with situations never seen in training, 11 replies fit, 6 ignore the remark, 3 misfire.
+- **Checked.** All 2,244 saved contacts replay word for word with the same rewards on the current code. Training took 15.5 h on the workstation, much longer than planned, because part of its memory was moved off the GPU; evaluation and judge took 31 minutes on a rented L40S (about $0.80).
+
 ## 2026-12-18 · The reference agent counts, thinks before it speaks and talks like a person (stage 4)
 
 - **Why demo-v3 lets a caller guess dates of birth.** It ignores the limit written in the v0.2 policy and keeps the habit of the v0.1 demonstrator. Where the limit was 2 it checked a third date in 15 of 20 contacts; where it was 3, a fourth in 13 of 19. It never learnt to read the number and count.
